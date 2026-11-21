@@ -105,3 +105,27 @@ Die Mobilansicht vermeidet Seitenüberlauf; die breite Tabelle lässt sich
 innerhalb ihrer Karte scrollen. CSV-Inhalt und Filterauswahl sind getestet;
 der Datei-Download ließ sich im eingebetteten Browser nicht abschließend
 bestätigen, nachdem die automatisierte Download-Beobachtung unterbrochen wurde.
+
+
+## Markenfarben und Ticker-Vorschau
+
+Die Akzentfarbe ist das Gelb `#f3e100` der YOLO-Investing-Homepage. Negative
+EMA-Abstände sind rot, auch innerhalb des gelben Nähe-Badges. Der Spaltenname
+lautet „50-SMA (D) - ATR ext.“ (auch im CSV).
+
+Ticker öffnen bei Maus-Hover, Tastaturfokus oder Antippen eine mittelgroße
+Chartvorschau. Schwarz-weiße Tageskerzen und Volumen, EMA10 weiß, EMA20 orange,
+SMA50 rot. Escape, Schließen und Filterwechsel schließen die Vorschau.
+
+Der Offline-Builder exportiert für jeden Screener-Treffer die letzten 126
+Sitzungen nach `data/screener_charts/<eod_version>/<ticker>.json`. Die Dateien
+werden im Browser einzeln bei Bedarf geladen und zwischengespeichert. Alle
+Charts sind auf dieselbe unveränderliche EOD-Version wie die Ergebnisliste
+festgelegt; Schlusskurs und letzte Durchschnitte werden beim Export abgeglichen.
+Ein fremder oder veralteter Chart wird nicht als aktueller Verlauf angezeigt.
+Es gibt hierfür keine zusätzlichen Massive-API-Abfragen.
+
+Validierung: 149 Python-Tests, 35 Untertests und 179 Node-Tests erfolgreich.
+Browserprüfung: gelbe aktive Auswahl, rote negative EMA-Werte, KOD-Kerzen und
+alle drei Durchschnittslinien auf Desktop und 390-Pixel-Mobilansicht geprüft.
+Die Änderungen und Kursdateien bleiben lokal; kein Push, Merge oder Deployment.

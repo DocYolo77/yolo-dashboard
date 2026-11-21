@@ -16,10 +16,10 @@ import sqlite3
 
 if __package__:
     from . import build_eod_snapshot as eod
-    from .build_fixed_screeners import build as build_screeners, read, write_output
+    from .build_fixed_screeners import build as build_screeners, read, write_output, export_hover_charts
 else:
     import build_eod_snapshot as eod
-    from build_fixed_screeners import build as build_screeners, read, write_output
+    from build_fixed_screeners import build as build_screeners, read, write_output, export_hover_charts
 
 
 def prune_snapshots(store, keep):
@@ -71,10 +71,13 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
     if output.is_file():
         previous=read(output)
         if previous.get('meta',{}).get('eod_version')==manifest['version']:
+            export_hover_charts(store,previous,output)
+            write_output(output,previous)
             if keep_versions is not None:
                 prune_snapshots(store,keep_versions)
             return {'status':'already_current','as_of_date':manifest['as_of_date']}
     payload=build_screeners(store)
+    export_hover_charts(store,payload,output)
     write_output(output,payload)
     if keep_versions is not None:
         prune_snapshots(store,keep_versions)

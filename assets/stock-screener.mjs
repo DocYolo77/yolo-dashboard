@@ -1,3 +1,4 @@
+import {installTickerHover} from './ticker-hover-chart.mjs';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -32,14 +33,17 @@ export function toCsv(rows,preset){
     if(typeof v==='string'&&/^[=+\-@]/.test(text))text="'"+text;
     return '"'+text.replaceAll('"','""')+'"';
   };
-  const header=['Ticker','Unternehmen','Handelstag','Kurs USD','ADTV20 USD','ADR20 %','RS-Rang','RS-Zeitfenster','vs SPY Prozentpunkte','EMA10 Abstand %','EMA20 Abstand %','SMA50 ATR Extension','Treffer in'];
+  const header=['Ticker','Unternehmen','Handelstag','Kurs USD','ADTV20 USD','ADR20 %','RS-Rang','RS-Zeitfenster','vs SPY Prozentpunkte','EMA10 Abstand %','EMA20 Abstand %','50-SMA (D) - ATR ext.','Treffer in'];
   return '\uFEFF'+[header,...rows.map(r=>{const h=displayedHorizon(r,preset);return [r.symbol,r.name,r.as_of_date,r.close,r.adtv20_usd,r.adr20,r.rs_rank?.[h],h,r.outperformance_spy_pp?.[h],r.ema10_distance_pct,r.ema20_distance_pct,r.atr_extension,(r.matched_presets??[]).join(', ')];})].map(r=>r.map(cell).join(';')).join('\r\n');
 }
 
 if(typeof document!=='undefined'){
   const $=id=>document.getElementById(id);
   let data, visible=[],state={preset:'union',nearOnly:false,emaMode:'either',query:'',sort:'rank',descending:true};
+  const hover=installTickerHover({container:$('screenerRows'),popover:$('tickerChartPopover'),getMeta:()=>data?.meta});
+  document.querySelector('.table-scroll').addEventListener('scroll',hover.hide);
   function render(){
+    hover.hide();
     if(!data)return;
     visible=selectRows(data,state);
     const total=(state.preset==='union'?data.union:data.presets[state.preset]).count;
@@ -48,10 +52,10 @@ if(typeof document!=='undefined'){
     $('emaMode').disabled=!state.nearOnly;
     document.querySelectorAll('[data-preset]').forEach(b=>{const active=b.dataset.preset===state.preset;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.sort===state.sort?(state.descending?'descending':'ascending'):'none'));
-    const distance=(v,near)=>`<span class="${near?'near-flag':''}">${fmt(v)} %</span>`;
+    const distance=(v,near)=>`<span class="${near?'near-flag ':''}${finite(v)&&v<0?'negative':''}">${fmt(v)} %</span>`;
     $('screenerRows').innerHTML=visible.length?visible.map(r=>{
       const horizon=displayedHorizon(r,state.preset);
-      return `<tr><td><span class="stock-symbol">${esc(r.symbol)}</span><span class="stock-name" title="${esc(r.name)}">${esc(r.name)}</span></td><td>${fmt(r.close)}</td><td>${fmt(r.adtv20_usd/1e6,1)} Mio.</td><td>${fmt(r.adr20)} %</td><td><span class="rank">${fmt(r.rs_rank?.[horizon],1)}</span> <span class="muted">${labels[horizon]??''}</span></td><td class="positive">+${fmt(r.outperformance_spy_pp?.[horizon])} PP</td><td>${distance(r.ema10_distance_pct,r.near_ema10)}</td><td>${distance(r.ema20_distance_pct,r.near_ema20)}</td><td>${fmt(r.atr_extension)}</td><td>${(r.matched_presets??[]).map(h=>`<span class="preset-label">${labels[h]}</span>`).join('')}</td></tr>`;
+      return `<tr><td><button type="button" class="stock-symbol" data-ticker="${esc(r.symbol)}" aria-haspopup="dialog" aria-controls="tickerChartPopover" aria-expanded="false">${esc(r.symbol)}</button><span class="stock-name" title="${esc(r.name)}">${esc(r.name)}</span></td><td>${fmt(r.close)}</td><td>${fmt(r.adtv20_usd/1e6,1)} Mio.</td><td>${fmt(r.adr20)} %</td><td><span class="rank">${fmt(r.rs_rank?.[horizon],1)}</span> <span class="muted">${labels[horizon]??''}</span></td><td class="positive">+${fmt(r.outperformance_spy_pp?.[horizon])} PP</td><td>${distance(r.ema10_distance_pct,r.near_ema10)}</td><td>${distance(r.ema20_distance_pct,r.near_ema20)}</td><td>${fmt(r.atr_extension)}</td><td>${(r.matched_presets??[]).map(h=>`<span class="preset-label">${labels[h]}</span>`).join('')}</td></tr>`;
     }).join(''):'<tr><td colspan="10" class="empty-row">Keine Treffer mit diesen Filtern. Entferne den EMA-Filter oder passe die Suche an.</td></tr>';
     $('copyTickers').disabled=!visible.length;$('exportCsv').disabled=!visible.length;
   }

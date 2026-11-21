@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.build_fixed_screeners import build, read, write_output, percentile_ranks
+from scripts.build_fixed_screeners import build, read, write_output, percentile_ranks, export_hover_charts
 from scripts.fixed_screener_rules import passes_common_rules
 from scripts.run_nightly_screeners import run, prune_snapshots
 
@@ -49,6 +49,21 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual(result['union']['count'],3)
         self.assertEqual(result['rows'][0]['matched_presets'],['1w','1m','3m','6m'])
         self.assertEqual(result['meta']['eod_version'],self.version)
+
+    def test_hover_export_pins_revision_and_rejects_mismatched_close(self):
+        payload=build(self.store)
+        output=self.store/'exports/result.json'
+        self.save(self.store/'latest.json',{'version':'a different newer revision'})
+        export_hover_charts(self.store,payload,output)
+        chart=read(output.parent/'screener_charts'/self.version/'A19.json')
+        self.assertEqual(len(chart['bars']),126)
+        self.assertEqual(chart['eod_version'],self.version)
+        self.assertEqual(chart['bars'][-1]['date'],self.day)
+        source=read(self.revision/'charts/A19.json')
+        source['bars'][-1]['c']=105
+        self.save(self.revision/'charts/A19.json',source)
+        with self.assertRaisesRegex(ValueError,'differs'):
+            export_hover_charts(self.store,payload,output)
 
     def test_rs_boundary_is_strict_and_missing_returns_are_not_ranked(self):
         self.assertEqual(percentile_ranks({'A':1,'B':None,'C':2}),{'A':50,'C':100})
@@ -136,6 +151,18 @@ class BuilderTests(unittest.TestCase):
 
 
 class ExportAudit(unittest.TestCase):
+    def test_all_hover_assets_match_result_prices_and_averages(self):
+        root=Path(__file__).resolve().parents[1]/'data'
+        data=read(root/'fixed_screeners.json')
+        for row in data['rows']:
+            chart=read(root/'screener_charts'/data['meta']['eod_version']/(row['symbol']+'.json'))
+            self.assertEqual(chart['symbol'],row['symbol'])
+            self.assertEqual(chart['as_of_date'],row['as_of_date'])
+            self.assertEqual(chart['bars'][-1]['date'],row['as_of_date'])
+            self.assertEqual(len(chart['bars']),126)
+            for key,field in [('c','close'),('ema10','ema10'),('ema20','ema20'),('sma50','sma50')]:
+                self.assertAlmostEqual(chart['bars'][-1][key],row[field])
+
     def test_versioned_results_obey_all_rules_and_exact_union(self):
         d=read(Path(__file__).resolve().parents[1]/'data/fixed_screeners.json')
         rows={r['symbol']:r for r in d['rows']}
