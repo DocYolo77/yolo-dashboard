@@ -188,3 +188,12 @@ Datenabruf ausgegeben. Ein Regressionstest rendert das aktuelle HTML-Vertragsmod
 mit dem echten Export und prüft alle drei SVG-Charts sowie 1M/1Y.
 Browserprüfung: drei Charts sichtbar, 1M = 24 Sitzungen und 1Y = 252 Sitzungen,
 jeweils bis 19.11.2026. Keine Daten neu importiert oder nach außen übertragen.
+
+
+### Einzelne Modulansichten
+
+Jeder Detail-Tab zeigt ausschließlich den ausgewählten Bereich. Die Hash-URLs
+bleiben als Direktlinks erhalten; bei Tabwechsel werden die anderen Module
+vollständig ausgeblendet, der Seitentitel aktualisiert und die Ansicht nach
+oben gesetzt. Browser-Zurück/Vorwärts bleibt nutzbar. Vor dem Start sind die
+Bereiche verborgen, damit kein langer Sammelinhalt kurz aufblitzt.

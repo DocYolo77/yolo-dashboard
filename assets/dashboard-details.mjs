@@ -16,7 +16,19 @@ function calculator(){
 }
 if(typeof document!=='undefined'){
   document.querySelectorAll('.sizer-inputs input,.sizer-inputs select').forEach(el=>{el.addEventListener('input',calculator);el.addEventListener('change',calculator);});calculator();
-  const activate=()=>document.querySelectorAll('.topbar nav a').forEach(a=>{const active=a.getAttribute('href')==='dashboard-details.html'+(location.hash||'#market-regime');a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+  const activate=()=>{
+    const sections=[...document.querySelectorAll('.dashboard-section')];
+    const requested=location.hash.slice(1);
+    const current=sections.find(section=>section.id===requested)??sections[0];
+    for(const section of sections)section.hidden=section!==current;
+    document.querySelectorAll('.topbar nav a').forEach(a=>{
+      const active=a.getAttribute('href')==='dashboard-details.html#'+current.id;
+      a.classList.toggle('active',active);
+      if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    document.title=current.querySelector('h1,h2').textContent+' · YOLO Dashboard 2.0';
+    window.scrollTo(0,0);
+  };
   window.addEventListener('hashchange',activate);activate();
   loadOverview().then(data=>{
     $('detailsDate').textContent=`Daten: ${data.meta.as_of_date} · EOD`;
