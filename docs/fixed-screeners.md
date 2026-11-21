@@ -197,3 +197,42 @@ bleiben als Direktlinks erhalten; bei Tabwechsel werden die anderen Module
 vollständig ausgeblendet, der Seitentitel aktualisiert und die Ansicht nach
 oben gesetzt. Browser-Zurück/Vorwärts bleibt nutzbar. Vor dem Start sind die
 Bereiche verborgen, damit kein langer Sammelinhalt kurz aufblitzt.
+
+
+## Angewendete ursprüngliche ETF-Auswahl (original-92-v1)
+
+Die freigegebene Auswahl steht in config/etf_universe.json: exakt 92 unterschiedliche
+Referenzprodukte, 8 Markt/Stil, 11 Sektoren, 54 Branchen/Themen, 10 international,
+9 Marktmonitor. Die 54 Themen-Produkte sind in 45 Gruppen eingeordnet, mit einem
+primären ETF und separat aufklappbaren Vergleichsprodukten. SOXX/SMH sind eine
+Halbleiter-Gruppe, HACK/CIBR/BUG eine Cybersecurity-Gruppe. Keine DeepVue-Ergänzungen
+wie Quantum, Genomics oder Bitcoin-Miner. Bitcoin/Ethereum stehen nur im Marktmonitor
+mit IBIT/ETHA als Referenzprodukten; keine zugehörige Aktienliste wird erfunden.
+
+Die Detailansicht und die Übersicht verwenden data/etf_monitor.json anstelle der
+alten Narrative-Liste. Primär-ETF-Renditen sind keine Structural Scores und keine
+RS-Perzentile des Aktienuniversums. SPY-Outperformance ist die Renditedifferenz in
+Prozentpunkten, keine prozentuale Quotientenkennzahl. Vergleichsprodukte werden
+nicht mehrfach in die Gruppenrangliste gezählt. Die historischen Regime-/Health-
+Scores werden nicht nachträglich mit einer anderen Themenmethodik umgerechnet.
+
+Offline-Export:
+
+    python scripts/build_etf_monitor.py --store <privater-eod-store>
+
+Exportiert alle verfügbaren Schlusskurse desselben Handelstages, berechnet Renditen
+aber ausschließlich aus den geprüften splitbereinigten Chartdateien derselben
+Snapshot-Version. Keine Rendite wird aus der unbereinigten Rohhistorie geschätzt;
+fehlende Historien werden ausdrücklich als fehlend angezeigt. Am 19.11.2026 liegen
+92/92 Schlusskurse und 4/92 bereinigte Historien vor (SPY, QQQ, RSP, IWM).
+
+Der Phase-1-Builder exportiert ab jetzt zusätzlich die Chartdateien aller 92
+Referenzen aus den bereits gemeinsam geladenen Tageskursen und denselben
+Split-Ereignissen. Sie werden nicht dem Common-Stock/ADR-Screener zugeschlagen.
+Dafür werden keine zusätzlichen Einzel-ETF-API-Abfragen eingeführt. Beim nächsten
+vollständigen Builder-Lauf werden die vorhandenen ETF-Rohhistorien bereinigt und
+exportiert; ein erneuter Erstimport ist dafür nicht erforderlich.
+
+Der vorbereitete nächtliche Workflow übergibt zusätzlich --etf-output und erzeugt
+die ETF-Datei nur im privaten Runner-Store. Er bleibt auf diesem Branch inaktiv;
+kein automatischer öffentlicher Upload, kein Deployment, kein Push.

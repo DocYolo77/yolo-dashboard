@@ -52,5 +52,5 @@ jobs:
         if: steps.window.outputs.run == 'true'
         env:
           MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
-        run: python scripts/run_nightly_screeners.py --store "$EOD_STORE" --output "$EOD_STORE/exports/fixed_screeners.json" --slot evening --request-delay 12.1 --keep-versions 2
+        run: python scripts/run_nightly_screeners.py --store "$EOD_STORE" --output "$EOD_STORE/exports/fixed_screeners.json" --etf-output "$EOD_STORE/exports/etf_monitor.json" --slot evening --request-delay 12.1 --keep-versions 2
       # Deliberately no deployment, public artifact upload or git push here.

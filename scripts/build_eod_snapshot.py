@@ -258,12 +258,17 @@ def screener_row(symbol, metadata, bars, sessions, last):
 
 
 def stage_snapshot(db, directory, sessions, universe, splits):
+    if __package__:
+        from .etf_universe import reference_symbols
+    else:
+        from etf_universe import reference_symbols
+    references = reference_symbols()
     session = sessions[-1]
     chart_dir = directory / "charts"
     chart_dir.mkdir(parents=True)
     screen = []
     market = {}
-    for symbol in sorted(universe.keys() | BENCHMARKS):
+    for symbol in sorted(universe.keys() | BENCHMARKS | references):
         raw = db.execute(
             "SELECT session,o,h,l,c,v,vw FROM bars WHERE symbol=? ORDER BY session", (symbol,)
         )
@@ -274,7 +279,7 @@ def stage_snapshot(db, directory, sessions, universe, splits):
         json_write(chart_dir / f"{symbol}.json", {"as_of_date": session, "symbol": symbol, "bars": chart})
         if symbol in BENCHMARKS:
             market[symbol] = chart[-1]
-        else:
+        elif symbol in universe:
             screen.append(screener_row(symbol, universe[symbol], bars, sessions, chart[-1]))
     if not screen or set(market) != BENCHMARKS:
         raise DataError("Snapshot missing screener rows or benchmarks")

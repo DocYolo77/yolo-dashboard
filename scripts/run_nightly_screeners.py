@@ -50,7 +50,7 @@ def prune_snapshots(store, keep):
     return removed
 
 
-def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None):
+def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None, etf_output=None):
     store=store.resolve()
     checkout=Path(__file__).resolve().parents[1]
     if store.is_relative_to(checkout):
@@ -68,6 +68,12 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
             raise ValueError('MASSIVE_API_KEY is required for an incremental update')
         eod.build(store,eod.Massive(key,delay),dates)
         manifest=read(store/'latest.json')
+    if etf_output is not None:
+        if __package__:
+            from .build_etf_monitor import build as build_etf_monitor
+        else:
+            from build_etf_monitor import build as build_etf_monitor
+        write_output(etf_output,build_etf_monitor(store))
     if output.is_file():
         previous=read(output)
         if previous.get('meta',{}).get('eod_version')==manifest['version']:
@@ -89,6 +95,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--store',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--etf-output',type=Path,help='Also export the approved 92 reference products privately')
     parser.add_argument('--slot',choices=['evening','next-morning'],default='evening')
     parser.add_argument('--request-delay',type=float,default=12.1)
     parser.add_argument('--keep-versions',type=int,help='Opt-in cleanup of generated exports; minimum 2. Raw SQLite history is never removed.')
@@ -98,7 +105,7 @@ def main():
     if args.keep_versions is not None and args.keep_versions<2:
         parser.error('--keep-versions must be at least 2')
     try:
-        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions)))
+        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions,etf_output=args.etf_output)))
     except (ValueError,OSError,eod.DataError) as error:
         parser.exit(1,f'Nightly screener failed: {error}\n')
 

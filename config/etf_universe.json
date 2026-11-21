@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "selection_id": "original-92-v1",
+  "name": "Ursprüngliche Auswahl · 92 Referenzprodukte",
+  "benchmark": "SPY",
+  "categories": [
+    {
+      "id": "market",
+      "name": "Markt & Stil",
+      "expected_products": 8
+    },
+    {
+      "id": "sector",
+      "name": "Sektoren",
+      "expected_products": 11
+    },
+    {
+      "id": "theme",
+      "name": "Branchen & Themen",
+      "expected_products": 54
+    },
+    {
+      "id": "international",
+      "name": "Internationale Märkte",
+      "expected_products": 10
+    },
+    {
+      "id": "macro",
+      "name": "Marktmonitor",
+      "expected_products": 9
+    }
+  ],
+  "groups": [
+    {
+      "id": "market-vti",
+      "category": "market",
+      "name": "US-Gesamtmarkt",
+      "primary": "VTI",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-spy",
+      "category": "market",
+      "name": "S&P 500",
+      "primary": "SPY",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-rsp",
+      "category": "market",
+      "name": "S&P 500 gleichgewichtet",
+      "primary": "RSP",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-qqq",
+      "category": "market",
+      "name": "Nasdaq 100",
+      "primary": "QQQ",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-mdy",
+      "category": "market",
+      "name": "US Mid Caps",
+      "primary": "MDY",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-iwm",
+      "category": "market",
+      "name": "US Small Caps",
+      "primary": "IWM",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-iwf",
+      "category": "market",
+      "name": "US Growth",
+      "primary": "IWF",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "market-iwd",
+      "category": "market",
+      "name": "US Value",
+      "primary": "IWD",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlk",
+      "category": "sector",
+      "name": "Technologie",
+      "primary": "XLK",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlf",
+      "category": "sector",
+      "name": "Finanzwerte",
+      "primary": "XLF",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlv",
+      "category": "sector",
+      "name": "Gesundheit",
+      "primary": "XLV",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xli",
+      "category": "sector",
+      "name": "Industrie",
+      "primary": "XLI",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xly",
+      "category": "sector",
+      "name": "Zyklischer Konsum",
+      "primary": "XLY",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlp",
+      "category": "sector",
+      "name": "Basiskonsum",
+      "primary": "XLP",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xle",
+      "category": "sector",
+      "name": "Energie",
+      "primary": "XLE",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlb",
+      "category": "sector",
+      "name": "Materialien",
+      "primary": "XLB",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlre",
+      "category": "sector",
+      "name": "Immobilien",
+      "primary": "XLRE",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlc",
+      "category": "sector",
+      "name": "Kommunikationsdienste",
+      "primary": "XLC",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "sector-xlu",
+      "category": "sector",
+      "name": "Versorger",
+      "primary": "XLU",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "theme-soxx",
+      "category": "theme",
+      "name": "Halbleiter",
+      "primary": "SOXX",
+      "comparisons": [
+        "SMH"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-igv",
+      "category": "theme",
+      "name": "Software",
+      "primary": "IGV",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-skyy",
+      "category": "theme",
+      "name": "Cloud Computing",
+      "primary": "SKYY",
+      "comparisons": [
+        "WCLD"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-hack",
+      "category": "theme",
+      "name": "Cybersecurity",
+      "primary": "HACK",
+      "comparisons": [
+        "CIBR",
+        "BUG"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-aiq",
+      "category": "theme",
+      "name": "Künstliche Intelligenz",
+      "primary": "AIQ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-botz",
+      "category": "theme",
+      "name": "Robotik & Automatisierung",
+      "primary": "BOTZ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-fdn",
+      "category": "theme",
+      "name": "Internetplattformen",
+      "primary": "FDN",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-espo",
+      "category": "theme",
+      "name": "Gaming",
+      "primary": "ESPO",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-finx",
+      "category": "theme",
+      "name": "Fintech & digitale Zahlungen",
+      "primary": "FINX",
+      "comparisons": [
+        "IPAY"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-blok",
+      "category": "theme",
+      "name": "Blockchain- & Kryptoökosystem",
+      "primary": "BLOK",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-ibb",
+      "category": "theme",
+      "name": "Biotechnologie",
+      "primary": "IBB",
+      "comparisons": [
+        "XBI"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-pph",
+      "category": "theme",
+      "name": "Pharma",
+      "primary": "PPH",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-ihi",
+      "category": "theme",
+      "name": "Medizintechnik",
+      "primary": "IHI",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-ihf",
+      "category": "theme",
+      "name": "Gesundheitsanbieter",
+      "primary": "IHF",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-kbe",
+      "category": "theme",
+      "name": "Banken",
+      "primary": "KBE",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-kre",
+      "category": "theme",
+      "name": "Regionalbanken",
+      "primary": "KRE",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-kie",
+      "category": "theme",
+      "name": "Versicherungen",
+      "primary": "KIE",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-iai",
+      "category": "theme",
+      "name": "Broker & Kapitalmärkte",
+      "primary": "IAI",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-itb",
+      "category": "theme",
+      "name": "Hausbau & Bauzulieferer",
+      "primary": "ITB",
+      "comparisons": [
+        "XHB"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-xrt",
+      "category": "theme",
+      "name": "Einzelhandel",
+      "primary": "XRT",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-pej",
+      "category": "theme",
+      "name": "Reisen & Freizeit",
+      "primary": "PEJ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-pbj",
+      "category": "theme",
+      "name": "Lebensmittel & Getränke",
+      "primary": "PBJ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-ita",
+      "category": "theme",
+      "name": "Luftfahrt & Verteidigung",
+      "primary": "ITA",
+      "comparisons": [
+        "XAR"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-iyt",
+      "category": "theme",
+      "name": "Transport & Logistik",
+      "primary": "IYT",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-jets",
+      "category": "theme",
+      "name": "Airlines",
+      "primary": "JETS",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-boat",
+      "category": "theme",
+      "name": "Schifffahrt",
+      "primary": "BOAT",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-pave",
+      "category": "theme",
+      "name": "US-Infrastruktur",
+      "primary": "PAVE",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-grid",
+      "category": "theme",
+      "name": "Stromnetze & Elektrifizierung",
+      "primary": "GRID",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-pho",
+      "category": "theme",
+      "name": "Wasserwirtschaft",
+      "primary": "PHO",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-ufo",
+      "category": "theme",
+      "name": "Raumfahrt",
+      "primary": "UFO",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-xop",
+      "category": "theme",
+      "name": "Öl- & Gasförderung",
+      "primary": "XOP",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-oih",
+      "category": "theme",
+      "name": "Öldienstleister",
+      "primary": "OIH",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-amlp",
+      "category": "theme",
+      "name": "Energieinfrastruktur & MLPs",
+      "primary": "AMLP",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-nlr",
+      "category": "theme",
+      "name": "Uran & Kernenergie",
+      "primary": "NLR",
+      "comparisons": [
+        "URA"
+      ],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-tan",
+      "category": "theme",
+      "name": "Solar",
+      "primary": "TAN",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-lit",
+      "category": "theme",
+      "name": "Lithium & Batteriewertschöpfung",
+      "primary": "LIT",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-gdx",
+      "category": "theme",
+      "name": "Goldminen",
+      "primary": "GDX",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-sil",
+      "category": "theme",
+      "name": "Silberminen",
+      "primary": "SIL",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-copx",
+      "category": "theme",
+      "name": "Kupferminen",
+      "primary": "COPX",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-slx",
+      "category": "theme",
+      "name": "Stahl",
+      "primary": "SLX",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-xme",
+      "category": "theme",
+      "name": "Metalle & Bergbau",
+      "primary": "XME",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-moo",
+      "category": "theme",
+      "name": "Agrarwirtschaft",
+      "primary": "MOO",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-wood",
+      "category": "theme",
+      "name": "Holzwirtschaft",
+      "primary": "WOOD",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-vnq",
+      "category": "theme",
+      "name": "Immobilien & REITs",
+      "primary": "VNQ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "theme-idgt",
+      "category": "theme",
+      "name": "Digitale Infrastruktur",
+      "primary": "IDGT",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false
+    },
+    {
+      "id": "international-vxus",
+      "category": "international",
+      "name": "Aktien außerhalb der USA",
+      "primary": "VXUS",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-efa",
+      "category": "international",
+      "name": "Entwickelte Märkte · EAFE",
+      "primary": "EFA",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-iemg",
+      "category": "international",
+      "name": "Schwellenländer",
+      "primary": "IEMG",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-ewj",
+      "category": "international",
+      "name": "Japan",
+      "primary": "EWJ",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-ewg",
+      "category": "international",
+      "name": "Deutschland",
+      "primary": "EWG",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-ewy",
+      "category": "international",
+      "name": "Südkorea",
+      "primary": "EWY",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-ewt",
+      "category": "international",
+      "name": "Taiwan",
+      "primary": "EWT",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-inda",
+      "category": "international",
+      "name": "Indien",
+      "primary": "INDA",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-mchi",
+      "category": "international",
+      "name": "China",
+      "primary": "MCHI",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "international-ewz",
+      "category": "international",
+      "name": "Brasilien",
+      "primary": "EWZ",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-shy",
+      "category": "macro",
+      "name": "US-Staatsanleihen · kurz",
+      "primary": "SHY",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-ief",
+      "category": "macro",
+      "name": "US-Staatsanleihen · mittel",
+      "primary": "IEF",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-tlt",
+      "category": "macro",
+      "name": "US-Staatsanleihen · lang",
+      "primary": "TLT",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-hyg",
+      "category": "macro",
+      "name": "High-Yield-Unternehmensanleihen",
+      "primary": "HYG",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-gld",
+      "category": "macro",
+      "name": "Gold",
+      "primary": "GLD",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-uso",
+      "category": "macro",
+      "name": "Öl · Futures",
+      "primary": "USO",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-ung",
+      "category": "macro",
+      "name": "Erdgas · Futures",
+      "primary": "UNG",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-ibit",
+      "category": "macro",
+      "name": "Bitcoin",
+      "primary": "IBIT",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    },
+    {
+      "id": "macro-etha",
+      "category": "macro",
+      "name": "Ethereum",
+      "primary": "ETHA",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true
+    }
+  ],
+  "excluded_extensions": [
+    "Quantum Computing",
+    "Genomics",
+    "China Internet",
+    "Social Media",
+    "Telecom",
+    "Bitcoin Miners"
+  ],
+  "methodology": {
+    "group_return": "primary_reference_price_return",
+    "comparisons_are_separate": true,
+    "holdings_define_membership": false,
+    "dividends_included": false,
+    "bitcoin_underlying": "Bitcoin; IBIT ist ausschließlich das Referenzprodukt"
+  }
+}

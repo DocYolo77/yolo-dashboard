@@ -1,3 +1,4 @@
+import {installEtfMonitor} from './etf-monitor.mjs?v=20261121d';
 import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261121b';
 import {calculatePosition} from './trade-calculator.mjs?v=20261121b';
 const $=id=>document.getElementById(id);
@@ -30,6 +31,7 @@ if(typeof document!=='undefined'){
     window.scrollTo(0,0);
   };
   window.addEventListener('hashchange',activate);activate();
+  installEtfMonitor();
   loadOverview().then(data=>{
     $('detailsDate').textContent=`Daten: ${data.meta.as_of_date} · EOD`;
     const r=data.regime,h=data.health;
@@ -43,15 +45,5 @@ if(typeof document!=='undefined'){
     $('healthPanels').innerHTML=metric('QQQ Health',fmt(h.score)+' / 100',`${h.base_state} · ${(h.modifiers??[]).join(' · ')} · Veränderung ${signed(h.score_delta)} Punkte`)+Object.entries(h.components??{}).map(([k,v])=>metric(({trend:'Trend',breadth:'Marktbreite',mco:'McClellan Oscillator',mcsi:'Summation Index',high_low:'High/Low'})[k]??k,fmt(v)+' / 100','Bestehende Teilkomponente')).join('');
     const p=h.price_structure??{};
     $('qqqStructure').innerHTML=[['close','Schlusskurs'],['ema10','EMA10'],['ema20','EMA20'],['sma50','SMA50'],['sma200','SMA200'],['atr14','ATR14']].map(([k,label])=>`<div><p class="metric-description">${label}</p><p>${fmt(p[k],2)} USD</p></div>`).join('')+[['dist_ema10_pct','Abstand EMA10'],['dist_ema20_pct','Abstand EMA20'],['atr_extension','50-SMA (D) - ATR ext.']].map(([k,label])=>`<div><p class="metric-description">${label}</p><p class="${tone(p[k])}">${signed(p[k],k==='atr_extension'?'':' %')}</p></div>`).join('');
-    let sort='narrative_structural_score',descending=true;
-    const value=(row,key)=>['1w','1m','3m','6m'].includes(key)?row.scores?.[key]?.strength:row[key];
-    function narratives(){
-      const needle=$('narrativeSearch').value.trim().toLowerCase();
-      const rows=(data.narrative_details??[]).filter(n=>n.name?.toLowerCase().includes(needle)).sort((a,b)=>{const av=value(a,sort),bv=value(b,sort);if(sort==='name')return a.name.localeCompare(b.name)*(descending?-1:1);if(av==null)return bv==null?0:1;if(bv==null)return -1;return (av-bv)*(descending?-1:1);});
-      $('narrativeCount').textContent=`${rows.length} Themen · bestehende Baskets · Stand ${data.meta.as_of_date}. Zeitfenster zeigen die bisherige Renditestärke in Prozent.`;
-      $('narrativeRows').innerHTML=rows.map(n=>`<tr><td>${escape(n.name)}</td><td>${fmt(n.n_members,0)}</td><td>${fmt(n.narrative_structural_score)}</td>${['1w','1m','3m','6m'].map(k=>`<td class="${tone(value(n,k))}">${signed(value(n,k),' %')}</td>`).join('')}<td>${fmt(n.trend_participation)} %</td></tr>`).join('')||'<tr><td colspan="8">Keine passenden Themen.</td></tr>';
-      document.querySelectorAll('[data-narrative-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.narrativeSort===sort?(descending?'descending':'ascending'):'none'));
-    }
-    $('narrativeSearch').addEventListener('input',narratives);document.querySelectorAll('[data-narrative-sort]').forEach(b=>b.addEventListener('click',()=>{descending=sort===b.dataset.narrativeSort?!descending:true;sort=b.dataset.narrativeSort;narratives();}));narratives();
   }).catch(()=>{$('detailsDate').textContent='Daten nicht verfügbar';$('regimePanels').innerHTML='<p role="alert">Die Dashboard-Daten konnten nicht geladen werden.</p>';});
 }
