@@ -41,6 +41,10 @@ def build(store,config_path=DEFAULT_CONFIG):
         sessions=[r[0] for r in db.execute('SELECT session FROM sessions WHERE session<=? ORDER BY session',(day,))]
         symbols=sorted(s for g in config['groups'] for s in [g['primary'],*g['comparisons']])
         products={}
+        extra=store/'reference-charts'/version
+        extra_manifest=read(extra/'manifest.json') if (extra/'manifest.json').is_file() else None
+        if extra_manifest and (extra_manifest.get('eod_version')!=version or extra_manifest.get('as_of_date')!=day or extra_manifest.get('adjusted') is not True or set(extra_manifest.get('symbols',[]))!=set(symbols)):
+            raise ValueError('Invalid reference chart extension')
         for symbol in symbols:
             raw=db.execute('SELECT c FROM bars WHERE symbol=? AND session=?',(symbol,day)).fetchone()
             quote=raw[0] if raw and finite(raw[0]) and raw[0]>0 else None
@@ -49,6 +53,8 @@ def build(store,config_path=DEFAULT_CONFIG):
                  'history_status':'pending_adjusted_history' if quote is not None else 'missing_quote',
                  'price_basis':'split_adjusted_price_return_no_dividends'}
             path=revision/'charts'/(symbol+'.json')
+            if not path.is_file() and extra_manifest:
+                path=extra/(symbol+'.json')
             if path.is_file():
                 chart=read(path)
                 bars=chart.get('bars',[])

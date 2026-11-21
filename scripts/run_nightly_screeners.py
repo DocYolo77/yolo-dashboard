@@ -50,7 +50,7 @@ def prune_snapshots(store, keep):
     return removed
 
 
-def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None, etf_output=None):
+def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None, etf_output=None, refresh_holdings=False):
     store=store.resolve()
     checkout=Path(__file__).resolve().parents[1]
     if store.is_relative_to(checkout):
@@ -73,7 +73,20 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
             from .build_etf_monitor import build as build_etf_monitor
         else:
             from build_etf_monitor import build as build_etf_monitor
-        write_output(etf_output,build_etf_monitor(store))
+        if refresh_holdings:
+            if __package__:
+                from .refresh_etf_holdings import refresh
+            else:
+                from refresh_etf_holdings import refresh
+            refresh(store)
+        if __package__:
+            from .build_etf_narratives import build as build_etf_narratives
+        else:
+            from build_etf_narratives import build as build_etf_narratives
+        monitor=build_etf_monitor(store)
+        narratives=build_etf_narratives(store,monitor)
+        write_output(etf_output,monitor)
+        write_output(etf_output.parent/'etf_narratives.json',narratives)
     if output.is_file():
         previous=read(output)
         if previous.get('meta',{}).get('eod_version')==manifest['version']:
@@ -96,6 +109,7 @@ def main():
     parser.add_argument('--store',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--etf-output',type=Path,help='Also export the approved 92 reference products privately')
+    parser.add_argument('--refresh-holdings',action='store_true',help='Refresh separately attributed ETFIQ holdings before the ETF export')
     parser.add_argument('--slot',choices=['evening','next-morning'],default='evening')
     parser.add_argument('--request-delay',type=float,default=12.1)
     parser.add_argument('--keep-versions',type=int,help='Opt-in cleanup of generated exports; minimum 2. Raw SQLite history is never removed.')
@@ -105,7 +119,7 @@ def main():
     if args.keep_versions is not None and args.keep_versions<2:
         parser.error('--keep-versions must be at least 2')
     try:
-        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions,etf_output=args.etf_output)))
+        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions,etf_output=args.etf_output,refresh_holdings=args.refresh_holdings)))
     except (ValueError,OSError,eod.DataError) as error:
         parser.exit(1,f'Nightly screener failed: {error}\n')
 

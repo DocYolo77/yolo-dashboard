@@ -73,15 +73,19 @@ def eod_health(chart, market, breadth, day, config, previous=None):
     return health
 
 
-def build(data, eod_store=None, config_path=None, history_dir=None):
+def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=False):
     state = read(data / "dashboard_state.json")
     features = read(data / "market_features.json")
-    narratives = read(data / "narratives.json")
+    narratives = read(data / ("narratives.json" if legacy else "etf_narratives.json"))
     snapshot = read(data / "snapshot.json")
     day = state["meta"]["as_of_date"]
-    for source in (features, narratives):
+    for source in (features,):
         if source["meta"]["date_range"][-1] != day:
             raise ValueError("Market Overview requires matching session dates")
+    if legacy:
+        if narratives['meta']['date_range'][-1]!=day:raise ValueError('Market Overview requires matching session dates')
+    elif narratives['meta']['as_of_date']!=day or narratives['meta'].get('legacy_memberships_used') is not False:
+        raise ValueError('Market Overview requires matching new ETF narrative dates')
     # Legacy snapshot only exposes a generation timestamp, not a session date.
     # Preserve that distinction instead of declaring all inputs EOD synchronized.
     tickers = features["tickers"]
@@ -127,24 +131,36 @@ def build(data, eod_store=None, config_path=None, history_dir=None):
         prior_paths = sorted(p for p in (history_dir or data / "history/daily").glob("*.json") if p.stem < day)
         previous = read(prior_paths[-1]).get("qqq_health") if prior_paths else None
         health = eod_health(chart, market, breadth, day, read(config_path), previous)
-    names = {m["symbol"]: m.get("name", m["symbol"])
-             for n in narratives["narratives"] for m in n.get("members", [])}
+    if not legacy:
+        if __package__:
+            from .build_etf_narratives import apply_regime
+        else:
+            from build_etf_narratives import apply_regime
+        if eod_store and narratives['meta']['eod_version']!=manifest['version']:raise ValueError('Mixed ETF narrative revision')
+        regime=apply_regime(state['market_regime'],narratives,read(config_path or Path(__file__).resolve().parents[1]/'config/narrative_engine.json'))
+        source_groups=narratives['groups']
+        narrative_details=[{'id':g['id'],'name':g['name'],'primary':g['primary'],'assessment':g['assessment']} for g in source_groups if g['category']=='theme']
+        narrative_summary=sorted(({'name':g['name'],'score':g['assessment']['structural_score']} for g in source_groups if g['category']=='theme' and g['assessment']['structural_score'] is not None),key=lambda n:-n['score'])[:5]
+    else:
+        regime=state['market_regime'];source_groups=narratives['narratives']
+        narrative_details=[{k:n.get(k) for k in ('id','name','status','n_members','scores','narrative_structural_score','trend_participation','structural_leadership_pct','relative_performance_rsp','narrative_rs')} for n in source_groups]
+        narrative_summary=sorted(({'name':n['name'],'score':n.get('narrative_structural_score')} for n in source_groups if n.get('narrative_structural_score') is not None),key=lambda n:-n['score'])[:5]
+    names = {m['symbol']:m.get('name',m['symbol']) for n in source_groups for m in n.get('members',[])}
     return {
         "meta": {"as_of_date": day, "snapshot_updated_at": snapshot.get("meta", {}).get("updated_at"),
                  "eod_pinned": bool(eod_store), "session_synchronized": bool(eod_store),
                  "eod_version": manifest["version"] if eod_store else None,
-                 "source": "Massive EOD / bestehende Score-Formeln; Nasdaq-Breadth: Yahoo Finance"},
-        "regime": state["market_regime"], "health": health,
+                 "narrative_methodology":'legacy' if legacy else narratives['meta']['methodology_id'],
+                 "source": "Massive EOD; ETF-Bestände: ETFIQ/Anbieter; Nasdaq-Breadth: Yahoo Finance"},
+        "regime": regime, "health": health,
         "breadth": {"above_sma50": above("sma50_distance_pct"), "above_sma200": above("sma200_distance_pct"),
                     "universe_size": len(eligible), "history": history},
         "nasdaq": breadth,
         "market_tables": {k:snapshot.get(k,[]) for k in ("futures","europe","global","crypto","commodities","vix")},
         "sentiment": {k:snapshot.get(k) for k in ("fear_greed","put_call")},
-        "narrative_details": [{k:n.get(k) for k in ("id","name","status","n_members","scores","narrative_structural_score","trend_participation","structural_leadership_pct","relative_performance_rsp","narrative_rs")} for n in narratives["narratives"]],
+        "narrative_details": narrative_details,
         "benchmarks": market, "qqq_chart": chart,
-        "narratives": sorted(({"name": n["name"], "score": n.get("narrative_structural_score")}
-                              for n in narratives["narratives"] if n.get("narrative_structural_score") is not None),
-                             key=lambda n: -n["score"])[:5],
+        "narratives": narrative_summary,
         "leadership": [{"symbol": v["symbol"], "name": names.get(v["symbol"], v["symbol"]), "score": v["rs_3m"]} for v in leadership],
     }
 

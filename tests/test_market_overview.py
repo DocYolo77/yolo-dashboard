@@ -27,7 +27,7 @@ class OverviewTests(unittest.TestCase):
             (self.root/(name+'.json')).write_text(json.dumps(value),encoding='utf-8')
 
     def test_preserves_scores_and_excludes_ineligible_and_missing_values(self):
-        result=build(self.root)
+        result=build(self.root,legacy=True)
         self.assertEqual(result['regime'],self.payloads['dashboard_state']['market_regime'])
         self.assertEqual(result['health']['score'],10.1)
         self.assertEqual(result['breadth']['above_sma50'],50)
@@ -39,7 +39,7 @@ class OverviewTests(unittest.TestCase):
         self.payloads['narratives']['meta']['date_range'][-1]='2026-11-17'
         self.write()
         with self.assertRaisesRegex(ValueError,'matching session'):
-            build(self.root)
+            build(self.root,legacy=True)
 
     def make_store(self):
         store=self.root/'store'
@@ -57,7 +57,7 @@ class OverviewTests(unittest.TestCase):
 
     def test_pins_eod_revision_and_refuses_mixed_payload_dates(self):
         store,chart=self.make_store()
-        result=build(self.root,store)
+        result=build(self.root,store,legacy=True)
         self.assertEqual(result['qqq_chart'],chart)
         self.assertEqual(result['health']['price_structure']['close'],123)
         self.assertEqual(result['health']['components']['trend'],100)
@@ -67,14 +67,14 @@ class OverviewTests(unittest.TestCase):
         chart['as_of_date']='2026-11-17'
         (store/'charts/QQQ.json').write_text(json.dumps(chart))
         with self.assertRaisesRegex(ValueError,'payload date'):
-            build(self.root,store)
+            build(self.root,store,legacy=True)
 
     def test_refuses_stale_actual_candle_even_if_metadata_claims_today(self):
         store,chart=self.make_store()
         chart['bars'][-1]['date']='2026-11-17'
         (store/'charts/QQQ.json').write_text(json.dumps(chart))
         with self.assertRaisesRegex(ValueError,'last candle/session'):
-            build(self.root,store)
+            build(self.root,store,legacy=True)
 
     def test_ignores_18_november_close_under_19_november_score_date(self):
         self.day='2026-11-19'
@@ -92,7 +92,7 @@ class OverviewTests(unittest.TestCase):
         chart['bars'][-2].update(o=660,h=670,l=650,c=659.51)
         (store/'charts/QQQ.json').write_text(json.dumps(chart))
         (store/'market.json').write_text(json.dumps({'as_of_date':self.day,'benchmarks':{'QQQ':chart['bars'][-1]}}))
-        result=build(self.root,store)
+        result=build(self.root,store,legacy=True)
         health=result['health']
         self.assertEqual(result['meta']['as_of_date'],'2026-11-19')
         self.assertEqual(health['as_of_date'],'2026-11-19')
@@ -104,7 +104,7 @@ class OverviewTests(unittest.TestCase):
         self.payloads['snapshot']['regime']['QQQ']['price']=1
         self.payloads['dashboard_state']['qqq_health']['price_structure']['close']=1
         self.write()
-        self.assertEqual(build(self.root,store)['health'],health)
+        self.assertEqual(build(self.root,store,legacy=True)['health'],health)
 
     def test_refuses_stale_breadth_and_inconsistent_scalar(self):
         store,_=self.make_store()
@@ -112,12 +112,12 @@ class OverviewTests(unittest.TestCase):
         b['hl_dates'][-1]='17.11.'
         self.write()
         with self.assertRaisesRegex(ValueError,'score session'):
-            build(self.root,store)
+            build(self.root,store,legacy=True)
         b['hl_dates'][-1]='18.11.'
         b['hl_osc']=5
         self.write()
         with self.assertRaisesRegex(ValueError,'history endpoint'):
-            build(self.root,store)
+            build(self.root,store,legacy=True)
 
     def test_refuses_conflicting_benchmark_and_chart_prices(self):
         store,_=self.make_store()
@@ -125,7 +125,7 @@ class OverviewTests(unittest.TestCase):
         market['benchmarks']['QQQ']['c']=100
         (store/'market.json').write_text(json.dumps(market))
         with self.assertRaisesRegex(ValueError,'benchmark/chart disagree'):
-            build(self.root,store)
+            build(self.root,store,legacy=True)
 
     def test_previous_state_is_used_for_score_delta(self):
         store,_=self.make_store()
@@ -133,7 +133,7 @@ class OverviewTests(unittest.TestCase):
         history.mkdir(parents=True)
         (history/'2026-11-17.json').write_text(json.dumps({'qqq_health':{'score':40,'extended':False}}))
         (history/'2026-11-19.json').write_text(json.dumps({'qqq_health':{'score':99,'extended':True}}))
-        health=build(self.root,store)['health']
+        health=build(self.root,store,legacy=True)['health']
         self.assertEqual(health['prev_score'],40)
         self.assertEqual(health['score_delta'],round(health['score']-40,1))
 
@@ -150,7 +150,7 @@ class OverviewTests(unittest.TestCase):
         self.write()
 
     def test_export_excludes_removed_opportunities_and_preserves_missing_breadth(self):
-        result=build(self.root)
+        result=build(self.root,legacy=True)
         self.assertNotIn('opportunities',result)
         self.assertNotIn('mco',result['nasdaq'])
         self.assertEqual(result['market_tables']['futures'],[])

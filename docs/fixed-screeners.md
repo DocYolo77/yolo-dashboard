@@ -201,6 +201,11 @@ Bereiche verborgen, damit kein langer Sammelinhalt kurz aufblitzt.
 
 ## Angewendete ursprüngliche ETF-Auswahl (original-92-v1)
 
+Aktualisierung 21.11.2026: Die anschließend beschriebene erste Anzeige ist
+durch die vollständige Umstellung in [etf-narrative-migration.md](etf-narrative-migration.md)
+abgelöst. Alle 92 ETF-Historien sind inzwischen bereinigt verfügbar; die neue
+Themenberechnung ersetzt die alten Baskets auch im aktuellen Regime-Export.
+
 Die freigegebene Auswahl steht in config/etf_universe.json: exakt 92 unterschiedliche
 Referenzprodukte, 8 Markt/Stil, 11 Sektoren, 54 Branchen/Themen, 10 international,
 9 Marktmonitor. Die 54 Themen-Produkte sind in 45 Gruppen eingeordnet, mit einem

@@ -28,6 +28,9 @@ permissions:
 
 jobs:
   refresh:
+    # Retired legacy publisher/classifier. The private EOD runner owns ETF themes.
+    # This branch must never regenerate or publish the old semantic baskets.
+    if: ${{ false }}
     runs-on: ubuntu-latest
 
     steps:

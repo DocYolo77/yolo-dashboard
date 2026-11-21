@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {selectGroups,validateMonitor,renderSummary} from '../assets/etf-monitor.mjs';
+import {selectGroups,validateMonitor,renderSummary,renderMembers} from '../assets/etf-monitor.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/etf_monitor.json',import.meta.url)));
 test('original universe has 92 products; comparisons are not duplicate theme rows',()=>{
   validateMonitor(data);
@@ -15,6 +15,7 @@ test('Bitcoin and Ethereum are macro references, never equity themes',()=>{
 });
 test('missing returns sort last while actual zero remains a valid value',()=>{
   const d=structuredClone(data),a=d.groups.find(g=>g.category==='theme'),b=d.groups.filter(g=>g.category==='theme')[1];
+  for(const p of Object.values(d.products))p.returns_pct['1m']=null;
   d.products[a.primary].returns_pct['1m']=0;d.products[b.primary].returns_pct['1m']=-1;
   const rows=selectGroups(d);assert.equal(rows[0].primary,a.primary);assert.equal(rows[1].primary,b.primary);
 });
@@ -22,5 +23,24 @@ test('mixed product dates cannot be displayed as one session',()=>{
   const d=structuredClone(data);d.products.HACK.as_of_date='1900-01-01';assert.throws(()=>validateMonitor(d));
 });
 test('overview summary uses ETF groups and never fabricates a legacy structural score',()=>{
-  const body={innerHTML:''};renderSummary(data,body);assert.match(body.innerHTML,/SOXX/);assert.match(body.innerHTML,/HACK/);assert.match(body.innerHTML,/—/);assert.doesNotMatch(body.innerHTML,/narrative_structural_score/);
+  const body={innerHTML:''},d=structuredClone(data);for(const p of Object.values(d.products))p.returns_pct['1m']=null;renderSummary(d,body);assert.match(body.innerHTML,/SOXX/);assert.match(body.innerHTML,/HACK/);assert.match(body.innerHTML,/—/);assert.doesNotMatch(body.innerHTML,/narrative_structural_score/);
+});
+
+test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>{
+  const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
+  const h=n.groups.find(g=>g.primary==='HACK'),html=renderMembers(h);
+  assert.match(html,/CRWD/);assert.match(html,/ETFIQ/);assert.match(html,/2026-11-19/);
+  assert.match(html,/Gewichtsabdeckung/);assert.match(html,/Keine US-Kurshistorie/);
+  assert.doesNotMatch(html,/Beauty \/ Cosmetics Products/);
+  assert.match(renderMembers(n.groups.find(g=>g.primary==='AMLP')),/keine datierte Bestandsliste/);
+});
+
+test('comparison products and sectors do not create extra theme score votes',()=>{
+  const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
+  const d={...data,narrative_groups:Object.fromEntries(n.groups.map(g=>[g.id,g]))};
+  assert.equal(selectGroups(d,{sort:'score'}).length,45);
+  assert.equal(selectGroups(d,{sort:'score'}).filter(g=>g.primary==='HACK').length,1);
+  const body={innerHTML:''};renderSummary(d,body);
+  assert.equal((body.innerHTML.match(/<tr>/g)||[]).length,5);
+  assert.equal((body.innerHTML.match(/<td/g)||[]).length,20);
 });
