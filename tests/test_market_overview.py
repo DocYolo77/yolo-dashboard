@@ -149,11 +149,11 @@ class OverviewTests(unittest.TestCase):
         b['n_components']=100
         self.write()
 
-    def test_missing_opportunity_score_does_not_become_zero(self):
-        self.payloads['dashboard_state']['opportunities']['items']=[{'symbol':'A','ema20_pullback':True,'structural_rs':None}]
-        self.write()
-        self.assertIsNone(build(self.root)['opportunities'][0]['score'])
-
+    def test_export_excludes_removed_opportunities_and_preserves_missing_breadth(self):
+        result=build(self.root)
+        self.assertNotIn('opportunities',result)
+        self.assertNotIn('mco',result['nasdaq'])
+        self.assertEqual(result['market_tables']['futures'],[])
 
 if __name__=='__main__':
     unittest.main()

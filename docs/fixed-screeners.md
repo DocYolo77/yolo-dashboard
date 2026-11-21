@@ -129,3 +129,49 @@ Validierung: 149 Python-Tests, 35 Untertests und 179 Node-Tests erfolgreich.
 Browserprüfung: gelbe aktive Auswahl, rote negative EMA-Werte, KOD-Kerzen und
 alle drei Durchschnittslinien auf Desktop und 390-Pixel-Mobilansicht geprüft.
 Die Änderungen und Kursdateien bleiben lokal; kein Push, Merge oder Deployment.
+
+
+## Dashboard-Bereiche und ruhige Gestaltung
+
+Die gemeinsame Navigation umfasst Überblick, Market Regime, QQQ Health,
+Marktbreite, Narratives, Screener, Traderechner, Reviews & Training,
+Track Records und Wichtige Posts. Opportunities ist aus den neuen Ansichten
+und dem Market-Overview-Export entfernt. Die historische index.html bleibt
+als unveränderte Altversion erhalten und wird in der neuen Navigation nicht
+verlinkt.
+
+Die Schrift Geist ist lokal unter assets/fonts eingebunden (Variable TTF,
+Quelle: Google Fonts / google/fonts/ofl/geist, SIL OFL liegt daneben).
+Ausgewählte Steuerelemente sind schwarz/weiß, Score- und Treffer-Badges neutral.
+Grün/Rot signalisieren positive/negative Veränderungen und EMA-Abstände.
+Das Brandgelb bleibt sparsam bei Logo und weiterführenden Links.
+
+marktbreite.html zeigt vollständige Nasdaq-Historien für MCSI-Z-Score und
+10-SMA, MCO-Z-Score, SMA5/EMA10/EMA21/SMA50/SMA200-Beteiligung und High/Low.
+Jeder Chart hat 1M/3M/Alle (21/63/alle Sitzungen) und schaltbare Reihen.
+Die zusätzlichen Zeitreihen werden vom bestehenden Build-Market-Overview-
+Builder aus dem gleichen Review-Input übernommen, ohne neue API-Abfragen.
+Die abschließenden fünf Durchschnittsreihen enthalten im Quellenbestand
+0 Prozent; dies wird als übernommener, noch nicht separat geprüfter
+Quellenwert erklärt. Nasdaq-100-Breadth und Dashboard-Universum bleiben getrennt.
+
+Die Detailseite enthält Regime-Komponenten, ETF-Abstände zu Durchschnitten,
+VIX, globale Markttabellen, Sentiment, alle QQQ-Health-Komponenten,
+54 bestehende Narratives mit Suche und Sortierung sowie die vier bisherigen
+Review-/Training-Angebote. Track Records und wichtige Posts verwenden die
+sechs Original-Links aus der Altversion. Ihre Inhalte werden nicht kopiert
+oder als neu verifiziert ausgegeben. Der ETF-basierte Narrative-Umbau bleibt offen.
+
+Der Traderechner unterstützt Long/Short, EUR/USD, Single/2-Stop und R-Ziele.
+Eine explizite manuelle USD-je-EUR-Eingabe vermeidet eine versteckte Gleichsetzung
+beider Währungen; 1 ist als Platzhalter gekennzeichnet. Ungültige Eingaben
+entfernen die bisherigen Ergebnisse. Bei ungerader Stückzahl werden die
+realen Stop-Anteile angezeigt. Keine Orders, kein Live-FX, keine Gebühren/Slippage.
+
+
+Abschlussprüfung der neuen Bereiche: 149 Python-Tests + 35 Untertests und
+184 Node-Tests erfolgreich. Desktop-Navigation, alle vier Breadth-Charts,
+21-Sitzungen-Auswahl, Reihenwahl, alle Track-/Post-Ziele, vier Reviews und
+54 Narrative geprüft. Rechner: Long/Short und ungültiger Stop geprüft, alte
+Ergebnisse werden dabei entfernt. Mobilprüfung bei 390 × 844: kein horizontaler
+Seitenüberlauf, Chart-ViewBox passt sich an, Achsen bleiben lesbar.

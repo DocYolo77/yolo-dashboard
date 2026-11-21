@@ -17,7 +17,7 @@ const text = (id, value) => { $(id).textContent = value; };
 const colored = (id, value, cls) => { text(id,value); $(id).className = cls; };
 const details = (id, rows) => { $(id).innerHTML = rows.map(([k,v,c='']) => `<dt>${escapeHTML(k)}</dt><dd class="${c}">${escapeHTML(v)}</dd>`).join(''); };
 const empty = (id, heading, message) => { $(id).innerHTML = `<div class="empty"><strong>${escapeHTML(heading)}</strong><p>${escapeHTML(message)}</p></div>`; };
-const colors = {ema10:'#4b8eff',ema20:'#62c9e9',sma50:'#efaa39',sma200:'#f65b63'};
+const colors = {ema10:'#ffffff',ema20:'#ff9f43',sma50:'#ff5b5b',sma200:'#888888'};
 
 function chartFrame(width, height, low, high, labels, draw, reference) {
   const left=40, right=width-40, top=12, bottom=height-26;
@@ -39,7 +39,7 @@ function miniChart(id, values, dates, bars=false, percent=false) {
   $(id).innerHTML=chartFrame(width,height,low,high,dates,({x,y,bottom})=>{
     if(bars) return series.map((v,i)=>`<rect x="${x(i)-1}" y="${Math.min(y(0),y(v))}" width="${Math.max(1,(width-80)/series.length-1)}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${v>=0?'#3dce81':'#e65b65'}"><title>${escapeHTML(dates[i])}: ${format(v)}</title></rect>`).join('');
     const path=series.map((v,i)=>`${i?'L':'M'}${x(i)},${y(v)}`).join(' ');
-    return `<path d="${path} L${x(series.length-1)},${bottom} L${x(0)},${bottom}Z" fill="#3bc98412"/><path d="${path}" fill="none" stroke="#46d88c" stroke-width="2"/>`;
+    return `<path d="${path} L${x(series.length-1)},${bottom} L${x(0)},${bottom}Z" fill="#ffffff05"/><path d="${path}" fill="none" stroke="#cccccc" stroke-width="2"/>`;
   },percent?50:0);
   $(id).querySelector('svg').setAttribute('aria-label',`${bars?'McClellan Oscillator':'Nasdaq-100-Breadth über SMA50'}, ${series.length} Sitzungen, letzter Wert ${format(series.at(-1))}${percent?' Prozent':''}`);
 }
@@ -55,7 +55,7 @@ function priceChart(data, range) {
   const height=Math.max(245,Math.round($('priceChart').clientHeight));
   $('priceChart').innerHTML=chartFrame(width,height,low,high,bars.map(b=>b.date.slice(5).split('-').reverse().join('.')),({x,y,bottom})=>{
     let marks=''; const w=Math.max(.7,Math.min(6,(width-80)/bars.length*.65));const maxV=Math.max(1,...bars.map(b=>b.v));
-    bars.forEach((b,i)=>{const c=b.c>=b.o?'#42ce85':'#ee6068';marks+=`<g><title>${escapeHTML(b.date)} · O ${format(b.o,2)} · H ${format(b.h,2)} · L ${format(b.l,2)} · C ${format(b.c,2)} · Vol ${format(b.v,0)}</title><line x1="${x(i)}" y1="${y(b.h)}" x2="${x(i)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x(i)-w/2}" y="${Math.min(y(b.o),y(b.c))}" width="${w}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}" fill="${c}"/><rect x="${x(i)-w/2}" y="${bottom-b.v/maxV*30}" width="${w}" height="${b.v/maxV*30}" fill="${c}" opacity=".35"/></g>`;});
+    bars.forEach((b,i)=>{const c=b.c>=b.o?'#eeeeee':'#777777';marks+=`<g><title>${escapeHTML(b.date)} · O ${format(b.o,2)} · H ${format(b.h,2)} · L ${format(b.l,2)} · C ${format(b.c,2)} · Vol ${format(b.v,0)}</title><line x1="${x(i)}" y1="${y(b.h)}" x2="${x(i)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x(i)-w/2}" y="${Math.min(y(b.o),y(b.c))}" width="${w}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}" fill="${c}"/><rect x="${x(i)-w/2}" y="${bottom-b.v/maxV*30}" width="${w}" height="${b.v/maxV*30}" fill="${c}" opacity=".35"/></g>`;});
     for(const [key,color] of Object.entries(colors)){let pen=false;const path=bars.map((b,i)=>{if(!finite(b[key])){pen=false;return '';}const command=pen?'L':'M';pen=true;return `${command}${x(i)},${y(b[key])}`;}).join(' ');marks+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.6"/>`;}
     return marks;
   });
@@ -71,20 +71,19 @@ function render(data) {
   text('dataStatus',`Daten: ${date} · ${data.meta.eod_pinned?'EOD-Version':'bestehender Datenstand'}`);
   text('notice', data.meta.eod_pinned ? 'QQQ-Kurshistorie verfügbar. Die übrigen Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.' : 'QQQ-Kurshistorie noch nicht verfügbar. Die Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.');
   $('notice').hidden=data.meta.session_synchronized === true;
-  colored('regimeState',r.state ?? '—',`regime-state ${tone(r.score)}`);
-  details('regimeDetails',[['Score',`${format(r.score)} / 100`,tone(r.score)],['Marktbreite',format(r.components?.breadth?.score),tone(r.components?.breadth?.score)],['Momentum',format(r.components?.momentum?.score),tone(r.components?.momentum?.score)]]);
-  colored('healthScore',format(h.score),tone(h.score));colored('healthState',h.base_state ?? '—',`badge ${tone(h.score)}`);
-  details('healthDetails',[['Trend',format(h.components?.trend),tone(h.components?.trend)],['Breadth',format(h.components?.breadth),tone(h.components?.breadth)],['Veränderung',signed(h.score_delta),h.score_delta>=0?'positive':'negative']]);
-  colored('breadthScore',pct(b.above_sma50),tone(b.above_sma50));
+  colored('regimeState',r.state ?? '—','regime-state');
+  details('regimeDetails',[['Score',`${format(r.score)} / 100`,''],['Marktbreite',format(r.components?.breadth?.score),''],['Momentum',format(r.components?.momentum?.score),'']]);
+  colored('healthScore',format(h.score),'');colored('healthState',h.base_state ?? '—','badge');
+  details('healthDetails',[['Trend',format(h.components?.trend),''],['Breadth',format(h.components?.breadth),''],['Veränderung',signed(h.score_delta),h.score_delta>=0?'positive':'negative']]);
+  colored('breadthScore',pct(b.above_sma50),'');
   details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows):'—']]);
   colored('mcoScore',signed(n.mco),finite(n.mco)?(n.mco>=0?'positive':'negative'):'muted');
   details('mcoDetails',[['Summation Index',signed(n.summation),n.summation>=0?'positive':'negative'],['Universum',`${format(n.n_components,0)} NDX-Titel`]]);
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
-  const structure=[...['SPY','QQQ','IWM','RSP'].map(s=>[s,format(data.benchmarks?.[s]?.c,2),'']),['Über SMA 50 · YOLO',pct(b.above_sma50),tone(b.above_sma50)],['Über SMA 200 · YOLO',pct(b.above_sma200),tone(b.above_sma200)],['Eligible Universe',`${format(b.universe_size,0)} Titel`,'']];
-  $('structure').innerHTML=structure.map(([k,v,c])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b class="${c}">${escapeHTML(v)}</b></div>`).join('');
+  const structure=[['Über SMA 50 · Dashboard-Universum',pct(b.above_sma50)],['Über SMA 200 · Dashboard-Universum',pct(b.above_sma200)],['Aktien in dieser Auswahl',`${format(b.universe_size,0)} Titel`],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
+  $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<p class="small">Dashboard-Universum = Aktien der bisherigen Dashboard-Auswahl. Nasdaq-Indikatoren verwenden separat die Nasdaq-100-Mitglieder.</p><a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
   rows('narratives',data.narratives,v=>`<tr><td>${escapeHTML(v.name)}</td><td><div class="bar-cell"><div class="bar-track"><i style="width:${Math.max(0,Math.min(100,v.score))}%"></i></div><span>${format(v.score,0)}</span></div></td></tr>`,2);
-  rows('leadership',data.leadership,v=>`<tr><td><a href="index.html#screener">${escapeHTML(v.symbol)}</a></td><td>${escapeHTML(v.name)}</td><td><span class="rank">${format(v.score,0)}</span></td></tr>`);
-  rows('opportunities',data.opportunities,v=>`<tr><td><a href="index.html#opportunities">${escapeHTML(v.symbol)}</a></td><td>${escapeHTML(v.setup)}</td><td><span class="rank">${format(v.score,0)}</span></td></tr>`);
+  rows('leadership',data.leadership,v=>`<tr><td><a href="stock-screener.html">${escapeHTML(v.symbol)}</a></td><td>${escapeHTML(v.name)}</td><td><span class="rank">${format(v.score,0)}</span></td></tr>`);
   let activeRange='1Y', resizeTimer;
   const drawCharts=()=>{
     miniChart('breadthChart',n.kma_history?.sma50,n.kma_dates,false,true);

@@ -95,21 +95,6 @@ def build(data, eod_store=None, config_path=None, history_dir=None):
     items = state.get("opportunities", {}).get("items", [])
     leadership = sorted((v for v in items if v.get("rs_3m") is not None),
                         key=lambda v: (-v["rs_3m"], v["symbol"]))[:5]
-    opportunities = []
-    for item in items:
-        setups = []
-        if item.get("ema10_pullback"):
-            setups.append("Pullback an EMA10")
-        if item.get("ema20_pullback"):
-            setups.append("Pullback an EMA20")
-        if item.get("constructive_reset_narratives"):
-            setups.append("Constructive Reset")
-        if item.get("quality_state") == "fresh_leader":
-            setups.append("Fresh Leader")
-        if setups and not item.get("extended_v2") and item.get("quality_v2") != "laggard":
-            opportunities.append({"symbol": item["symbol"], "setup": " · ".join(setups),
-                                  "score": item.get("structural_rs")})
-    opportunities.sort(key=lambda v: (-(v["score"] if v["score"] is not None else -1), v["symbol"]))
     history = []
     for path in sorted((data / "history/daily").glob("*.json")):
         if path.stem <= day:
@@ -152,13 +137,15 @@ def build(data, eod_store=None, config_path=None, history_dir=None):
         "regime": state["market_regime"], "health": health,
         "breadth": {"above_sma50": above("sma50_distance_pct"), "above_sma200": above("sma200_distance_pct"),
                     "universe_size": len(eligible), "history": history},
-        "nasdaq": {k: breadth.get(k) for k in ("mco", "summation", "new_highs", "new_lows", "mco_history", "mco_zscore_dates", "kma_history", "kma_dates", "n_components")},
+        "nasdaq": breadth,
+        "market_tables": {k:snapshot.get(k,[]) for k in ("futures","europe","global","crypto","commodities","vix")},
+        "sentiment": {k:snapshot.get(k) for k in ("fear_greed","put_call")},
+        "narrative_details": [{k:n.get(k) for k in ("id","name","status","n_members","scores","narrative_structural_score","trend_participation","structural_leadership_pct","relative_performance_rsp","narrative_rs")} for n in narratives["narratives"]],
         "benchmarks": market, "qqq_chart": chart,
         "narratives": sorted(({"name": n["name"], "score": n.get("narrative_structural_score")}
                               for n in narratives["narratives"] if n.get("narrative_structural_score") is not None),
                              key=lambda n: -n["score"])[:5],
         "leadership": [{"symbol": v["symbol"], "name": names.get(v["symbol"], v["symbol"]), "score": v["rs_3m"]} for v in leadership],
-        "opportunities": opportunities[:5],
     }
 
 

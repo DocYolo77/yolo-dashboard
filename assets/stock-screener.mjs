@@ -52,7 +52,7 @@ if(typeof document!=='undefined'){
     $('emaMode').disabled=!state.nearOnly;
     document.querySelectorAll('[data-preset]').forEach(b=>{const active=b.dataset.preset===state.preset;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.sort===state.sort?(state.descending?'descending':'ascending'):'none'));
-    const distance=(v,near)=>`<span class="${near?'near-flag ':''}${finite(v)&&v<0?'negative':''}">${fmt(v)} %</span>`;
+    const distance=(v,near)=>`<span class="${near?'near-flag ':''}${finite(v)?v<0?'negative':v>0?'positive':'':''}">${fmt(v)} %</span>`;
     $('screenerRows').innerHTML=visible.length?visible.map(r=>{
       const horizon=displayedHorizon(r,state.preset);
       return `<tr><td><button type="button" class="stock-symbol" data-ticker="${esc(r.symbol)}" aria-haspopup="dialog" aria-controls="tickerChartPopover" aria-expanded="false">${esc(r.symbol)}</button><span class="stock-name" title="${esc(r.name)}">${esc(r.name)}</span></td><td>${fmt(r.close)}</td><td>${fmt(r.adtv20_usd/1e6,1)} Mio.</td><td>${fmt(r.adr20)} %</td><td><span class="rank">${fmt(r.rs_rank?.[horizon],1)}</span> <span class="muted">${labels[horizon]??''}</span></td><td class="positive">+${fmt(r.outperformance_spy_pp?.[horizon])} PP</td><td>${distance(r.ema10_distance_pct,r.near_ema10)}</td><td>${distance(r.ema20_distance_pct,r.near_ema20)}</td><td>${fmt(r.atr_extension)}</td><td>${(r.matched_presets??[]).map(h=>`<span class="preset-label">${labels[h]}</span>`).join('')}</td></tr>`;

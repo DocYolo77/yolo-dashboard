@@ -1,0 +1,49 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {historyChart} from '../assets/dashboard-charts.mjs';
+import {breadthSpecs} from '../assets/marktbreite.mjs';
+import {calculatePosition} from '../assets/trade-calculator.mjs';
+test('breadth ranges preserve aligned dates, real zeros and gaps',()=>{
+  const dates=Array.from({length:90},(_,i)=>`day-${i}`),values=dates.map((_,i)=>i===88?null:i===89?0:i);
+  const chart=historyChart({dates,series:[{name:'test',values}],range:'1M'});
+  assert.match(chart,/21 Sitzungen/);assert.match(chart,/day-69/);assert.doesNotMatch(chart,/day-0<|NaN|undefined/);
+  assert.match(chart,/ M/);
+  const mobile=historyChart({dates,series:[{values}],width:321});
+  assert.match(mobile,/viewBox="0 0 321 235"/);assert.match(mobile,/day-89/);
+  assert.match(historyChart({dates,series:[{values:[1,2]}]}),/Keine historischen Daten/);
+});
+test('all four breadth panels contain aligned actual histories on the score day',()=>{
+  const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
+  assert.equal(breadthSpecs.length,4);
+  for(const spec of breadthSpecs){
+    const dates=data.nasdaq[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),'19.11.');
+    const series=spec.keys.map(key=>({name:key,values:spec.id==='averages'?data.nasdaq.kma_history[key]:data.nasdaq[key]}));
+    for(const s of series)assert.equal(s.values.length,dates.length);
+    assert.match(historyChart({...spec,dates,series}),/<svg/);
+  }
+  assert.ok(data.narrative_details.length>40);assert.ok(data.market_tables.futures.length>0);assert.equal(data.opportunities,undefined);
+});
+test('position sizing honours currency conversion, rounding and stop allocations',()=>{
+  const r=calculatePosition({equity:100000,riskPct:.5,entry:150,stop:142.5,fx:1.1});
+  assert.equal(r.shares,73);assert.equal(r.stops[0].quantity+r.stops[1].quantity,73);
+  assert.ok(r.stops.reduce((sum,s)=>sum-s.pnl,0)<=500);
+  assert.equal(r.targets[1].price,165);
+  const short=calculatePosition({equity:100000,riskPct:.5,entry:150,stop:157.5,fx:1,currency:'EUR',direction:'short',mode:'single'});
+  assert.equal(short.shares,66);assert.equal(short.stops[0].pnl,-495);assert.equal(short.targets[0].price,142.5);
+  assert.ok(Math.abs(r.stops.reduce((sum,s)=>sum+s.percent,0)-100)<1e-9);
+});
+test('invalid stops and nonfinite or negative risk cannot produce stale results',()=>{
+  const input={equity:100000,riskPct:.5,entry:150,stop:142.5};
+  for(const patch of [{stop:150},{stop:160},{equity:0},{fx:0},{riskPct:-1},{entry:NaN},{riskPct:101}])assert.throws(()=>calculatePosition({...input,...patch}));
+});
+test('new navigation reaches every section and excludes Opportunities',()=>{
+  const details=fs.readFileSync(new URL('../dashboard-details.html',import.meta.url),'utf8');
+  for(const file of ['market-overview.html','stock-screener.html','marktbreite.html','dashboard-details.html']){
+    const html=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    assert.doesNotMatch(html,/opportunities/i);
+    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,10);
+    for(const [,id] of nav.matchAll(/dashboard-details.html#([a-z-]+)/g))assert.ok(details.includes(`id="${id}"`),id);
+  }
+  for(const label of ['Track Record Stocks','Track Record Cryptos','Track Record TradFi','Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
+});
