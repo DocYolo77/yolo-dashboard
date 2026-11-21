@@ -1,0 +1,107 @@
+# Vier feste Screener und eine kombinierte Ergebnisliste
+
+Lokaler Arbeitsbranch: `phase-3/fixed-screeners`. Einstieg: `stock-screener.html`.
+Die bisherige Oberfläche und ihre historischen Regelsets bleiben erhalten.
+
+## Vereinbarte Regeln
+
+Jedes der vier Zeitfenster (1W, 1M, 3M, 6M) verlangt:
+
+- Schlusskurs strikt über SMA50 **und** SMA200.
+- Durchschnittlicher Tagesumsatz der letzten 20 Sitzungen mindestens 10 Mio. USD.
+- ADR20 strikt größer als 4 %.
+- RS-Rang strikt größer als 85, zusätzlich höhere Kursrendite als SPY.
+- Abstand zur SMA50 strikt kleiner als 5 ATR-Extension.
+
+1W/1M/3M/6M entsprechen 5/21/63/126 echten Handelssitzungen. RS ist das
+bisherige Positions-Perzentil: Position / Anzahl gültiger Titel × 100,
+auf eine Dezimalstelle gerundet. Die Rangpopulation umfasst diesmal den
+vollständigen Phase-1-Stammaktien-/ADR-Bestand mit gültiger Rendite je
+Zeitfenster; keine implizite Market-Cap- oder Healthcare-Ausnahme. Gleiche
+Renditen werden nach Ticker sortiert. Die Rangpopulation je Horizont und
+die SPY-Renditen stehen im Export. Der zusätzliche SPY-Test ist ein
+separater Performancevergleich, kein neuer zusammengesetzter RS-Score.
+
+Ø Tagesumsatz ist Mean(VWAP × Volumen), ADR20 ist Mean((Hoch/Tief − 1) × 100).
+ATR14 und Extension verwenden die bestehende einfache True-Range-/ATR%-Formel.
+Splits werden durch den Phase-1-Export berücksichtigt, Dividenden nicht.
+
+Die fünfte Liste ist die Vereinigungsmenge der vier Trefferlisten. Jeder
+Ticker erscheint genau einmal; `matched_presets` bewahrt alle Treffer-
+Zeitfenster. In dieser Ansicht wird der höchste qualifizierende RS-Rang
+mit seinem passenden SPY-Vergleich angezeigt und das Zeitfenster benannt.
+
+## Optionaler EMA-Filter
+
+Der Haken ist standardmäßig aus: alle Treffer bleiben sichtbar. Aktiviert
+begrenzt er den signierten Abstand auf einschließlich −4 % bis +4 %.
+Auswahl: EMA10 oder EMA20, nur EMA10, nur EMA20. Fehlende EMAs erfüllen
+den Nähefilter nicht. Kein Ausschluss aus den ursprünglichen vier Listen.
+Suche, Sortierung, Ticker-Kopie und CSV-Export berücksichtigen die Auswahl.
+
+## Daten und lokale Vorschau
+
+```powershell
+..\.venv\Scripts\python.exe scripts/build_fixed_screeners.py --store ../private-eod
+python -m http.server 8766 --bind 127.0.0.1
+```
+
+Der Builder pinnt `latest.json` einmal, überprüft Revision und Stichtag
+und verwendet ausschließlich vorhandene Dateien. Keine API-Aufrufe,
+keine Schlüssel und kein erneuter Erstimport für diese Vorfilterung.
+Die Ergebnisdatei wird atomar ersetzt. Mit Stand 19.11.2026:
+1W 58, 1M 118, 3M 125, 6M 138; Union 181. Davon 151 nahe EMA10 oder EMA20.
+
+## Abendlicher GitHub-Workflow: vorbereitet, noch nicht aktiviert
+
+Im Projekt existiert bereits ein älterer geplanter Refresh-Workflow. Der
+neue `nightly_fixed_screeners.yml` nutzt stattdessen den Phase-1-SQLite-Store
+und den neuen Offline-Screener. Zeitfenster ist 20:43 New York, mit UTC-
+Terminen für beide DST-Lagen. GitHub kann Ausführungen verzögern; die zweite
+Ausführung ist bei gleicher Snapshot-Version idempotent.
+
+Für einen dauerhaft privaten Store ist ein **online verfügbarer Linux-Runner**
+mit den Labels `self-hosted`, `linux`, `yolo-eod` vorgesehen. Er braucht:
+
+- den bereits aufgebauten Phase-1-Store auf privatem dauerhaftem Speicher;
+- Repository-Variable `YOLO_EOD_STORE` mit dem absoluten Pfad auf diesem Runner;
+- Repository-Secret `MASSIVE_API_KEY` mit Zugriff im vorgesehenen EOD-Slot.
+
+Der Workflow übernimmt den Code des Default-Branches und führt keine PR-
+Änderungen auf dem privaten Runner aus. GitHub-hosted Runner bieten allein
+keinen dauerhaften SQLite-Speicher; ein Cache wird nicht als Datensicherung
+ausgegeben. Der Job bricht ohne vorhandenen Store ab statt erneut 460 Tage
+abzurufen. Es erfolgen nur warme Aktualisierung, Datenprüfung und privater
+Export. Ein vollständig separater Backup-Plan bleibt für den Betrieb nötig.
+
+`--keep-versions 2` im geplanten Job hält aktuelle Version plus Rückfallversion
+und löscht nur ältere, eindeutig benannte generierte Snapshot-Verzeichnisse
+unter demselben privaten Store. Die rohe SQLite-Historie und Review-Eingaben
+bleiben erhalten. Lokal wird diese Bereinigung nicht ohne das explizite Flag
+aufgerufen. Retention ist kein Ersatz für eine Datenbanksicherung.
+
+**Aktivierung ausstehend:** Ein Runner wurde nicht eingerichtet und der
+Workflow nicht auf `main` übernommen. GitHub-Schedules werden nur vom
+Default-Branch gestartet. Kein Merge, kein Deployment, kein öffentlicher
+Upload der Datenbank. Community-Veröffentlichung und Datenlizenz bleiben
+separate Entscheidungen.
+
+## Vorgemerkter nächster Umbau
+
+Narrative und Relative-Stärke-Liste sollen ETF-basiert neu aufgebaut werden:
+Sektoren wie XLF/XLK plus wichtige liquide Branchen-/Themen-ETFs als
+Referenz. Themenstruktur und Aktienzuordnungen gemeinsam neu prüfen.
+Dieser Screener benutzt keine Narrative-Zuordnungen; die bestehende
+Taxonomie wurde dafür nicht verändert.
+
+## Validierung
+
+Die lokalen Tests decken Schwellenwerte, fehlende Werte, RS/SPY-Trennung,
+EMA an/aus, Vereinigungsmenge, gemeinsame Snapshot-Version, Fehlerfälle,
+Erhalt des letzten erfolgreichen Exports und begrenzte Export-Aufbewahrung ab.
+Im Browser sind die vier Listen, die Union, Suche sowie EMA an/aus und die
+beiden Einzel-EMA-Modi mit den echten Ergebnissen vom 19.11. geprüft.
+Die Mobilansicht vermeidet Seitenüberlauf; die breite Tabelle lässt sich
+innerhalb ihrer Karte scrollen. CSV-Inhalt und Filterauswahl sind getestet;
+der Datei-Download ließ sich im eingebetteten Browser nicht abschließend
+bestätigen, nachdem die automatisierte Download-Beobachtung unterbrochen wurde.

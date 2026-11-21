@@ -1,0 +1,56 @@
+name: Nightly EOD fixed screeners
+
+on:
+  schedule:
+    # 20:43 New York (DST-aware gating below); second firing is idempotent.
+    - cron: '43 0,1 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-private-eod-screeners
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Requires a provisioned online runner with a PRIVATE persistent disk.
+    # GitHub-hosted ephemeral runners cannot retain the SQLite store by themselves.
+    runs-on: [self-hosted, linux, yolo-eod]
+    timeout-minutes: 30
+    env:
+      EOD_STORE: ${{ vars.YOLO_EOD_STORE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Check persistent store configuration
+        shell: bash
+        run: |
+          test -n "$EOD_STORE" || { echo 'Set YOLO_EOD_STORE to the seeded private persistent store.'; exit 1; }
+          test -f "$EOD_STORE/market_history.sqlite3" || { echo 'Seed the existing Phase-1 store first. No cold import will run.'; exit 1; }
+      - name: Check New York evening window
+        id: window
+        shell: bash
+        run: |
+          HOUR=$(TZ=America/New_York date +%H)
+          if [[ '${{ github.event_name }}' == 'workflow_dispatch' ]] || ((10#$HOUR >= 20)); then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.run == 'true'
+        with:
+          python-version: '3.11'
+      - name: Install data-builder dependencies
+        if: steps.window.outputs.run == 'true'
+        run: pip install -r requirements-eod.txt
+      - name: Update EOD store and prepare result lists
+        if: steps.window.outputs.run == 'true'
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+        run: python scripts/run_nightly_screeners.py --store "$EOD_STORE" --output "$EOD_STORE/exports/fixed_screeners.json" --slot evening --request-delay 12.1 --keep-versions 2
+      # Deliberately no deployment, public artifact upload or git push here.
