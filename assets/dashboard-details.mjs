@@ -1,5 +1,5 @@
-import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs';
-import {calculatePosition} from './trade-calculator.mjs';
+import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261121b';
+import {calculatePosition} from './trade-calculator.mjs?v=20261121b';
 const $=id=>document.getElementById(id);
 const metric=(label,value,note='')=>`<article class="card"><h2>${escape(label)}</h2><div class="metric-value">${escape(value)}</div><p class="metric-description">${escape(note)}</p></article>`;
 const list=rows=>`<dl class="metric-list">${rows.map(([k,v])=>`<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join('')}</dl>`;

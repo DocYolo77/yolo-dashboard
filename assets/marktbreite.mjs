@@ -1,4 +1,4 @@
-import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs';
+import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261121b';
 export const breadthSpecs=[
   {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['#ddd','#c9ba59'],dates:'summation_zscore_dates',sigma:true},
   {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['#bbb'],dates:'mco_zscore_dates',sigma:true},

@@ -1,4 +1,4 @@
-import {installTickerHover} from './ticker-hover-chart.mjs';
+import {installTickerHover} from './ticker-hover-chart.mjs?v=20261121b';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';

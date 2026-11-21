@@ -1,6 +1,36 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {escapeHTML, format, selectBars} from '../assets/market-overview.mjs';
+import {renderOverview} from '../assets/market-overview.mjs';
+import fs from 'node:fs';
+
+test('current overview HTML and real payload render every chart without the removed Opportunities table',()=>{
+  const html=fs.readFileSync(new URL('../market-overview.html',import.meta.url),'utf8');
+  const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
+  const element=()=>({innerHTML:'',textContent:'',className:'',clientWidth:600,clientHeight:260,
+    attributes:{},listeners:{},classList:{toggle(){}},
+    setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,v){this.listeners[k]=v;},
+    querySelector(){return this.svg??=element();}});
+  const nodes=new Map([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,element()]));
+  const ranges=['1M','3M','6M','YTD','1Y'].map(range=>({...element(),dataset:{range}}));
+  assert.equal(nodes.has('opportunities'),false);
+  globalThis.document={getElementById:id=>nodes.get(id)??null,querySelectorAll:()=>ranges};
+  globalThis.window={addEventListener(){}};
+  try{
+    renderOverview(data);
+    for(const id of ['priceChart','breadthChart','mcoChart']){
+      assert.match(nodes.get(id).innerHTML,/<svg/);
+      assert.ok(nodes.get(id).svg.attributes['aria-label']);
+    }
+    assert.match(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    ranges[0].listeners.click();
+    assert.doesNotMatch(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    assert.ok(nodes.get('priceCaption').textContent.includes(data.meta.as_of_date));
+    ranges[4].listeners.click();
+    assert.match(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    assert.match(nodes.get('structure').innerHTML,/Dashboard-Universum/);
+  }finally{delete globalThis.document;delete globalThis.window;}
+});
 
 test('missing values stay unavailable, including numeric-looking strings',()=>{
   for(const v of [null, undefined, NaN, Infinity, '42']) assert.equal(format(v),'—');

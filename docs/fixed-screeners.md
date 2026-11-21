@@ -175,3 +175,16 @@ Abschlussprüfung der neuen Bereiche: 149 Python-Tests + 35 Untertests und
 54 Narrative geprüft. Rechner: Long/Short und ungültiger Stop geprüft, alte
 Ergebnisse werden dabei entfernt. Mobilprüfung bei 390 × 844: kein horizontaler
 Seitenüberlauf, Chart-ViewBox passt sich an, Achsen bleiben lesbar.
+
+
+### Korrektur: alte Browser-Module nach UI-Umbau
+
+Die Übersicht konnte mit neuer HTML-Datei und altem, zwischengespeichertem
+JavaScript geladen werden. Das alte Modul griff auf die entfernte Opportunities-
+Tabelle zu und brach vor den drei Charts ab. HTML-Stylesheets, Einstiegsmodule
+und deren lokale Modulimporte tragen jetzt einen konsistenten Versionsparameter.
+Ein Darstellungsfehler wird außerdem nicht mehr fälschlich als fehlgeschlagener
+Datenabruf ausgegeben. Ein Regressionstest rendert das aktuelle HTML-Vertragsmodell
+mit dem echten Export und prüft alle drei SVG-Charts sowie 1M/1Y.
+Browserprüfung: drei Charts sichtbar, 1M = 24 Sitzungen und 1Y = 252 Sitzungen,
+jeweils bis 19.11.2026. Keine Daten neu importiert oder nach außen übertragen.

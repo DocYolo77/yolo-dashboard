@@ -65,7 +65,7 @@ function priceChart(data, range) {
 function rows(id, items, render, columns=3) {
   $(id).innerHTML=items.length?items.map(render).join(''):`<tr><td colspan="${columns}" class="muted">Keine passenden Daten vorhanden.</td></tr>`;
 }
-function render(data) {
+export function renderOverview(data) {
   const {regime:r,health:h,nasdaq:n,breadth:b}=data;
   const date=new Date(`${data.meta.as_of_date}T12:00:00Z`).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
   text('dataStatus',`Daten: ${date} · ${data.meta.eod_pinned?'EOD-Version':'bestehender Datenstand'}`);
@@ -97,7 +97,10 @@ function render(data) {
 }
 if(typeof document!=='undefined') {
   $('help').addEventListener('click',()=>$('methodDialog').showModal());
-  fetch('data/market_overview.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(render).catch(()=>{
+  fetch('data/market_overview.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(payload=>{
+    try{renderOverview(payload);}
+    catch(error){console.error('Market Overview rendering failed',error);text('notice','Die Daten wurden geladen, konnten aber nicht vollständig dargestellt werden. Bitte die Seite neu laden.');$('notice').hidden=false;}
+  },()=>{
     text('dataStatus','Daten nicht verfügbar');text('notice','Market Overview konnte nicht geladen werden. Bitte den lokalen Datenstand neu bauen und die Seite erneut laden.');$('notice').hidden=false;
     for(const id of ['priceChart','breadthChart','mcoChart'])empty(id,'Daten nicht verfügbar','Der Datenabruf ist fehlgeschlagen.');
     text('healthState','Nicht verfügbar');
