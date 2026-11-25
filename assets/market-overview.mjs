@@ -1,4 +1,4 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125a';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125b';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }

@@ -1,4 +1,4 @@
-import {installEtfMonitor} from './etf-monitor.mjs?v=20261125a';
+import {installEtfMonitor} from './etf-monitor.mjs?v=20261125b';
 import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261121b';
 import {calculatePosition} from './trade-calculator.mjs?v=20261121b';
 const $=id=>document.getElementById(id);

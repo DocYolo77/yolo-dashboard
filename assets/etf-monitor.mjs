@@ -1,4 +1,5 @@
-import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261125a';
+import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261125b';
+import {installMomentumMap} from './momentum-map.mjs?v=20261125b';
 
 export function validateMonitor(data){
   if(data?.meta?.selection_id!=='original-92-v1'||data.meta.product_count!==92||!Array.isArray(data.groups)||!data.products)throw new Error('Ungültige ETF-Auswahl');
@@ -53,9 +54,17 @@ export function installEtfMonitor(){
     $('etfCoverage').textContent=`92 Referenzprodukte · 11 Sektoren · 45 Branchen-/Themengruppen · Stand ${data.meta.as_of_date}`;
     $('etfDataStatus').textContent=`${data.meta.quotes_available}/92 Schlusskurse · ${data.meta.ready_histories}/92 bereinigte Historien · ${data.environment.ready_themes}/45 Themen mit ETF-RS-Score. Thema anklicken für Titel, Bestandsdatum und Datenabdeckung. Fehlende Werte bleiben „—“.`;
     $('etfCategories').innerHTML=data.categories.map(c=>`<button type="button" data-etf-category="${c.id}" aria-pressed="${c.id==='theme'}">${escape(c.name)} <span>${c.expected_products}</span></button>`).join('');
+    const map=installMomentumMap($('momentumMap'),data,id=>{
+      openGroups.add(id);render();
+      const button=document.querySelector(`[data-theme-id="${id}"]`);
+      button?.focus({preventScroll:true});
+      button?.closest('tr').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
     function productCells(symbol){const p=data.products[symbol];return `<td>${escape(symbol)}</td><td>${fmt(p.close,2)}</td>${['1w','1m','3m','6m'].map(h=>`<td class="${tone(p.returns_pct[h])}">${signed(p.returns_pct[h],' %')}</td>`).join('')}<td class="${tone(p.outperformance_spy_pp['1m'])}">${signed(p.outperformance_spy_pp['1m'],' PP')}</td>`;}
     function render(){
       const rows=selectGroups(data,state),total=data.groups.filter(g=>g.category===state.category).length;
+      $('momentumMapCard').hidden=!['theme','sector'].includes(state.category);
+      map.update(rows,data.groups.filter(g=>g.category===state.category));
       $('narrativeCount').textContent=`${rows.length} von ${total} Gruppen · Rendite des primären Referenzprodukts. Vergleichsprodukte zählen nicht als zusätzliche Gruppe.`;
       document.querySelectorAll('[data-etf-category]').forEach(b=>{const selected=b.dataset.etfCategory===state.category;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
       document.querySelectorAll('[data-etf-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.etfSort===state.sort?(state.descending?'descending':'ascending'):'none'));
@@ -69,5 +78,5 @@ export function installEtfMonitor(){
     $('narrativeRows').addEventListener('click',event=>{const button=event.target.closest('[data-theme-id]');if(button){const id=button.dataset.themeId;const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));const panel=$('members-'+id);panel.hidden=!open;if(open){openGroups.add(id);panel.firstElementChild.innerHTML=renderMembers(data.narrative_groups[id]);}else{openGroups.delete(id);}button.textContent=(open?'▾ ':'▸ ')+data.narrative_groups[id].name;}});
     document.querySelectorAll('[data-etf-sort]').forEach(b=>b.addEventListener('click',()=>{state.descending=state.sort===b.dataset.etfSort?!state.descending:true;state.sort=b.dataset.etfSort;render();}));
     render();
-  }).catch(()=>{$('etfDataStatus').textContent='Die ETF-Daten konnten nicht geladen werden.';$('narrativeRows').innerHTML='<tr><td colspan="10">Keine ETF-Ergebnisse verfügbar.</td></tr>';});
+  }).catch(()=>{$('etfDataStatus').textContent='Die ETF-Daten konnten nicht geladen werden.';$('momentumMap').textContent='Die Momentum-Map konnte nicht geladen werden.';$('narrativeRows').innerHTML='<tr><td colspan="10">Keine ETF-Ergebnisse verfügbar.</td></tr>';});
 }

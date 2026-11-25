@@ -95,6 +95,26 @@ RS-/Momentum-Tests und Browserprüfungen testen den aktiven Datenweg.
 
 ## Prüfung
 
+Die Narratives-Seite enthält eine interaktive Momentum-Map für die 45 Themen
+bzw. die separat ausgewählten elf Sektoren. X zeigt die 1M-Outperformance
+gegenüber SPY, Y die 3M-Outperformance, jeweils als Renditedifferenz in
+Prozentpunkten. Nullachsen bilden Führend, Aufholend, Schwächer werdend und
+Zurückbleibend. Diese Achsen sind keine RS-Perzentilränge.
+
+Grün bedeutet positives Rang-Momentum über fünf Handelssitzungen, Rot negatives,
+Grau unverändert oder nicht verfügbar. Dies verwendet bewusst das vorhandene
+RS-Rang-Momentum, keine neu erfundene RS-Linien-/Durchschnittskennzahl aus der
+Bildvorlage. Alle Punkte haben dieselbe Größe; die unvollständigen ETF-Bestände
+erzeugen keine optische Gewichtung nach Titelzahl. Filter betreffen die Map;
+die Achsen bleiben innerhalb derselben Kategorie auch beim Filtern und Suchen
+stabil. Überfahren bzw. Tastaturfokus zeigt die Kennzahlen; Klick, Enter oder
+Leertaste öffnet die zugehörige Titelliste in der Tabelle. Gelber Rand markiert
+Auswahl/Fokus. Auf Mobilgeräten scrollt nur die Diagrammfläche horizontal.
+
+Die Map benötigt keine zusätzlichen API-Abfragen. Datenstand und Quellen sind
+dieselben wie bei der Tabelle. Fehlende Koordinaten werden ausgelassen, echte
+Nullwerte dargestellt. Die Map ist bei Markt-/Stil- und Makroreferenzen verborgen.
+
 Tests decken 40/30/30, positive/negative/Null-Momentumwerte, Gleichstände,
 fehlende historische Peers, getrennte Vergleichskreise und den Ausschluss
 späterer Kurse aus historischen Rängen ab. Ein Export ohne jegliche Bestands-
