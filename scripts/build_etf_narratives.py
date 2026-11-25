@@ -101,9 +101,9 @@ def build(store,monitor=None):
         from etf_relative_strength import rotation,spy_environment
     calendar=[b['date'] for b in read(revision/'charts/SPY.json')['bars']]
     if not calendar or calendar[-1]!=day:raise ValueError('Stale RS calendar')
-    histories={}
+    histories={};latest={}
     for g in groups:
-        if g['category'] not in config['ranked_categories']:continue
+        if g['category'] not in [*config['ranked_categories'],'market']:continue
         symbol=g['primary'];path=revision/'charts'/f'{symbol}.json'
         if not path.is_file():path=store/'reference-charts'/version/f'{symbol}.json'
         if not path.is_file():continue
@@ -114,6 +114,7 @@ def build(store,monitor=None):
         if any(not finite(v) or v<=0 for v in prices.values()):raise ValueError('Invalid RS prices')
         if not math.isclose(prices[day],monitor['products'][symbol]['close'],rel_tol=1e-9,abs_tol=1e-8):raise ValueError('RS chart/quote mismatch')
         histories[symbol]=prices
+        latest[symbol]=bars[-1]
     assessments={};theme_returns={}
     for category in config['ranked_categories']:
         cohort=[g for g in groups if g['category']==category]
@@ -156,21 +157,28 @@ def build(store,monitor=None):
             g['assessment']=assessments.get(g['id'])
         output.append(g)
     environment=spy_environment(themes,theme_returns,monitor['products']['SPY']['returns_pct'],config['etf_strength_weights'],config['methodology_id'])
+    if __package__:
+        from .etf_market_regime import build_inputs
+    else:
+        from etf_market_regime import build_inputs
+    regime_inputs=build_inputs(groups,monitor['products'],latest)
     return {'meta':{'as_of_date':day,'eod_version':version,'selection_id':monitor['meta']['selection_id'],
                     'methodology_id':config['methodology_id'],'legacy_memberships_used':False,
                     'stock_rs_population':len(screener['rows']),'stock_rs_12m_available':sum('12m' in m['structural_rs_horizons'] for m in metrics.values()),
                     'holdings_source':'ETFIQ, issuer disclosures; not Massive','calibration_status':config['calibration_status']},
-            'scoring':config,'groups':output,'environment':environment}
+            'scoring':config,'groups':output,'environment':environment,'regime_inputs':regime_inputs}
 
 def apply_regime(regime,narratives,config):
     """Replace the old 30% contribution; never silently redistribute missing weight."""
-    result={**regime,'components':{**regime.get('components',{}),'narrative_environment':narratives['environment']},
-            'methodology_id':narratives['meta']['methodology_id'],'prev_score':None,'score_delta':None}
-    weights=config['market_regime_v1']['final_weights']
+    inputs=narratives.get('regime_inputs',{})
+    result={'components':{'breadth':inputs.get('breadth',{'score':None}),'momentum':inputs.get('momentum',{'score':None}),'narrative_environment':narratives['environment']},
+            'methodology_id':inputs.get('methodology_id','etf-market-regime-v4'),'prev_score':None,'score_delta':None,
+            'vix':regime.get('vix'),'basis':'45_theme_etfs_and_8_market_etfs','legacy_stock_selection_used':False}
+    weights=inputs.get('weights',config['market_regime_v1']['final_weights'])
     values={key:result['components'].get(key,{}).get('score') for key in weights}
     result['score']=round(sum(values[k]*w for k,w in weights.items()),1) if all(finite(v) for v in values.values()) else None
     result['state']='UNAVAILABLE' if result['score'] is None else next((t['state'] for t in config['market_regime_v1']['state_thresholds'] if result['score']>=t['min']),'UNAVAILABLE')
-    result['data_status']='ready' if result['score'] is not None else 'incomplete_new_theme_coverage'
+    result['data_status']='ready' if result['score'] is not None else 'incomplete_etf_inputs'
     return result
 
 if __name__=='__main__':

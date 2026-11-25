@@ -9,7 +9,7 @@ if(typeof document!=='undefined'){
   loadOverview().then(data=>{
     const n=data.nasdaq;
     document.getElementById('breadthDate').textContent=`Daten: ${data.meta.as_of_date} · EOD`;
-    document.getElementById('breadthUniverse').textContent=`Nasdaq 100 · ${fmt(n.n_components,0)} Komponenten · Stand ${data.meta.as_of_date}. Diese Charts verwenden Nasdaq-100-Mitglieder. Das Dashboard-Universum ist eine andere Aktienauswahl.`;
+    document.getElementById('breadthUniverse').textContent=`Nasdaq 100 · ${fmt(n.n_components,0)} erfasste Komponenten · Stand ${data.meta.as_of_date}. Die Charts verwenden Nasdaq-100-Mitglieder; die Themenbreite im Market Regime verwendet separat die 45 Themen-ETFs.`;
     document.getElementById('breadthPanels').innerHTML=breadthSpecs.map(spec=>`<article class="card breadth-panel" id="${spec.id}"><div class="panel-heading"><h2>${spec.title}</h2><div class="series-legend" id="${spec.id}Legend"></div></div><div id="${spec.id}Chart"></div><div class="panel-footer"><span id="${spec.id}Period"></span><div class="ranges" role="group" aria-label="Zeitraum ${spec.title}">${['1M','3M','all'].map(r=>`<button type="button" data-chart="${spec.id}" data-period="${r}" aria-pressed="${r==='all'}" class="${r==='all'?'selected':''}">${r==='all'?'Alle':r}</button>`).join('')}</div></div></article>`).join('');
     for(const spec of breadthSpecs){
       let range='all';const hidden=new Set();

@@ -7,6 +7,17 @@ from scripts.build_market_overview import build
 
 
 class OverviewTests(unittest.TestCase):
+    def test_active_etf_export_does_not_read_legacy_stock_files(self):
+        store,_=self.make_store()
+        payload={'meta':{'as_of_date':self.day,'eod_version':'test-revision','legacy_memberships_used':False,'methodology_id':'etf-relative-strength-v3'},
+                 'groups':[],'environment':{'score':60},'regime_inputs':{'breadth':{'score':40},'momentum':{'score':50}}}
+        (self.root/'etf_narratives.json').write_text(json.dumps(payload))
+        for name in ['dashboard_state.json','market_features.json','narratives.json']:(self.root/name).unlink()
+        result=build(self.root,store)
+        self.assertEqual(result['regime']['score'],49)
+        self.assertFalse(result['regime']['legacy_stock_selection_used'])
+        self.assertEqual(result['leadership'],[])
+
     def setUp(self):
         temp=TemporaryDirectory()
         self.addCleanup(temp.cleanup)

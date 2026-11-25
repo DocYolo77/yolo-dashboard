@@ -28,7 +28,11 @@ test('current overview HTML and real payload render every chart without the remo
     assert.ok(nodes.get('priceCaption').textContent.includes(data.meta.as_of_date));
     ranges[4].listeners.click();
     assert.match(nodes.get('priceCaption').textContent,/252 Sitzungen/);
-    assert.match(nodes.get('structure').innerHTML,/Dashboard-Universum/);
+    assert.match(nodes.get('structure').innerHTML,/Nasdaq 100/);
+    assert.doesNotMatch(nodes.get('structure').innerHTML,/Dashboard-Universum|Aktien in dieser Auswahl|879 Titel/);
+    assert.match(nodes.get('leadership').innerHTML,/HACK/);
+    assert.doesNotMatch(nodes.get('leadership').innerHTML,/stock-screener.html/);
+    assert.doesNotMatch(html,/eligible YOLO|Dashboard-Universum|RS 3M/);
   }finally{delete globalThis.document;delete globalThis.window;}
 });
 

@@ -63,7 +63,7 @@ Er wäre ein ungeeigneter Marktstärke-Indikator. Die neue 30-%-Themenkomponente
 verwendet deshalb den Anteil der 45 Themen, deren Kursrendite SPY übertrifft,
 über 1M/3M/6M ebenfalls 40/30/30 gewichtet. Jedes primäre Thema zählt einmal.
 
-Breadth 40 % und Momentum 30 % des bisherigen Regimes bleiben unverändert.
+Seit der Umstellung auf ETF-Market-Regime v4 stammen auch die anderen 70 % aus ETFs: 40 % Themenbreite aus den 45 primären Themen-ETFs (Anteile über EMA10/EMA20/SMA50, intern 40/35/25) und 30 % Markt-Momentum aus VTI, SPY, RSP, QQQ, MDY, IWM, IWF und IWD (gleiche Anteile positiver 1W-/1M-/3M-Renditen). Die alte gefilterte Aktienauswahl und ihr Thrust gehen nicht mehr ein. Zentrale Konfiguration: config/market_regime_etf.json. VIX ist nur eine separate Einordnung.
 Der Methodikwechsel setzt den Regime-Score-Delta zurück; es wird keine Änderung
 gegenüber einer anders berechneten Vorversion behauptet. QQQ Health behält
 seine eigenen Formeln. Hoher ETF-RS bedeutet relative Führung, keine Zusage
@@ -95,7 +95,7 @@ RS-/Momentum-Tests und Browserprüfungen testen den aktiven Datenweg.
 
 ## Prüfung
 
-Die Narratives-Seite enthält eine interaktive Momentum-Map für die 45 Themen
+Die Seite „Relative Stärke“ (Tab 05, bisher Narratives) enthält eine interaktive Momentum-Map für die 45 Themen
 bzw. die separat ausgewählten elf Sektoren. X zeigt die 1M-Outperformance
 gegenüber SPY, Y die 3M-Outperformance, jeweils als Renditedifferenz in
 Prozentpunkten. Nullachsen bilden Führend, Aufholend, Schwächer werdend und
@@ -121,3 +121,34 @@ späterer Kurse aus historischen Rängen ab. Ein Export ohne jegliche Bestands-
 und Einzelaktiendaten liefert weiterhin alle 45/11 Scores und Momentumwerte.
 Die Abnahme über fünf echte laufende Handelssitzungen vor Deployment bleibt
 ein eigener, noch offener Schritt.
+
+
+## Übersicht und QQQ Health
+
+Die aktive Übersicht liest keine dashboard_state.json, market_features.json oder
+alte narratives.json mehr. Sie benötigt den datierten ETF-Export, den privaten
+EOD-Store sowie den vorhandenen Nasdaq-/globalen Marktsnapshot. Ein Legacy-Modus
+bleibt ausschließlich für historische Formeltests erhalten. Der neue Export
+enthält keine eligible_universe_size, alte 879er-Auswahl oder deren Leadership-
+Rangliste. Die Nasdaq-Breite wird separat ausgewiesen. Die drei unteren Karten
+zeigen Nasdaq-100-Indikatoren, die fünf höchsten Themen-RS-Scores und die fünf
+größten positiven Themen-Rangaufstiege über 5T.
+
+QQQ Health bleibt: 25 % QQQ-Trend, 30 % Nasdaq-100-Breite, 20 % McClellan,
+15 % Summation, 10 % Hoch/Tief. Der QQQ-Trend vergibt 25/25/20/15/15 Punkte
+für Schlusskurs über EMA10, Schlusskurs über EMA20, EMA10 über EMA20,
+Schlusskurs über SMA50, Schlusskurs über SMA200. Die Breite gewichtet die
+Nasdaq-Anteile über EMA10/EMA21/SMA50/SMA200 mit 25/35/25/15. McClellan wird
+über die Normalverteilungsfunktion seines Z-Scores auf 0–100 abgebildet.
+Summation kombiniert Z-Score-Niveau (70 %) und Lage über dem SMA10 des
+Z-Scores (30 %). Hoch/Tief ist der Rang des aktuellen normalisierten Werts
+in bis zu 120 Sitzungen. Die historischen Startparameter sind nicht als neue
+Kalibrierung ausgegeben. Der Nasdaq-Snapshot meldet zuletzt für alle vier
+verwendeten Durchschnitte 0 %. Da diese Quelle noch nicht gegen die Einzeltitel
+geprüft ist, steht direkt am Score und auf der Detailseite ein konkreter Hinweis.
+Die vorhandenen Nullwerte werden weder ersetzt noch stillschweigend als geprüft
+bezeichnet. Mit den vorhandenen Kursen vom 19.11.2026 ergibt ETF-Regime v4
+16,1 Punkte (vorher 24,9 unter anderer Basis), QQQ Health bleibt 10,0.
+
+
+Navigation Relative Stärke: Alles (Startansicht), US Märkte, Sektoren, Narrative und Themen, Global, Weitere Märkte. Die gemeinsame Momentum-Map zeigt alle 83 primären Gruppen; neun Vergleichsprodukte bleiben innerhalb ihrer Gruppe. Die Kategorieanzahlen zählen Gruppen, nicht Vergleichsprodukte. Jede Kategorie besitzt dieselbe Map mit den jeweiligen Gruppen. Für Markt-, Global- und weitere Referenzen werden keine Themen-Ränge erfunden; fehlendes RS-Momentum ist grau. Klick auf einen Punkt führt zur Tabellenzeile, bei Themen/Sektoren zusätzlich zu den verfügbaren ETF-Positionen.

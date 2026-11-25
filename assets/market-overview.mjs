@@ -1,4 +1,4 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125b';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125d';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -72,19 +72,21 @@ export function renderOverview(data) {
   text('dataStatus',`Daten: ${date} · ${data.meta.eod_pinned?'EOD-Version':'bestehender Datenstand'}`);
   text('notice', data.meta.eod_pinned ? 'QQQ-Kurshistorie verfügbar. Die übrigen Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.' : 'QQQ-Kurshistorie noch nicht verfügbar. Die Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.');
   $('notice').hidden=data.meta.session_synchronized === true;
-  colored('regimeState',r.data_status==='incomplete_new_theme_coverage'?'DATEN UNVOLLSTÄNDIG':r.state ?? '—','regime-state');
-  details('regimeDetails',[['Score',`${format(r.score)} / 100`,''],['Marktbreite',format(r.components?.breadth?.score),''],['Momentum',format(r.components?.momentum?.score),'']]);
+  colored('regimeState',r.data_status!=='ready'?'DATEN UNVOLLSTÄNDIG':r.state ?? '—','regime-state');
+  details('regimeDetails',[['Score',`${format(r.score)} / 100`,''],['Themenbreite',format(r.components?.breadth?.score),''],['Markt-Momentum',format(r.components?.momentum?.score),''],['Themen vs. SPY',format(r.components?.narrative_environment?.score),'']]);
   colored('healthScore',format(h.score),'');colored('healthState',h.base_state ?? '—','badge');
-  details('healthDetails',[['Trend',format(h.components?.trend),''],['Breadth',format(h.components?.breadth),''],['Veränderung',signed(h.score_delta),h.score_delta>=0?'positive':'negative']]);
+  details('healthDetails',Object.entries({trend:'Trend',breadth:'Nasdaq-Breite',mco:'McClellan',mcsi:'Summation',high_low:'Hoch/Tief'}).map(([k,label])=>[`${label} (${format((data.methodology?.qqq_health?.final_weights?.[k]??0)*100,0)} %)`,format(h.components?.[k]),'']));
+  text('healthDataNote',h.data_quality?.note?'Nasdaq-Breitedaten: Prüfung offen.':'');
+  $('healthDataNote').title=h.data_quality?.note??'';
   colored('breadthScore',pct(b.above_sma50),'');
   details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows):'—']]);
   colored('mcoScore',signed(n.mco),finite(n.mco)?(n.mco>=0?'positive':'negative'):'muted');
   details('mcoDetails',[['Summation Index',signed(n.summation),n.summation>=0?'positive':'negative'],['Universum',`${format(n.n_components,0)} NDX-Titel`]]);
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
-  const structure=[['Über SMA 50 · Dashboard-Universum',pct(b.above_sma50)],['Über SMA 200 · Dashboard-Universum',pct(b.above_sma200)],['Aktien in dieser Auswahl',`${format(b.universe_size,0)} Titel`],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
-  $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<p class="small">Dashboard-Universum = Aktien der bisherigen Dashboard-Auswahl. Nasdaq-Indikatoren verwenden separat die Nasdaq-100-Mitglieder.</p><a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
+  const structure=[['Über EMA10 · Nasdaq 100',pct(n.kma_now?.ema10)],['Über EMA21 · Nasdaq 100',pct(n.kma_now?.ema21)],['Über SMA50 · Nasdaq 100',pct(n.kma_now?.sma50)],['Über SMA200 · Nasdaq 100',pct(n.kma_now?.sma200)],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
+  $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
   $('narratives').innerHTML='<tr><td colspan="5">ETF-Vergleich wird geladen…</td></tr>';
-  rows('leadership',data.leadership,v=>`<tr><td><a href="stock-screener.html">${escapeHTML(v.symbol)}</a></td><td>${escapeHTML(v.name)}</td><td><span class="rank">${format(v.score,0)}</span></td></tr>`);
+  rows('leadership',data.leadership,v=>`<tr><td>${escapeHTML(v.name)}</td><td>${escapeHTML(v.symbol)}</td><td class="positive">${signed(v.momentum_places)} Pl.</td></tr>`);
   let activeRange='1Y', resizeTimer;
   const drawCharts=()=>{
     miniChart('breadthChart',n.kma_history?.sma50,n.kma_dates,false,true);

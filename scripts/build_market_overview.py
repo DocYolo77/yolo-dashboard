@@ -74,12 +74,13 @@ def eod_health(chart, market, breadth, day, config, previous=None):
 
 
 def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=False):
-    state = read(data / "dashboard_state.json")
-    features = read(data / "market_features.json")
+    if not legacy and not eod_store:raise ValueError('ETF Overview requires a pinned EOD store')
+    state = read(data / "dashboard_state.json") if legacy else {}
+    features = read(data / "market_features.json") if legacy else {'tickers':{}}
     narratives = read(data / ("narratives.json" if legacy else "etf_narratives.json"))
     snapshot = read(data / "snapshot.json")
-    day = state["meta"]["as_of_date"]
-    for source in (features,):
+    day = state["meta"]["as_of_date"] if legacy else narratives['meta']['as_of_date']
+    for source in ((features,) if legacy else ()):
         if source["meta"]["date_range"][-1] != day:
             raise ValueError("Market Overview requires matching session dates")
     if legacy:
@@ -110,7 +111,7 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
     chart = {"bars": [], "symbol": "QQQ", "as_of_date": day}
     market = {s: {"c": v.get("price"), **v.get("mas", {})}
               for s, v in snapshot.get("regime", {}).items()}
-    health = state["qqq_health"]
+    health = state.get("qqq_health",{})
     if eod_store:
         manifest = read(eod_store / "latest.json")  # Pin one immutable revision.
         if manifest["as_of_date"] != day:
@@ -137,7 +138,7 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         else:
             from build_etf_narratives import apply_regime
         if eod_store and narratives['meta']['eod_version']!=manifest['version']:raise ValueError('Mixed ETF narrative revision')
-        regime=apply_regime(state['market_regime'],narratives,read(config_path or Path(__file__).resolve().parents[1]/'config/narrative_engine.json'))
+        regime=apply_regime({'vix':(snapshot.get('vix') or [None])[0]},narratives,read(config_path or Path(__file__).resolve().parents[1]/'config/narrative_engine.json'))
         source_groups=narratives['groups']
         narrative_details=[{'id':g['id'],'name':g['name'],'primary':g['primary'],'assessment':g['assessment']} for g in source_groups if g['category']=='theme']
         narrative_summary=sorted(({'name':g['name'],'score':g['assessment']['rs_score']} for g in source_groups if g['category']=='theme' and g['assessment']['rs_score'] is not None),key=lambda n:-n['score'])[:5]
@@ -146,6 +147,16 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         narrative_details=[{k:n.get(k) for k in ('id','name','status','n_members','scores','narrative_structural_score','trend_participation','structural_leadership_pct','relative_performance_rsp','narrative_rs')} for n in source_groups]
         narrative_summary=sorted(({'name':n['name'],'score':n.get('narrative_structural_score')} for n in source_groups if n.get('narrative_structural_score') is not None),key=lambda n:-n['score'])[:5]
     names = {m['symbol']:m.get('name',m['symbol']) for n in source_groups for m in n.get('members',[])}
+    if legacy:
+        breadth_output={'above_sma50':above('sma50_distance_pct'),'above_sma200':above('sma200_distance_pct'),'universe_size':len(eligible),'history':history}
+        leadership_output=[{'symbol':v['symbol'],'name':names.get(v['symbol'],v['symbol']),'score':v['rs_3m']} for v in leadership]
+    else:
+        breadth_output={'above_sma50':breadth.get('kma_now',{}).get('sma50'),'above_sma200':breadth.get('kma_now',{}).get('sma200'),'basis':'nasdaq_100','history':[]}
+        leaders=sorted((g for g in source_groups if g['category']=='theme' and ((g.get('assessment') or {}).get('momentum_places') or 0)>0),key=lambda g:(-g['assessment']['momentum_places'],g['name']))[:5]
+        leadership_output=[{'symbol':g['primary'],'name':g['name'],'momentum_places':g['assessment']['momentum_places'],'score':g['assessment']['rs_score']} for g in leaders]
+        zero_series=all(breadth.get('kma_now',{}).get(k)==0 for k in ('ema10','ema21','sma50','sma200'))
+        health['data_quality']={'nasdaq_breadth_status':'unverified_zero_snapshot' if zero_series else 'source_values',
+                                'note':'Die Nasdaq-Breite meldet am EOD-Tag für alle vier Score-Durchschnitte 0 %. Diese Quellenwerte sind noch nicht gegen die Einzeltitel geprüft.' if zero_series else ''}
     return {
         "meta": {"as_of_date": day, "snapshot_updated_at": snapshot.get("meta", {}).get("updated_at"),
                  "eod_pinned": bool(eod_store), "session_synchronized": bool(eod_store),
@@ -153,15 +164,15 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
                  "narrative_methodology":'legacy' if legacy else narratives['meta']['methodology_id'],
                  "source": "Massive EOD; ETF-Bestände: ETFIQ/Anbieter; Nasdaq-Breadth: Yahoo Finance"},
         "regime": regime, "health": health,
-        "breadth": {"above_sma50": above("sma50_distance_pct"), "above_sma200": above("sma200_distance_pct"),
-                    "universe_size": len(eligible), "history": history},
+        "breadth": breadth_output,
         "nasdaq": breadth,
         "market_tables": {k:snapshot.get(k,[]) for k in ("futures","europe","global","crypto","commodities","vix")},
         "sentiment": {k:snapshot.get(k) for k in ("fear_greed","put_call")},
         "narrative_details": narrative_details,
         "benchmarks": market, "qqq_chart": chart,
         "narratives": narrative_summary,
-        "leadership": [{"symbol": v["symbol"], "name": names.get(v["symbol"], v["symbol"]), "score": v["rs_3m"]} for v in leadership],
+        "leadership": leadership_output,
+        "methodology":{'qqq_health':read(config_path or Path(__file__).resolve().parents[1]/'config/narrative_engine.json')['qqq_health_v1']},
     }
 
 

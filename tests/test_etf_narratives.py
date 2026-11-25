@@ -15,7 +15,7 @@ class EtfNarrativeTests(unittest.TestCase):
 
     def test_regime_does_not_fall_back_to_old_baskets_or_renormalize(self):
         legacy={'score':99,'score_delta':5,'components':{'breadth':{'score':40},'momentum':{'score':50},'narrative_environment':{'score':100}}}
-        new={'environment':{'score':None},'meta':{'methodology_id':'etf-relative-strength-v3'}}
+        new={'environment':{'score':None},'meta':{'methodology_id':'etf-relative-strength-v3'},'regime_inputs':{'breadth':{'score':40},'momentum':{'score':50}}}
         config=json.loads((ROOT/'config/narrative_engine.json').read_text(encoding='utf8'))
         result=apply_regime(legacy,new,config)
         self.assertIsNone(result['score']);self.assertIsNone(result['score_delta'])
@@ -23,6 +23,8 @@ class EtfNarrativeTests(unittest.TestCase):
         new['environment']['score']=60;result=apply_regime(legacy,new,config)
         self.assertEqual(result['score'],49)
         self.assertEqual(legacy['score'],99)
+        self.assertFalse(result['legacy_stock_selection_used'])
+        self.assertNotIn('eligible_universe_size',result)
 
     def test_future_holdings_are_never_used_to_backfill_old_sessions(self):
         with TemporaryDirectory() as tmp:

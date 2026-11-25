@@ -1,5 +1,14 @@
-import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261125b';
-import {installMomentumMap} from './momentum-map.mjs?v=20261125b';
+import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261125d';
+import {installMomentumMap} from './momentum-map.mjs?v=20261125d';
+
+export const monitorCategories=[
+  {id:'all',name:'Alles'},
+  {id:'market',name:'US Märkte'},
+  {id:'sector',name:'Sektoren'},
+  {id:'theme',name:'Narrative und Themen'},
+  {id:'international',name:'Global'},
+  {id:'macro',name:'Weitere Märkte'},
+];
 
 export function validateMonitor(data){
   if(data?.meta?.selection_id!=='original-92-v1'||data.meta.product_count!==92||!Array.isArray(data.groups)||!data.products)throw new Error('Ungültige ETF-Auswahl');
@@ -48,29 +57,30 @@ export function renderSummary(data,body){
 
 export function installEtfMonitor(){
   const $=id=>document.getElementById(id);
-  const state={category:'theme',query:'',sort:'score',descending:true};
+  const state={category:'all',query:'',sort:'score',descending:true};
   const openGroups=new Set();
   fetchMonitor().then(data=>{
     $('etfCoverage').textContent=`92 Referenzprodukte · 11 Sektoren · 45 Branchen-/Themengruppen · Stand ${data.meta.as_of_date}`;
     $('etfDataStatus').textContent=`${data.meta.quotes_available}/92 Schlusskurse · ${data.meta.ready_histories}/92 bereinigte Historien · ${data.environment.ready_themes}/45 Themen mit ETF-RS-Score. Thema anklicken für Titel, Bestandsdatum und Datenabdeckung. Fehlende Werte bleiben „—“.`;
-    $('etfCategories').innerHTML=data.categories.map(c=>`<button type="button" data-etf-category="${c.id}" aria-pressed="${c.id==='theme'}">${escape(c.name)} <span>${c.expected_products}</span></button>`).join('');
+    $('etfCategories').innerHTML=monitorCategories.map(c=>`<button type="button" data-etf-category="${c.id}" aria-pressed="${c.id==='all'}">${escape(c.name)} <span>${data.groups.filter(g=>c.id==='all'||g.category===c.id).length}</span></button>`).join('');
     const map=installMomentumMap($('momentumMap'),data,id=>{
       openGroups.add(id);render();
-      const button=document.querySelector(`[data-theme-id="${id}"]`);
-      button?.focus({preventScroll:true});
-      button?.closest('tr').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      const row=document.querySelector(`[data-group-id="${id}"]`);
+      const target=row?.querySelector('[data-theme-id]')??row;
+      target?.focus({preventScroll:true});
+      row?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
     function productCells(symbol){const p=data.products[symbol];return `<td>${escape(symbol)}</td><td>${fmt(p.close,2)}</td>${['1w','1m','3m','6m'].map(h=>`<td class="${tone(p.returns_pct[h])}">${signed(p.returns_pct[h],' %')}</td>`).join('')}<td class="${tone(p.outperformance_spy_pp['1m'])}">${signed(p.outperformance_spy_pp['1m'],' PP')}</td>`;}
     function render(){
-      const rows=selectGroups(data,state),total=data.groups.filter(g=>g.category===state.category).length;
-      $('momentumMapCard').hidden=!['theme','sector'].includes(state.category);
-      map.update(rows,data.groups.filter(g=>g.category===state.category));
+      const rows=selectGroups(data,state),categoryGroups=data.groups.filter(g=>state.category==='all'||g.category===state.category),total=categoryGroups.length;
+      $('momentumMapCard').hidden=false;
+      map.update(rows,categoryGroups);
       $('narrativeCount').textContent=`${rows.length} von ${total} Gruppen · Rendite des primären Referenzprodukts. Vergleichsprodukte zählen nicht als zusätzliche Gruppe.`;
       document.querySelectorAll('[data-etf-category]').forEach(b=>{const selected=b.dataset.etfCategory===state.category;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
       document.querySelectorAll('[data-etf-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.etfSort===state.sort?(state.descending?'descending':'ascending'):'none'));
       $('narrativeRows').innerHTML=rows.map(g=>{
         const detail=data.narrative_groups[g.id],expandable=['theme','sector'].includes(g.category),open=openGroups.has(g.id);
-        return `<tr><td>${expandable?`<button class="theme-toggle" data-theme-id="${g.id}" aria-expanded="${open}" aria-controls="members-${g.id}">${open?'▾':'▸'} ${escape(g.name)}</button>`:`<strong>${escape(g.name)}</strong>`}${g.comparisons.length?`<details class="etf-comparisons"><summary>${g.comparisons.length} ${g.comparisons.length===1?'Vergleichsprodukt':'Vergleichsprodukte'}</summary><div class="table-scroll"><table aria-label="Vergleichsprodukte ${escape(g.name)}"><thead><tr><th>Referenz</th><th>Kurs USD</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>vs. SPY 1M</th></tr></thead><tbody>${g.comparisons.map(s=>'<tr>'+productCells(s)+'</tr>').join('')}</tbody></table></div></details>`:''}</td>${productCells(g.primary)}<td>${fmt(detail?.assessment?.rs_score)}${detail?.assessment?`<small>Rang ${fmt(detail.assessment.rs_rank,Number.isInteger(detail.assessment.rs_rank)?0:1)} / ${detail.assessment.peer_count}</small>`:''}</td><td>${momentumCell(detail?.assessment)}</td></tr>${expandable?`<tr id="members-${g.id}" class="theme-member-row" ${open?'':'hidden'}><td colspan="10">${open?renderMembers(detail):''}</td></tr>`:''}`;
+        return `<tr data-group-id="${g.id}" tabindex="-1"><td>${expandable?`<button class="theme-toggle" data-theme-id="${g.id}" aria-expanded="${open}" aria-controls="members-${g.id}">${open?'▾':'▸'} ${escape(g.name)}</button>`:`<strong>${escape(g.name)}</strong>`}${g.comparisons.length?`<details class="etf-comparisons"><summary>${g.comparisons.length} ${g.comparisons.length===1?'Vergleichsprodukt':'Vergleichsprodukte'}</summary><div class="table-scroll"><table aria-label="Vergleichsprodukte ${escape(g.name)}"><thead><tr><th>Referenz</th><th>Kurs USD</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>vs. SPY 1M</th></tr></thead><tbody>${g.comparisons.map(s=>'<tr>'+productCells(s)+'</tr>').join('')}</tbody></table></div></details>`:''}</td>${productCells(g.primary)}<td>${fmt(detail?.assessment?.rs_score)}${detail?.assessment?`<small>Rang ${fmt(detail.assessment.rs_rank,Number.isInteger(detail.assessment.rs_rank)?0:1)} / ${detail.assessment.peer_count}</small>`:''}</td><td>${momentumCell(detail?.assessment)}</td></tr>${expandable?`<tr id="members-${g.id}" class="theme-member-row" ${open?'':'hidden'}><td colspan="10">${open?renderMembers(detail):''}</td></tr>`:''}`;
       }).join('')||'<tr><td colspan="10">Keine passenden Gruppen.</td></tr>';
     }
     $('etfCategories').addEventListener('click',event=>{const button=event.target.closest('[data-etf-category]');if(button){state.category=button.dataset.etfCategory;render();}});

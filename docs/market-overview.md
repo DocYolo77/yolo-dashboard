@@ -1,3 +1,5 @@
+Aktualisierung 25.11.2026: Die aktuelle ETF-Basis und die Entfernung der alten Aktienauswahl sind in [etf-narrative-migration.md](etf-narrative-migration.md) dokumentiert. Ältere Angaben zum eligible YOLO-Universum unten beschreiben den abgelösten Stand.
+
 # Phase 2 · Market Overview
 
 Branch: `phase-2/market-overview`. Lokaler Einstieg: `market-overview.html`;

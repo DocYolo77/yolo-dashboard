@@ -1,8 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {selectGroups,validateMonitor,renderSummary,renderMembers,momentumCell} from '../assets/etf-monitor.mjs';
+import {selectGroups,validateMonitor,renderSummary,renderMembers,momentumCell,monitorCategories} from '../assets/etf-monitor.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/etf_monitor.json',import.meta.url)));
+
+test('category navigation starts with all groups and uses the requested order',()=>{
+  assert.deepEqual(monitorCategories.map(c=>c.name),['Alles','US Märkte','Sektoren','Narrative und Themen','Global','Weitere Märkte']);
+  const all=selectGroups(data,{category:'all'});
+  assert.equal(all.length,83);
+  assert.equal(new Set(all.map(g=>g.primary)).size,83);
+  assert.deepEqual(monitorCategories.slice(1).map(c=>selectGroups(data,{category:c.id}).length),[8,11,45,10,9]);
+});
 test('original universe has 92 products; comparisons are not duplicate theme rows',()=>{
   validateMonitor(data);
   assert.equal(selectGroups(data).length,45);

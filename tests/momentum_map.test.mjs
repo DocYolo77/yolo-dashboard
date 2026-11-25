@@ -7,6 +7,16 @@ const narratives=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json
 const data={...monitor,narrative_groups:Object.fromEntries(narratives.groups.map(g=>[g.id,g]))};
 const groups=data.groups.filter(g=>g.category==='theme');
 
+test('combined map includes all 83 primary groups without duplicating comparison ETFs',()=>{
+  const points=mapPoints(data,data.groups);
+  assert.equal(points.length,83);
+  assert.equal(new Set(points.map(p=>p.symbol)).size,83);
+  assert.ok(points.some(p=>p.symbol==='QQQ'));
+  assert.ok(points.some(p=>p.symbol==='IBIT'));
+  assert.ok(points.some(p=>p.symbol==='EWG'));
+  assert.equal(points.find(p=>p.symbol==='IBIT').direction,'unknown');
+});
+
 test('all 45 real themes have exactly one point and use SPY outperformance in percentage points',()=>{
   const points=mapPoints(data,groups);assert.equal(points.length,45);assert.equal(new Set(points.map(p=>p.id)).size,45);
   const hack=points.find(p=>p.symbol==='HACK');
