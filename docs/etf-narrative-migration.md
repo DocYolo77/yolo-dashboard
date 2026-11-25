@@ -1,94 +1,103 @@
-# ETF-Themen statt alter Aktien-Baskets
+# ETF-Themen und Relative Stärke
 
-Stand der lokalen Umstellung: 21.11.2026, EOD-Kurse vom 19.11.2026.
+Stand: 25.11.2026. Die lokalen Kursdaten enden am 19.11.2026; es wurde kein
+neuer EOD-Handelstag importiert und nichts gepusht, gemergt oder veröffentlicht.
 
 ## Aktiver Datenweg
 
-`config/etf_universe.json` bleibt die freigegebene Auswahl: 92 Referenzen,
-45 primäre Themen. `build_etf_monitor.py` liefert die ETF-Kursrenditen,
-`build_etf_narratives.py` die tatsächlichen Positionen der primären ETFs,
-die Aktienkennzahlen und die neuen Scores. Die Detailseite und die Übersicht
-verwenden ausschließlich diese Exporte. `index.html` führt auf die neuen
-Module; alte Hash-Links zu Regime, Health und Narratives bleiben nutzbar.
+Die freigegebene Auswahl in config/etf_universe.json umfasst 92 Referenzen,
+darunter 45 primäre Themen-ETFs und 11 Sektor-ETFs. Der ETF-Monitor liefert
+splitbereinigte Kursrenditen ohne Dividenden. build_etf_narratives.py erstellt
+mit etf_relative_strength.py den RS-Score und das Rang-Momentum sowie optional
+die Titellisten. Konfiguration: config/etf_narrative_scoring.json.
 
-Die alte semantische Taxonomie wird nicht als Datenersatz gelesen. Beauty /
-Cosmetics Products und andere alte Kleinstgruppen sind kein Teil des neuen
-Katalogs. Vergleichs-ETFs erzeugen keine zusätzlichen Gruppen oder Mitglieder.
-Sektoren haben ebenfalls eine Titelliste, zählen aber nicht nochmals zum
-Themenumfeld. Markt-/Stil-, internationale und Makroreferenzen sind separate
-Vergleichsprodukte; Bitcoin/Ethereum erhalten keine erfundene Aktienliste.
+Alte semantische Baskets, etwa Beauty / Cosmetics Products, werden nicht mehr
+gelesen. Vergleichs-ETFs erweitern weder den Ranking-Kreis noch die Titelliste.
+Die 45 Themen und die 11 Sektoren haben jeweils einen eigenen Ranking-Kreis.
+Markt/Stil, internationale und Makroreferenzen behalten ihre Kursvergleiche;
+Bitcoin und Ethereum erhalten keine erfundene Aktienliste.
 
-Die alten Publisher- und KI-Taxonomie-Workflows sind in diesem lokalen Branch
-stillgelegt. Der vorbereitete private EOD-Workflow exportiert Monitor und
-Themen neu; er veröffentlicht weder Daten noch eine Website. Nichts wurde
-gepusht oder aktiviert. Historische Methoden bleiben als Rechenbibliothek und
-Archiv erhalten. Der historische UI-Test liest eine nicht ausführbare Fixture;
-er prüft nicht die neue Oberfläche. Deren Tests stehen in etf_monitor.test.mjs.
+## ETF-RS-Score v3
 
-## Struktureller Score v2
+Für jede der drei Kursrenditen wird der Perzentilrang im festen Vergleichskreis
+ermittelt. Gleiche Renditen erhalten gleiche mittlere Ränge (Midranks).
 
-Die zentralen Parameter stehen in `config/etf_narrative_scoring.json`.
+    RS-Score = 0,40 × RS-Rang 1M + 0,30 × RS-Rang 3M + 0,30 × RS-Rang 6M
 
-| Anteil | Eingabe |
-| --- | --- |
-| 40 % | Rang der primären ETF-Kursrendite unter den 45 Themen: 1M 25 %, 3M 40 %, 6M 35 % |
-| 25 % | Anteil der auswertbaren Aktien über einer steigenden SMA50 |
-| 20 % | Anteil der auswertbaren Aktien mit strukturellem RS mindestens 80 |
-| 15 % | Anteil der auswertbaren Aktien mit positiver Monatsrendite |
+1M/3M/6M entsprechen 21/63/126 Handelssitzungen. Der Score liegt auf einer
+0–100-Skala; Midranks müssen deren Endpunkte nicht erreichen. Zur Anzeige der
+Rangposition wird der ungerundete Gesamtwert sortiert. Gleichstände erhalten
+eine gemeinsame mittlere Position, etwa Rang 3,5. Rundung im Rechenkern auf
+zwölf Dezimalstellen verhindert, dass reine Gleitkomma-Artefakte Gleichstände
+aufbrechen. Die Anzeige des Scores wird erst danach gerundet.
 
-Struktureller Aktien-RS verwendet Ränge im gesamten CS/ADR-EOD-Universum,
-keinen Rang nur innerhalb des Themas und keinen vorgeschalteten Screener.
-Seine Gewichte sind 1M 20 %, 3M 35 %, 6M 30 %, 12M 15 %. Mindestens die ersten
-drei Horizonte müssen vorliegen. Die aktuellen Chart-Exporte enthalten keine
-vollständige 12M-Rendite; die verfügbaren Gewichte werden normiert und der
-fehlende Horizont ausdrücklich in der Titelliste genannt. Gleiche Renditen
-erhalten gleiche mittlere Ränge; kein alphabetischer Vorteil.
+Der Score verwendet ausschließlich die Kursentwicklung des primären ETFs.
+Aktienzahl, Geldmarktpositionen, fehlende ausländische Kurse und fehlende
+Bestandslisten beeinflussen ihn nicht. Der alte strukturelle Mischscore und
+seine Glättung für kleine Aktien-Baskets sind abgelöst. Die 40/30/30-Gewichte
+sind die explizite Nutzervorgabe, keine empirisch optimierten Parameter.
 
-Die drei Aktien-Anteile werden gleichgewichtet nach Titeln gerechnet, nicht
-als absolute Trefferzahl oder Summe von Einzel-Scores. Zusätzlich gilt die
-symmetrische Glättung `(Treffer + 5) / (auswertbare Titel + 10)`. Beispiel:
-6/6 positive Titel bleiben ungeglättet 100 %, gehen aber mit 68,75 % ein;
-59/59 gehen mit 92,75 % ein. Bei gleicher 50/50-Verteilung ergibt jede
-Gruppengröße weiterhin 50 %. Das glättet kleine positive UND negative Extreme.
-Es ist ein vorläufiger, noch nicht empirisch kalibrierter Parameter.
+## RS-Momentum und Geschwindigkeit
 
-Ein vollständiger Themen-Score erfordert mindestens fünf auswertbare Aktien,
-80 % Titelabdeckung, 80 % Abdeckung des positiven Aktiengewichts, eine
-vollständige Bestandsliste und höchstens 45 Kalendertage alte Bestände.
-Kasse und bekannte Geldmarktpositionen zählen nicht als Aktien. Nicht
-auswertbare Titel bleiben in der Liste sichtbar. Fremde Börsenkürzel werden
-nicht automatisch auf ähnlich benannte US-Ticker abgebildet.
+    Momentum 5T = Rangposition vor fünf Handelssitzungen − heutige Rangposition
+    Geschwindigkeit = Momentum 5T / 5
 
-Das neue Themenumfeld ist der gleichgewichtete Mittelwert der gültigen
-Themen-Scores, verfügbar ab 80 % Themenabdeckung. Es ersetzt die frühere
-30-%-Komponente im Market Regime; Breadth 40 % und Momentum 30 % bleiben.
-Fehlende Themen werden weder durch alte Baskets ersetzt noch durch eine
-Neu-Verteilung der 30 % versteckt. Methodikwechsel setzt Score-Delta zurück.
-QQQ Health hat keine Narrative-Komponente und behält seine eigenen Formeln.
+Beispiel: Rang 20 auf Rang 8 bedeutet +12 Plätze, also +2,4 Plätze pro
+Handelstag. Positiv bedeutet Aufstieg, negativ Rückgang, null keine Veränderung.
+Auch halbe Rangplätze sind wegen Gleichständen möglich. Momentum bleibt vom
+Score getrennt und kann separat sortiert werden. Ein schwaches Thema kann
+positives Momentum haben; ein starkes Thema kann bereits zurückfallen.
 
-## Quellen und verbleibende Datenlücken
+Die historischen Rangpositionen werden aus den vorhandenen bereinigten Kursen
+rekonstruiert. Jeder historische Tag verwendet nur seine damaligen 21/63/126
+Handelssitzungen, dieselben Gewichte und dieselben 45 bzw. 11 Vergleichs-ETFs.
+Es werden keine früheren Scores mit abweichenden Gewichten verglichen. Das
+ist eine rekonstruierte Historie der heutigen festen Auswahl, kein archivierter
+historischer ETF-Auswahlprozess. Unvollständige Peer-Historien ergeben „—“
+statt eines Vergleichs mit einer verkleinerten Gruppe oder eines falschen Nulls.
 
-Die Massive-ETF-Global-Bestandsabfrage ist im verbundenen Tarif nicht enthalten.
-Die separate Bestandsquelle ist deshalb ETFIQ mit Anbieter-Verweis und Datum,
-nicht Massive und nicht als direkt beim Anbieter verifiziert ausgegeben.
-`refresh_etf_holdings.py` speichert datierte Originalbücher privat. Bücher nach
-dem EOD-Tag dürfen eine ältere Sitzung nicht rückwirkend klassifizieren.
+## Themenumfeld im Market Regime
 
-Aktuell sind Bestandslisten für 55 von 56 Sektor-/Themenreferenzen vorhanden,
-darunter 44 von 45 Themen. AMLP fehlt: ETFIQ liefert keine Datei, die öffentliche
-ALPS-Schnittstelle antwortet ohne Zugriffsberechtigung mit HTTP 401. Dafür wird
-keine Liste aus einer unpassenden alten Gruppe oder aus Top-10-Angaben erfunden.
+Der Durchschnitt interner Perzentilränge ist konstruktionsbedingt ungefähr 50.
+Er wäre ein ungeeigneter Marktstärke-Indikator. Die neue 30-%-Themenkomponente
+verwendet deshalb den Anteil der 45 Themen, deren Kursrendite SPY übertrifft,
+über 1M/3M/6M ebenfalls 40/30/30 gewichtet. Jedes primäre Thema zählt einmal.
 
-Alle 92 ETF-Kurshistorien sind jetzt splitbereinigt verfügbar. Die Ergänzung
-liegt versionsgebunden außerhalb der unveränderten Phase-1-Revision und wurde
-offline aus den vorhandenen Rohkursen und der vollständigen Massive-Splitabfrage
-für alle 92 Referenzen vom 23.01.2025 bis 19.11.2026 erstellt. Darunter sind die
-SOXX-/ITA-Splits vom 05.11.2026; unbereinigte Renditen wurden nicht verwendet.
+Breadth 40 % und Momentum 30 % des bisherigen Regimes bleiben unverändert.
+Der Methodikwechsel setzt den Regime-Score-Delta zurück; es wird keine Änderung
+gegenüber einer anders berechneten Vorversion behauptet. QQQ Health behält
+seine eigenen Formeln. Hoher ETF-RS bedeutet relative Führung, keine Zusage
+positiver absoluter Renditen; diese bleiben separat sichtbar.
 
-26/45 Themen erfüllen derzeit alle Score-Anforderungen. Die übrigen scheitern
-an fehlenden/veralteten Beständen oder an unzureichender Kursabdeckung ihrer
-internationalen Aktien. Der US-Store deckt diese ausländischen Börsen nicht ab.
-Deshalb sind ETF-Renditen und Titellisten nutzbar, der gesamte Regime-Score
-bleibt aber ausdrücklich offen. Diese Datenlücken sind nicht durch weitere
-lokale Formeländerungen lösbar; sie benötigen passend datierte Bestände bzw.
-zusätzliche internationale Kursdaten. Keine Freigabe für Deployment abgeleitet.
+## Bestände und aktuelle Abdeckung
+
+Alle 92 ETF-Kurshistorien liegen splitbereinigt vor. Die versionsgebundene
+Ergänzung im privaten Store wurde aus vorhandenen Rohkursen und der vollständigen
+Massive-Splitabfrage für alle 92 Referenzen (23.01.2025–19.11.2026) erstellt.
+SOXX/ITA-Splits vom 05.11.2026 sind enthalten. Die Phase-1-Revision bleibt
+unverändert. Aktuell sind 45/45 Themen-Scores samt Momentum und 11/11 Sektor-
+Scores samt Momentum verfügbar. Vergleichstag für 5T ist der 12.11.2026.
+
+Die Titellisten bleiben aufklappbar und verwenden die getrennt gekennzeichnete
+Quelle ETFIQ mit Anbieter-Verweis und Bestandsdatum. Die Massive-ETF-Global-
+Bestandsabfrage ist im verbundenen Tarif nicht enthalten. 55/56 Bestandslisten
+liegen vor, darunter 44/45 Themen; AMLP fehlt. Veraltete Bücher und fehlende
+internationale Aktienkurse werden sichtbar gekennzeichnet. Diese offenen
+Zusatzdaten blockieren die ETF-RS-Auswertung und das Regime nicht mehr.
+Der separat angezeigte Aktien-RS kann weiterhin ohne 12M berechnet sein; dies
+wird erklärt und fließt nicht in den ETF-Score ein.
+
+Die alten Publisher-/KI-Taxonomie-Workflows sind im lokalen Branch stillgelegt.
+Der vorbereitete private EOD-Workflow exportiert die neuen Daten ohne Push,
+öffentlichen Upload oder Deployment. Historische Methoden bleiben als Archiv
+erhalten. Alte UI-Regressionstests lesen eine nicht ausführbare Fixture; neue
+RS-/Momentum-Tests und Browserprüfungen testen den aktiven Datenweg.
+
+## Prüfung
+
+Tests decken 40/30/30, positive/negative/Null-Momentumwerte, Gleichstände,
+fehlende historische Peers, getrennte Vergleichskreise und den Ausschluss
+späterer Kurse aus historischen Rängen ab. Ein Export ohne jegliche Bestands-
+und Einzelaktiendaten liefert weiterhin alle 45/11 Scores und Momentumwerte.
+Die Abnahme über fünf echte laufende Handelssitzungen vor Deployment bleibt
+ein eigener, noch offener Schritt.

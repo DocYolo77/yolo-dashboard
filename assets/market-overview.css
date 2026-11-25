@@ -3,3 +3,4 @@
 .score{white-space:nowrap}.badge.negative{background:#542c33;color:#ffb3b8}.badge.neutral{background:#51452d;color:#f4d594}.rank{font-variant-numeric:tabular-nums}.bar-cell>span{min-width:22px}
 @media(min-width:1201px) and (max-width:1399px){.summary-grid,.bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.icon-button{display:block;width:24px;height:24px;flex-shrink:0}.data-status{max-width:116px}.topbar{column-gap:8px}.brand{font-size:16px}.score strong{font-size:32px}}
+#narratives td small{display:block;font-size:10px;color:var(--muted,#aaa);white-space:nowrap}

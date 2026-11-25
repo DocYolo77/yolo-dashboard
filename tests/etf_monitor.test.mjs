@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {selectGroups,validateMonitor,renderSummary,renderMembers} from '../assets/etf-monitor.mjs';
+import {selectGroups,validateMonitor,renderSummary,renderMembers,momentumCell} from '../assets/etf-monitor.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/etf_monitor.json',import.meta.url)));
 test('original universe has 92 products; comparisons are not duplicate theme rows',()=>{
   validateMonitor(data);
@@ -30,7 +30,7 @@ test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>
   const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
   const h=n.groups.find(g=>g.primary==='HACK'),html=renderMembers(h);
   assert.match(html,/CRWD/);assert.match(html,/ETFIQ/);assert.match(html,/2026-11-19/);
-  assert.match(html,/Gewichtsabdeckung/);assert.match(html,/Keine US-Kurshistorie/);
+  assert.match(html,/ETF-RS-Score/);assert.match(html,/40 %/);assert.match(html,/Keine US-Kurshistorie/);
   assert.doesNotMatch(html,/Beauty \/ Cosmetics Products/);
   assert.match(renderMembers(n.groups.find(g=>g.primary==='AMLP')),/keine datierte Bestandsliste/);
 });
@@ -42,5 +42,18 @@ test('comparison products and sectors do not create extra theme score votes',()=
   assert.equal(selectGroups(d,{sort:'score'}).filter(g=>g.primary==='HACK').length,1);
   const body={innerHTML:''};renderSummary(d,body);
   assert.equal((body.innerHTML.match(/<tr>/g)||[]).length,5);
-  assert.equal((body.innerHTML.match(/<td/g)||[]).length,20);
+  assert.equal((body.innerHTML.match(/<td/g)||[]).length,25);
+});
+
+test('momentum sorting highlights improving ranks, preserving zero and missing values',()=>{
+  const d=structuredClone(data);d.narrative_groups={};const g=d.groups.filter(g=>g.category==='theme');
+  d.narrative_groups[g[0].id]={assessment:{momentum_places:0}};
+  d.narrative_groups[g[1].id]={assessment:{momentum_places:5}};
+  d.narrative_groups[g[2].id]={assessment:{momentum_places:-2}};
+  const result=selectGroups(d,{sort:'momentum'});
+  assert.deepEqual(result.slice(0,3).map(g=>g.id),[g[1].id,g[0].id,g[2].id]);
+  assert.match(momentumCell({momentum_places:5,momentum_per_session:1}),/\+5 Pl/);
+  assert.match(momentumCell({momentum_places:-2,momentum_per_session:-0.4}),/negative/);
+  assert.match(momentumCell({momentum_places:0,momentum_per_session:0}),/0 Pl/);
+  assert.match(momentumCell({momentum_places:null}),/—/);
 });

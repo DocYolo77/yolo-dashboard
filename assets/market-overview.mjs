@@ -1,4 +1,4 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261121e';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125a';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -83,7 +83,7 @@ export function renderOverview(data) {
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
   const structure=[['Über SMA 50 · Dashboard-Universum',pct(b.above_sma50)],['Über SMA 200 · Dashboard-Universum',pct(b.above_sma200)],['Aktien in dieser Auswahl',`${format(b.universe_size,0)} Titel`],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
   $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<p class="small">Dashboard-Universum = Aktien der bisherigen Dashboard-Auswahl. Nasdaq-Indikatoren verwenden separat die Nasdaq-100-Mitglieder.</p><a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
-  $('narratives').innerHTML='<tr><td colspan="4">ETF-Vergleich wird geladen…</td></tr>';
+  $('narratives').innerHTML='<tr><td colspan="5">ETF-Vergleich wird geladen…</td></tr>';
   rows('leadership',data.leadership,v=>`<tr><td><a href="stock-screener.html">${escapeHTML(v.symbol)}</a></td><td>${escapeHTML(v.name)}</td><td><span class="rank">${format(v.score,0)}</span></td></tr>`);
   let activeRange='1Y', resizeTimer;
   const drawCharts=()=>{
@@ -99,7 +99,7 @@ export function renderOverview(data) {
 if(typeof document!=='undefined') {
   $('help').addEventListener('click',()=>$('methodDialog').showModal());
   fetch('data/market_overview.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(payload=>{
-    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.environment.ready_themes}/45 Themen mit auswertbarem Score · ${etfs.meta.ready_histories}/92 ETF-Historien`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="4">ETF-Daten nicht verfügbar.</td></tr>';});}
+    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.environment.ready_themes}/45 Themen mit auswertbarem Score · ${etfs.meta.ready_histories}/92 ETF-Historien`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="5">ETF-Daten nicht verfügbar.</td></tr>';});}
     catch(error){console.error('Market Overview rendering failed',error);text('notice','Die Daten wurden geladen, konnten aber nicht vollständig dargestellt werden. Bitte die Seite neu laden.');$('notice').hidden=false;}
   },()=>{
     text('dataStatus','Daten nicht verfügbar');text('notice','Market Overview konnte nicht geladen werden. Bitte den lokalen Datenstand neu bauen und die Seite erneut laden.');$('notice').hidden=false;

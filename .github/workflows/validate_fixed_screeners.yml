@@ -10,6 +10,12 @@ on:
       - 'assets/brand.css'
       - 'assets/etf-monitor.mjs'
       - 'config/etf_universe.json'
+      - 'config/etf_narrative_scoring.json'
+      - 'data/etf_narratives.json'
+      - 'scripts/build_etf_narratives.py'
+      - 'scripts/etf_relative_strength.py'
+      - 'tests/test_etf_narratives.py'
+      - 'tests/test_etf_relative_strength.py'
       - 'data/etf_monitor.json'
       - 'scripts/etf_universe.py'
       - 'scripts/build_etf_monitor.py'
@@ -49,5 +55,5 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements-eod.txt pytest
-      - run: python -m pytest tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
+      - run: python -m pytest tests/test_etf_relative_strength.py tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
       - run: node --test tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/fixed_screeners.test.mjs tests/ticker_hover_chart.test.mjs tests/dashboard_sections.test.mjs tests/etf_monitor.test.mjs

@@ -1,18 +1,13 @@
 {
-  "methodology_id": "etf-holdings-structural-v2",
-  "calibration_status": "provisional_not_empirically_calibrated",
-  "component_weights": {"price_strength": 0.40, "trend_participation": 0.25, "leadership": 0.20, "positive_month": 0.15},
-  "etf_strength_weights": {"1m": 0.25, "3m": 0.40, "6m": 0.35},
+  "methodology_id": "etf-relative-strength-v3",
+  "calibration_status": "user_selected_weights_not_empirically_calibrated",
+  "etf_strength_weights": {"1m": 0.40, "3m": 0.30, "6m": 0.30},
+  "momentum_lookback_sessions": 5,
+  "ranked_categories": ["theme", "sector"],
   "stock_rs_weights": {"1m": 0.20, "3m": 0.35, "6m": 0.30, "12m": 0.15},
-  "leadership_threshold": 80,
-  "neutral_prior_titles": 10,
   "cash_equivalent_symbols": ["AGPXX", "XTSLA"],
-  "minimum_usable_members": 5,
-  "minimum_member_coverage": 0.80,
-  "minimum_weight_coverage": 0.80,
   "maximum_holdings_age_days": 45,
-  "minimum_regime_theme_coverage": 0.80,
   "theme_weighting": "one_primary_etf_one_vote",
   "membership": "primary_etf_published_holdings_only_no_legacy_taxonomy",
-  "note": "Breadth components use (positive + 5) / (valid + 10). Raw percentages and sample size remain visible. Comparison ETFs never add votes. Missing data is never replaced by legacy baskets. Stock RS renormalizes available horizons (at least 1M, 3M and 6M); unavailable 12M is explicitly reported."
+  "note": "Theme RS uses only split-adjusted primary ETF price returns: 40% 1M, 30% 3M, 30% 6M percentile rank. Momentum is previous minus current composite rank position over five trading sessions, using identical peers and the same formula at both dates. Sector ETFs form a separate eleven-ETF cohort. Holdings never gate the ETF score. The regime input uses the weighted share of themes beating SPY, because averaging internal percentile ranks would be constant."
 }

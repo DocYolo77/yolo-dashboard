@@ -140,7 +140,7 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         regime=apply_regime(state['market_regime'],narratives,read(config_path or Path(__file__).resolve().parents[1]/'config/narrative_engine.json'))
         source_groups=narratives['groups']
         narrative_details=[{'id':g['id'],'name':g['name'],'primary':g['primary'],'assessment':g['assessment']} for g in source_groups if g['category']=='theme']
-        narrative_summary=sorted(({'name':g['name'],'score':g['assessment']['structural_score']} for g in source_groups if g['category']=='theme' and g['assessment']['structural_score'] is not None),key=lambda n:-n['score'])[:5]
+        narrative_summary=sorted(({'name':g['name'],'score':g['assessment']['rs_score']} for g in source_groups if g['category']=='theme' and g['assessment']['rs_score'] is not None),key=lambda n:-n['score'])[:5]
     else:
         regime=state['market_regime'];source_groups=narratives['narratives']
         narrative_details=[{k:n.get(k) for k in ('id','name','status','n_members','scores','narrative_structural_score','trend_participation','structural_leadership_pct','relative_performance_rsp','narrative_rs')} for n in source_groups]
