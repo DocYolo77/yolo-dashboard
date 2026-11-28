@@ -169,6 +169,11 @@ def main():
     parser.add_argument('--output',type=Path,default=Path('data/fixed_screeners.json'))
     args=parser.parse_args()
     payload=build(args.store)
+    if __package__:
+        from .momentum_followthrough import archive
+    else:
+        from momentum_followthrough import archive
+    archive(args.store,payload)
     export_hover_charts(args.store,payload,args.output)
     write_output(args.output,payload)
     print(json.dumps({'as_of_date':payload['meta']['as_of_date'],'counts':{h:p['count'] for h,p in payload['presets'].items()},'union':payload['union']['count']}))

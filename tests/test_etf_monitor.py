@@ -30,19 +30,20 @@ class EtfMonitorTests(unittest.TestCase):
     def save_chart(self,symbol,bars):
         (self.revision/'charts'/(symbol+'.json')).write_text(json.dumps({'symbol':symbol,'as_of_date':self.day,'bars':bars}))
 
-    def test_original_selection_exactly_preserves_products_categories_and_anchors(self):
-        config=load_universe();self.assertEqual(len(reference_symbols()),92)
-        self.assertEqual([c['expected_products'] for c in config['categories']],[8,11,54,10,9])
-        self.assertEqual(len([g for g in config['groups'] if g['category']=='theme']),45)
+    def test_original_selection_adds_the_requested_eight_products_and_preserves_anchors(self):
+        config=load_universe();self.assertEqual(len(reference_symbols()),100)
+        self.assertEqual([c['expected_products'] for c in config['categories']],[8,11,61,10,10])
+        self.assertEqual(len([g for g in config['groups'] if g['category']=='theme']),52)
         cyber=next(g for g in config['groups'] if g['name']=='Cybersecurity')
         self.assertEqual([cyber['primary'],*cyber['comparisons']],['HACK','CIBR','BUG'])
         bitcoin=next(g for g in config['groups'] if g['name']=='Bitcoin')
         self.assertEqual(bitcoin['category'],'macro');self.assertFalse(bitcoin['stock_group'])
-        self.assertFalse({'QTUM','GNOM','WGMI','IONQ','RGTI','QBTS'} & reference_symbols())
+        self.assertTrue({'MSOS','DRNZ','GNOM','DRAM','LYTE','QTUM','REMX','SLV'} <= reference_symbols())
+        self.assertFalse({'WGMI','IONQ','RGTI','QBTS'} & reference_symbols())
 
     def test_unadjusted_close_never_becomes_a_return_or_fake_zero(self):
         result=build(self.store)
-        self.assertEqual(result['meta']['quotes_available'],92)
+        self.assertEqual(result['meta']['quotes_available'],100)
         self.assertEqual(result['meta']['ready_histories'],3)
         self.assertEqual(result['products']['CIBR']['close'],259)
         self.assertEqual(result['products']['CIBR']['history_status'],'pending_adjusted_history')

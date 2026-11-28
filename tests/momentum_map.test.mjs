@@ -7,22 +7,22 @@ const narratives=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json
 const data={...monitor,narrative_groups:Object.fromEntries(narratives.groups.map(g=>[g.id,g]))};
 const groups=data.groups.filter(g=>g.category==='theme');
 
-test('combined map includes all 83 primary groups without duplicating comparison ETFs',()=>{
+test('combined map includes all 91 primary groups without duplicating comparison ETFs',()=>{
   const points=mapPoints(data,data.groups);
-  assert.equal(points.length,83);
-  assert.equal(new Set(points.map(p=>p.symbol)).size,83);
+  assert.equal(points.length,91);
+  assert.equal(new Set(points.map(p=>p.symbol)).size,91);
   assert.ok(points.some(p=>p.symbol==='QQQ'));
   assert.ok(points.some(p=>p.symbol==='IBIT'));
   assert.ok(points.some(p=>p.symbol==='EWG'));
   assert.equal(points.find(p=>p.symbol==='IBIT').direction,'unknown');
 });
 
-test('all 45 real themes have exactly one point and use SPY outperformance in percentage points',()=>{
-  const points=mapPoints(data,groups);assert.equal(points.length,45);assert.equal(new Set(points.map(p=>p.id)).size,45);
+test('all 52 real themes have exactly one point and use SPY outperformance in percentage points',()=>{
+  const points=mapPoints(data,groups);assert.equal(points.length,52);assert.equal(new Set(points.map(p=>p.id)).size,52);
   const hack=points.find(p=>p.symbol==='HACK');
   assert.equal(hack.x,data.products.HACK.outperformance_spy_pp['1m']);
   assert.equal(hack.y,data.products.HACK.outperformance_spy_pp['3m']);
-  assert.equal(hack.direction,'rising');assert.equal(hack.momentum,11);
+  assert.equal(hack.direction,'rising');assert.equal(hack.momentum,narratives.groups.find(g=>g.primary==='HACK').assessment.momentum_places);
 });
 
 test('quadrants and directions include exact zero without treating missing observations as zero',()=>{
@@ -32,7 +32,7 @@ test('quadrants and directions include exact zero without treating missing obser
   const d=structuredClone(data);d.products.HACK.outperformance_spy_pp['1m']=0;
   assert.equal(mapPoints(d,groups).find(p=>p.symbol==='HACK').x,0);
   d.products.HACK.outperformance_spy_pp['1m']=null;
-  assert.equal(mapPoints(d,groups).length,44);
+  assert.equal(mapPoints(d,groups).length,51);
 });
 
 test('axes include zero and all observations, with nonzero domain for empty and flat sets',()=>{
@@ -44,11 +44,11 @@ test('axes include zero and all observations, with nonzero domain for empty and 
 
 test('direction filters preserve chart axes and show only matching equal-size accessible points',()=>{
   const points=mapPoints(data,groups),all=mapMarkup(points,points),up=mapMarkup(points,points,'rising');
-  assert.equal((all.match(/data-map-id=/g)||[]).length,45);
+  assert.equal((all.match(/data-map-id=/g)||[]).length,52);
   assert.equal((up.match(/data-map-id=/g)||[]).length,points.filter(p=>p.direction==='rising').length);
   assert.ok(!up.includes('map-point falling'));
-  assert.equal((all.match(/class="map-dot"[^>]*r="6"/g)||[]).length,45);
-  assert.equal((all.match(/tabindex="0" role="button"/g)||[]).length,45);
+  assert.equal((all.match(/class="map-dot"[^>]*r="6"/g)||[]).length,52);
+  assert.equal((all.match(/tabindex="0" role="button"/g)||[]).length,52);
   const zero=html=>html.match(/<line class="map-zero"[^>]+>/g);
   assert.deepEqual(zero(all),zero(up));
 });

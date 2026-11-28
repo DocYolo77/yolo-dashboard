@@ -60,6 +60,21 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
     import exchange_calendars
     dates=eod.select_sessions(exchange_calendars.get_calendar('XNYS'),now or datetime.now(timezone.utc),slot)
     manifest=read(store/'latest.json')
+    def export_diagnostics(payload):
+        if __package__:
+            from .momentum_followthrough import archive
+            from .build_market_diagnostics import build as build_diagnostics
+            from .build_market_overview import build as build_overview
+        else:
+            from momentum_followthrough import archive
+            from build_market_diagnostics import build as build_diagnostics
+            from build_market_overview import build as build_overview
+        archive(store,payload,now)
+        if etf_output is not None and nasdaq_output is not None:
+            diagnostics=build_diagnostics(store,payload,now)
+            overview=build_overview(checkout/'data',store,narratives_payload=narratives,diagnostics_payload=diagnostics)
+            write_output(etf_output.parent/'market_diagnostics.json',diagnostics)
+            write_output(etf_output.parent/'market_overview.json',overview)
     if manifest['as_of_date']>dates[-1]:
         raise ValueError('Refusing to roll back the existing EOD session')
     if manifest['as_of_date']<dates[-1]:
@@ -106,12 +121,14 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
         if previous.get('meta',{}).get('eod_version')==manifest['version']:
             export_hover_charts(store,previous,output)
             write_output(output,previous)
+            export_diagnostics(previous)
             if keep_versions is not None:
                 prune_snapshots(store,keep_versions)
             return {'status':'already_current','as_of_date':manifest['as_of_date']}
     payload=build_screeners(store)
     export_hover_charts(store,payload,output)
     write_output(output,payload)
+    export_diagnostics(payload)
     if keep_versions is not None:
         prune_snapshots(store,keep_versions)
     return {'status':'built','as_of_date':payload['meta']['as_of_date'],
@@ -122,7 +139,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--store',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--etf-output',type=Path,help='Also export the approved 92 reference products privately')
+    parser.add_argument('--etf-output',type=Path,help='Also export the configured reference products privately')
     parser.add_argument('--nasdaq-output',type=Path,help='Also rebuild all Nasdaq breadth indicators privately')
     parser.add_argument('--refresh-holdings',action='store_true',help='Refresh separately attributed ETFIQ holdings before the ETF export')
     parser.add_argument('--slot',choices=['evening','next-morning'],default='evening')

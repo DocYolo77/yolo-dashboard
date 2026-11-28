@@ -1,3 +1,5 @@
+Aktueller Stand 28.11.2026: [Acht Gruppen ergänzt: 100 Referenzen, 52 Themen](etf-extension-20261128.md). Der ältere Migrationsstand unten dokumentiert die ursprüngliche Auswahl. Market Regime bleibt auf seiner expliziten 45-Themen-Basis.
+
 Aktueller Stand 28.11.2026: [Nasdaq-Breite repariert und mehrjährige Kalibrierung abgeschlossen](nasdaq-breadth-calibration.md). Frühere Aussagen zur Yahoo-Breite und Health 10,0 unten sind überholt.
 
 # ETF-Themen und Relative Stärke

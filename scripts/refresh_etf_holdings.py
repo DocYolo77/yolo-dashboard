@@ -18,9 +18,11 @@ else:
     from build_fixed_screeners import write_output
 
 
-def refresh(store):
+def refresh(store,symbols=None):
     root=Path(store)/'holdings-source';root.mkdir(parents=True,exist_ok=True)
-    symbols=sorted({g['primary'] for g in load_universe()['groups'] if g['category'] in ('theme','sector')})
+    allowed={g['primary'] for g in load_universe()['groups'] if g['category'] in ('theme','sector')}
+    if symbols is not None and not set(symbols)<=allowed:raise ValueError('Requested holdings outside the configured equity ETF groups')
+    symbols=sorted(allowed if symbols is None else set(symbols))
     def fetch(symbol):
         url=f'https://etfiq.com/data/books/{symbol.lower()}.json'
         try:
@@ -43,4 +45,5 @@ def refresh(store):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--store',type=Path,required=True)
-    args=parser.parse_args();print(json.dumps(refresh(args.store)))
+    parser.add_argument('--symbols',nargs='+',help='Refresh only these configured equity reference ETFs')
+    args=parser.parse_args();print(json.dumps(refresh(args.store,args.symbols)))

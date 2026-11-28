@@ -8,7 +8,7 @@ def finite(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and ma
 
 def build_inputs(groups,products,latest,config=None):
     config=config or json.loads(CONFIG.read_text(encoding='utf8'))
-    themes=[g['primary'] for g in groups if g['category']==config['breadth_category']]
+    themes=config.get('theme_symbols') or [g['primary'] for g in groups if g['category']==config['breadth_category']]
     market=[g['primary'] for g in groups if g['category']==config['momentum_category']]
     breadth={'basis':'primary_theme_etfs','symbols':themes,'total_etfs':len(themes)}
     for field,ma in [('pct_above_ema10','ema10'),('pct_above_ema20','ema20'),('pct_above_sma50','sma50')]:

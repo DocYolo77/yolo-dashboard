@@ -93,11 +93,11 @@ def eod_health(chart, market, breadth, day, config, previous=None):
     return health
 
 
-def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=False):
+def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=False,narratives_payload=None,diagnostics_payload=None):
     if not legacy and not eod_store:raise ValueError('ETF Overview requires a pinned EOD store')
     state = read(data / "dashboard_state.json") if legacy else {}
     features = read(data / "market_features.json") if legacy else {'tickers':{}}
-    narratives = read(data / ("narratives.json" if legacy else "etf_narratives.json"))
+    narratives = narratives_payload if narratives_payload is not None else read(data / ("narratives.json" if legacy else "etf_narratives.json"))
     snapshot = read(data / "snapshot.json")
     day = state["meta"]["as_of_date"] if legacy else narratives['meta']['as_of_date']
     for source in ((features,) if legacy else ()):
@@ -187,13 +187,21 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         health['data_quality']={'nasdaq_breadth_status':'recomputed_from_pinned_constituent_prices',
                                'note':('Historische Nasdaq-Mitgliedswechsel berücksichtigt. Historische Prüfung abgeschlossen; keine belastbare Verbesserung durch neue Gewichte.' if breadth['meta'].get('historical_membership_reconstructed') else 'Datierte Nasdaq-Mitgliederliste; historische Mitgliedswechsel sind noch nicht zeitpunktgetreu abgebildet.'),
                                'source':breadth['meta'], 'coverage':breadth['coverage_now']}
+    diagnostic_path=data/'market_diagnostics.json'
+    diagnostics=diagnostics_payload if diagnostics_payload is not None else read(diagnostic_path) if not legacy and diagnostic_path.is_file() else None
+    if diagnostics and (diagnostics['meta']['as_of_date']!=day or diagnostics['meta']['eod_version']!=manifest['version']):
+        raise ValueError('Mixed diagnostic session/revision')
+    if diagnostics:
+        regime['comparison_only']=True
+        health['comparison_only']=True
     return {
         "meta": {"as_of_date": day, "snapshot_updated_at": snapshot.get("meta", {}).get("updated_at"),
                  "eod_pinned": bool(eod_store), "session_synchronized": bool(eod_store),
                  "eod_version": manifest["version"] if eod_store else None,
                  "narrative_methodology":'legacy' if legacy else narratives['meta']['methodology_id'],
+                 "visible_market_state_methodology":diagnostics['meta']['methodology_id'] if diagnostics else None,
                  "source": "Massive EOD; ETF-Bestände: ETFIQ/Anbieter; Nasdaq-Mitglieder: Nasdaq"},
-        "regime": regime, "health": health,
+        "regime": regime, "health": health,"diagnostics":diagnostics,
         "breadth": breadth_output,
         "nasdaq": breadth,
         "market_tables": {k:snapshot.get(k,[]) for k in ("futures","europe","global","crypto","commodities","vix")},

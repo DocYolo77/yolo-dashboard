@@ -40,7 +40,7 @@ class EtfNarrativeTests(unittest.TestCase):
         self.assertEqual(data['meta']['eod_version'],monitor['meta']['eod_version'])
         self.assertEqual(data['meta']['eod_version'],overview['meta']['eod_version'])
         self.assertFalse(data['meta']['legacy_memberships_used'])
-        self.assertEqual(len([g for g in data['groups'] if g['category']=='theme']),45)
+        self.assertEqual(len([g for g in data['groups'] if g['category']=='theme']),52)
         self.assertNotIn('beauty_cosmetics_products',{g['id'] for g in data['groups']})
         hack=next(g for g in data['groups'] if g['primary']=='HACK')
         self.assertIn('CRWD',{m['symbol'] for m in hack['members']})
@@ -52,8 +52,12 @@ class EtfNarrativeTests(unittest.TestCase):
         self.assertEqual(data['scoring']['etf_strength_weights'],{'1m':0.4,'3m':0.3,'6m':0.3})
         for g in data['groups']:
             if g['category'] in ('theme','sector'):
+                if g['primary']=='LYTE':
+                    self.assertIsNone(g['assessment']['rs_score'])
+                    self.assertEqual(g['assessment']['status'],'insufficient_history')
+                    continue
                 self.assertIsNotNone(g['assessment']['rs_score'])
                 self.assertIsNotNone(g['assessment']['momentum_places'])
-                self.assertEqual(g['assessment']['peer_count'],45 if g['category']=='theme' else 11)
+                self.assertEqual(g['assessment']['peer_count'],51 if g['category']=='theme' else 11)
 
 if __name__=='__main__':unittest.main()

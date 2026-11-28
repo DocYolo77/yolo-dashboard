@@ -119,6 +119,11 @@ def build(store,monitor=None):
     for category in config['ranked_categories']:
         cohort=[g for g in groups if g['category']==category]
         results,returns=rotation(cohort,histories,calendar,config['etf_strength_weights'],config['momentum_lookback_sessions'])
+        medium,_=rotation(cohort,histories,calendar,config['etf_strength_weights'],config['momentum_medium_lookback_sessions'],admission_lookback=config['momentum_lookback_sessions'])
+        for key,value in results.items():
+            m=medium[key]
+            value.update(momentum_20_places=m['momentum_places'],momentum_20_per_session=m['momentum_per_session'],
+                         momentum_20_comparison_date=m['momentum_comparison_date'],momentum_20_status=m['momentum_status'])
         for g in cohort:
             if g['id'] in returns:
                 for h,value in returns[g['id']].items():
@@ -156,24 +161,32 @@ def build(store,monitor=None):
                                'issuer_url':book.get('src'),'downloaded_at':record['downloaded_at']}
             g['assessment']=assessments.get(g['id'])
         output.append(g)
-    environment=spy_environment(themes,theme_returns,monitor['products']['SPY']['returns_pct'],config['etf_strength_weights'],config['methodology_id'])
     if __package__:
-        from .etf_market_regime import build_inputs
+        from .etf_market_regime import build_inputs,CONFIG as REGIME_CONFIG
     else:
-        from etf_market_regime import build_inputs
+        from etf_market_regime import build_inputs,CONFIG as REGIME_CONFIG
+    regime_config=read(REGIME_CONFIG)
+    regime_themes=[g for g in themes if g['primary'] in regime_config['theme_symbols']]
+    if len(regime_themes)!=len(regime_config['theme_symbols']):raise ValueError('Pinned regime themes are missing from the display universe')
+    environment=spy_environment(regime_themes,theme_returns,monitor['products']['SPY']['returns_pct'],config['etf_strength_weights'],config['methodology_id'])
     regime_inputs=build_inputs(groups,monitor['products'],latest)
+    scoring_coverage={'total_themes':len(themes),
+                      'ready_themes':sum(assessments[g['id']]['rs_score'] is not None for g in themes),
+                      'ranking_peers':next((assessments[g['id']]['peer_count'] for g in themes),0),
+                      'pending_history':[g['primary'] for g in themes if assessments[g['id']]['status']=='insufficient_history']}
     return {'meta':{'as_of_date':day,'eod_version':version,'selection_id':monitor['meta']['selection_id'],
                     'methodology_id':config['methodology_id'],'legacy_memberships_used':False,
+                    'selection_hash':monitor['meta'].get('selection_hash'),
                     'stock_rs_population':len(screener['rows']),'stock_rs_12m_available':sum('12m' in m['structural_rs_horizons'] for m in metrics.values()),
                     'holdings_source':'ETFIQ, issuer disclosures; not Massive','calibration_status':config['calibration_status']},
-            'scoring':config,'groups':output,'environment':environment,'regime_inputs':regime_inputs}
+            'scoring':config,'scoring_coverage':scoring_coverage,'groups':output,'environment':environment,'regime_inputs':regime_inputs}
 
 def apply_regime(regime,narratives,config):
     """Replace the old 30% contribution; never silently redistribute missing weight."""
     inputs=narratives.get('regime_inputs',{})
     result={'components':{'breadth':inputs.get('breadth',{'score':None}),'momentum':inputs.get('momentum',{'score':None}),'narrative_environment':narratives['environment']},
             'methodology_id':inputs.get('methodology_id','etf-market-regime-v4'),'prev_score':None,'score_delta':None,
-            'vix':regime.get('vix'),'basis':'45_theme_etfs_and_8_market_etfs','legacy_stock_selection_used':False}
+            'vix':regime.get('vix'),'basis':f"{inputs.get('breadth',{}).get('total_etfs',0)}_theme_etfs_and_{inputs.get('momentum',{}).get('total_etfs',0)}_market_etfs",'legacy_stock_selection_used':False}
     weights=inputs.get('weights',config['market_regime_v1']['final_weights'])
     values={key:result['components'].get(key,{}).get('score') for key in weights}
     result['score']=round(sum(values[k]*w for k,w in weights.items()),1) if all(finite(v) for v in values.values()) else None

@@ -7,13 +7,13 @@ const data=JSON.parse(fs.readFileSync(new URL('../data/etf_monitor.json',import.
 test('category navigation starts with all groups and uses the requested order',()=>{
   assert.deepEqual(monitorCategories.map(c=>c.name),['Alles','US Märkte','Sektoren','Narrative und Themen','Global','Weitere Märkte']);
   const all=selectGroups(data,{category:'all'});
-  assert.equal(all.length,83);
-  assert.equal(new Set(all.map(g=>g.primary)).size,83);
-  assert.deepEqual(monitorCategories.slice(1).map(c=>selectGroups(data,{category:c.id}).length),[8,11,45,10,9]);
+  assert.equal(all.length,91);
+  assert.equal(new Set(all.map(g=>g.primary)).size,91);
+  assert.deepEqual(monitorCategories.slice(1).map(c=>selectGroups(data,{category:c.id}).length),[8,11,52,10,10]);
 });
-test('original universe has 92 products; comparisons are not duplicate theme rows',()=>{
+test('expanded universe has 100 products; comparisons are not duplicate theme rows',()=>{
   validateMonitor(data);
-  assert.equal(selectGroups(data).length,45);
+  assert.equal(selectGroups(data).length,52);
   const cyber=selectGroups(data,{query:'BUG'});assert.equal(cyber.length,1);assert.equal(cyber[0].primary,'HACK');
   assert.equal(selectGroups(data,{query:'SOXX'})[0].primary,'SOXX');
 });
@@ -29,6 +29,26 @@ test('missing returns sort last while actual zero remains a valid value',()=>{
 });
 test('mixed product dates cannot be displayed as one session',()=>{
   const d=structuredClone(data);d.products.HACK.as_of_date='1900-01-01';assert.throws(()=>validateMonitor(d));
+});
+
+test('expanded references preserve distinct assets and English theme search',()=>{
+  assert.equal(selectGroups(data,{query:'Drones'})[0].primary,'DRNZ');
+  assert.equal(selectGroups(data,{query:'Photonics'})[0].primary,'LYTE');
+  const silver=selectGroups(data,{category:'macro',query:'Silver'});
+  assert.equal(silver.length,1);assert.equal(silver[0].primary,'SLV');
+  assert.equal(silver[0].stock_group,false);
+  assert.equal(selectGroups(data,{query:'SIL'})[0].primary,'SIL');
+});
+
+test('short history is explained even when dated holdings are missing',()=>{
+  const html=renderMembers({primary:'LYTE',scope_note:'Photonik & Optik',assessment:{history_note:'132 Handelssitzungen erforderlich.'}});
+  assert.match(html,/132 Handelssitzungen/);
+  assert.match(html,/keine datierte Bestandsliste/);
+});
+
+test('inconsistent declared category counts and duplicate references are rejected',()=>{
+  const a=structuredClone(data);a.categories[0].expected_products++;assert.throws(()=>validateMonitor(a));
+  const b=structuredClone(data);b.groups[1].primary=b.groups[0].primary;assert.throws(()=>validateMonitor(b));
 });
 test('overview summary uses ETF groups and never fabricates a legacy structural score',()=>{
   const body={innerHTML:''},d=structuredClone(data);for(const p of Object.values(d.products))p.returns_pct['1m']=null;renderSummary(d,body);assert.match(body.innerHTML,/SOXX/);assert.match(body.innerHTML,/HACK/);assert.match(body.innerHTML,/—/);assert.doesNotMatch(body.innerHTML,/narrative_structural_score/);
@@ -46,7 +66,7 @@ test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>
 test('comparison products and sectors do not create extra theme score votes',()=>{
   const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
   const d={...data,narrative_groups:Object.fromEntries(n.groups.map(g=>[g.id,g]))};
-  assert.equal(selectGroups(d,{sort:'score'}).length,45);
+  assert.equal(selectGroups(d,{sort:'score'}).length,52);
   assert.equal(selectGroups(d,{sort:'score'}).filter(g=>g.primary==='HACK').length,1);
   const body={innerHTML:''};renderSummary(d,body);
   assert.equal((body.innerHTML.match(/<tr>/g)||[]).length,5);
@@ -64,4 +84,11 @@ test('momentum sorting highlights improving ranks, preserving zero and missing v
   assert.match(momentumCell({momentum_places:-2,momentum_per_session:-0.4}),/negative/);
   assert.match(momentumCell({momentum_places:0,momentum_per_session:0}),/0 Pl/);
   assert.match(momentumCell({momentum_places:null}),/—/);
+});
+
+test('medium-term rank momentum has its own value and never replaces the five-day measure',()=>{
+  const a={momentum_places:2,momentum_per_session:.4,momentum_20_places:-4,momentum_20_per_session:-.2};
+  assert.match(momentumCell(a),/\+2 Pl/);
+  assert.match(momentumCell(a,20),/-4 Pl/);assert.match(momentumCell(a,20),/negative/);
+  assert.match(momentumCell({...a,momentum_20_places:null},20),/—/);
 });

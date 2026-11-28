@@ -1,7 +1,7 @@
 """Offline, version-pinned reference charts from raw bars and audited splits.
 
 Does not rewrite the immutable Phase-1 revision. The complete split response
-must cover all 92 references and the full stored interval, including no-event
+must cover all configured references and the full stored interval, including no-event
 tickers. It is not acceptable to infer an empty split history from missing data.
 """
 import argparse,csv,json,sqlite3

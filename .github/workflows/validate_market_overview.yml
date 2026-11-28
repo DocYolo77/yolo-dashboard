@@ -8,6 +8,15 @@ on:
       - 'market-overview.html'
       - 'assets/market-overview.*'
       - 'scripts/build_market_overview.py'
+      - 'scripts/market_diagnostics.py'
+      - 'scripts/build_market_diagnostics.py'
+      - 'scripts/momentum_followthrough.py'
+      - 'config/market_diagnostics.json'
+      - 'assets/market-diagnostics.mjs'
+      - 'data/market_diagnostics.json'
+      - 'tests/test_market_diagnostics.py'
+      - 'tests/market_diagnostics.test.mjs'
+      - 'tests/test_momentum_followthrough.py'
       - 'scripts/build_dashboard_states.py'
       - 'data/market_overview.json'
       - 'tests/*market_overview*'
@@ -32,5 +41,5 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements-eod.txt pytest
-      - run: python -m pytest tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
-      - run: node --test tests/dashboard_filters.test.mjs tests/market_overview.test.mjs
+      - run: python -m pytest tests/test_market_diagnostics.py tests/test_momentum_followthrough.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
+      - run: node --test tests/market_diagnostics.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs

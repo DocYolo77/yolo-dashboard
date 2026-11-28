@@ -1,5 +1,7 @@
 # YOLO Dashboard — Setup-Anleitung
 
+Aktueller lokaler Review-Stand: [Scores, Marktbreite und Verfolgung der Screener-Ergebnisse](docs/score-breadth-implementation.md). [Acht ergänzte ETF-Gruppen](docs/etf-extension-20261128.md). Kein Merge nach main und kein Deployment.
+
 ## Kosten: €0
 
 Alles kostenlos. GitHub Pages, GitHub Actions, Yahoo Finance — alles Free Tier.

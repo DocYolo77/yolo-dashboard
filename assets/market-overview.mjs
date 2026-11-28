@@ -1,4 +1,5 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261128b';
+import {momentumLabel} from './market-diagnostics.mjs?v=20261128e';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261128e';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -12,6 +13,7 @@ export function selectBars(bars, range, asOf) {
 }
 const tone = v => finite(v) ? (v >= 50 ? 'positive' : v >= 30 ? 'neutral' : 'negative') : 'muted';
 const signed = v => finite(v) ? `${v > 0 ? '+' : ''}${format(v)}` : '—';
+const deltaTone = v => finite(v) ? v>0?'positive':v<0?'negative':'':'';
 const pct = v => finite(v) ? `${format(v)} %` : '—';
 const $ = id => document.getElementById(id);
 const text = (id, value) => { $(id).textContent = value; };
@@ -68,20 +70,22 @@ function rows(id, items, render, columns=3) {
 }
 export function renderOverview(data) {
   const {regime:r,health:h,nasdaq:n,breadth:b}=data;
+  const diagnostic=data.diagnostics;
   const date=new Date(`${data.meta.as_of_date}T12:00:00Z`).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
   text('dataStatus',`Daten: ${date} · ${data.meta.eod_pinned?'EOD-Version':'bestehender Datenstand'}`);
   text('notice', data.meta.eod_pinned ? 'QQQ-Kurshistorie verfügbar. Die übrigen Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.' : 'QQQ-Kurshistorie noch nicht verfügbar. Die Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.');
   $('notice').hidden=data.meta.session_synchronized === true;
-  colored('regimeState',r.data_status!=='ready'?'DATEN UNVOLLSTÄNDIG':r.state ?? '—','regime-state');
-  details('regimeDetails',[['Score',`${format(r.score)} / 100`,''],['Themenbreite',format(r.components?.breadth?.score),''],['Markt-Momentum',format(r.components?.momentum?.score),''],['Themen vs. SPY',format(r.components?.narrative_environment?.score),'']]);
-  colored('healthScore',format(h.score),'');colored('healthState',h.base_state ?? '—','badge');
-  details('healthDetails',Object.entries({trend:'Trend',breadth:'Nasdaq-Breite',mco:'McClellan',mcsi:'Summation',high_low:'Hoch/Tief'}).map(([k,label])=>[`${label} (${format((data.methodology?.qqq_health?.final_weights?.[k]??0)*100,0)} %)`,format(h.components?.[k]),'']));
-  text('healthDataNote',h.data_quality?.note?(n.meta?.historical_membership_reconstructed?'Historische Mitgliederwechsel berücksichtigt · Gewichte nach Prüfung beibehalten.':`Nasdaq-Liste: ${data.nasdaq?.meta?.membership_as_of??'—'} · historische Mitgliedswechsel nicht abgebildet.`):'');
+  colored('regimeState',diagnostic?.regime.label??'Nicht verfügbar','regime-state');
+  details('regimeDetails',[['SPY-Trend',diagnostic?.spy.label??'—'],['US-Sektoren > SMA50',pct(diagnostic?.sectors.above_sma50_pct)],['Nasdaq · 5T',signed(diagnostic?.nasdaq_participation.delta_5_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_5_pp)]]);
+  colored('healthScore',diagnostic?.qqq.label??'Nicht verfügbar','diagnostic-state');
+  colored('healthState',diagnostic?diagnostic.nasdaq_participation.level+' · '+diagnostic.nasdaq_participation.direction:'Daten fehlen','badge');
+  details('healthDetails',[['Über SMA50',pct(diagnostic?.nasdaq_participation.sma50_pct)],['Veränderung 5T',signed(diagnostic?.nasdaq_participation.delta_5_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_5_pp)],['Veränderung 20T',signed(diagnostic?.nasdaq_participation.delta_20_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_20_pp)]]);
+  text('healthDataNote',h.data_quality?.note?(n.meta?.historical_membership_reconstructed?'Historische Mitgliederwechsel berücksichtigt · Trend und Beteiligung getrennt.':`Nasdaq-Liste: ${data.nasdaq?.meta?.membership_as_of??'—'} · historische Mitgliedswechsel nicht abgebildet.`):'');
   $('healthDataNote').title=h.data_quality?.note??'';
   colored('breadthScore',pct(b.above_sma50),'');
   details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows,2):'—']]);
-  colored('mcoScore',signed(n.mco),finite(n.mco)?(n.mco>=0?'positive':'negative'):'muted');
-  details('mcoDetails',[['Summation Index',signed(n.summation),n.summation>=0?'positive':'negative'],['Universum',`${format(n.n_components,0)} NDX-Titel`]]);
+  colored('mcoScore',momentumLabel(diagnostic?.momentum),'diagnostic-state');
+  details('mcoDetails',[['Erfasste Auswahlen',String(diagnostic?.momentum.archive_cohorts??0)],['Beobachtung 5T',diagnostic?.momentum.horizons?.['5']?.status==='ready'?'Verfügbar':'Noch offen'],['Beobachtung 21T',diagnostic?.momentum.horizons?.['21']?.status==='ready'?'Verfügbar':'Noch offen']]);
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
   const structure=[['Über EMA10 · Nasdaq 100',pct(n.kma_now?.ema10)],['Über EMA21 · Nasdaq 100',pct(n.kma_now?.ema21)],['Über SMA50 · Nasdaq 100',pct(n.kma_now?.sma50)],['Über SMA200 · Nasdaq 100',pct(n.kma_now?.sma200)],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
   $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
@@ -101,7 +105,7 @@ export function renderOverview(data) {
 if(typeof document!=='undefined') {
   $('help').addEventListener('click',()=>$('methodDialog').showModal());
   fetch('data/market_overview.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(payload=>{
-    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.environment.ready_themes}/45 Themen mit auswertbarem Score · ${etfs.meta.ready_histories}/92 ETF-Historien`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="5">ETF-Daten nicht verfügbar.</td></tr>';});}
+    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.scoring_coverage.ready_themes}/${etfs.scoring_coverage.total_themes} Themen mit auswertbarem Score · ${etfs.meta.ready_histories}/${etfs.meta.product_count} ETF-Historien`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="5">ETF-Daten nicht verfügbar.</td></tr>';});}
     catch(error){console.error('Market Overview rendering failed',error);text('notice','Die Daten wurden geladen, konnten aber nicht vollständig dargestellt werden. Bitte die Seite neu laden.');$('notice').hidden=false;}
   },()=>{
     text('dataStatus','Daten nicht verfügbar');text('notice','Market Overview konnte nicht geladen werden. Bitte den lokalen Datenstand neu bauen und die Seite erneut laden.');$('notice').hidden=false;

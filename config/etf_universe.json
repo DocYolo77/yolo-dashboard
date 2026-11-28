@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "selection_id": "original-92-v1",
-  "name": "Ursprüngliche Auswahl · 92 Referenzprodukte",
+  "selection_id": "expanded-100-v2",
+  "name": "Erweiterte Auswahl · 100 Referenzprodukte",
   "benchmark": "SPY",
   "categories": [
     {
@@ -17,7 +17,7 @@
     {
       "id": "theme",
       "name": "Branchen & Themen",
-      "expected_products": 54
+      "expected_products": 61
     },
     {
       "id": "international",
@@ -27,7 +27,7 @@
     {
       "id": "macro",
       "name": "Marktmonitor",
-      "expected_products": 9
+      "expected_products": 10
     }
   ],
   "groups": [
@@ -625,6 +625,101 @@
       "reference_only": false
     },
     {
+      "id": "theme-msos",
+      "category": "theme",
+      "name": "Cannabis (USA)",
+      "primary": "MSOS",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://advisorshares.com/etfs/msos/",
+      "scope_note": "US-Cannabis-Unternehmen; keine globale Cannabis-Abdeckung.",
+      "aliases": [
+        "Cannabis"
+      ]
+    },
+    {
+      "id": "theme-drnz",
+      "category": "theme",
+      "name": "Drohnen",
+      "primary": "DRNZ",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.rexshares.com/drnz/",
+      "scope_note": "Drohnen und zugehörige Technologien für zivile und militärische Anwendungen.",
+      "inception_date": "2025-10-29",
+      "aliases": [
+        "Drones"
+      ]
+    },
+    {
+      "id": "theme-gnom",
+      "category": "theme",
+      "name": "Genomik",
+      "primary": "GNOM",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.globalxetfs.com/funds/gnom/",
+      "scope_note": "Genomik und Biotechnologie, darunter Sequenzierung und Gentherapien.",
+      "aliases": [
+        "Genomics"
+      ]
+    },
+    {
+      "id": "theme-dram",
+      "category": "theme",
+      "name": "Memory & Storage",
+      "primary": "DRAM",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.roundhillinvestments.com/etf/dram/",
+      "scope_note": "Globale Speicherchip- und Speichertechnologie-Unternehmen.",
+      "inception_date": "2026-04-02"
+    },
+    {
+      "id": "theme-lyte",
+      "category": "theme",
+      "name": "Photonik & Optik",
+      "primary": "LYTE",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.roundhillinvestments.com/etf/lyte/",
+      "scope_note": "Globale Photonik- und Optik-Unternehmen.",
+      "inception_date": "2026-08-06",
+      "aliases": [
+        "Photonics & Optics"
+      ]
+    },
+    {
+      "id": "theme-qtum",
+      "category": "theme",
+      "name": "Quantum Computing",
+      "primary": "QTUM",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.defianceetfs.com/qtum/",
+      "scope_note": "Referenz umfasst neben Quantencomputing auch Machine Learning und zugehörige Technologien."
+    },
+    {
+      "id": "theme-remx",
+      "category": "theme",
+      "name": "Seltene Erden & strategische Metalle",
+      "primary": "REMX",
+      "comparisons": [],
+      "stock_group": true,
+      "reference_only": false,
+      "issuer_url": "https://www.vaneck.com/us/en/investments/rare-earth-strategic-metals-etf-remx/overview/",
+      "scope_note": "Referenz umfasst seltene Erden sowie weitere strategische Metalle und Mineralien.",
+      "aliases": [
+        "Rare Earth Metals"
+      ]
+    },
+    {
       "id": "international-vxus",
       "category": "international",
       "name": "Aktien außerhalb der USA",
@@ -794,6 +889,20 @@
       "comparisons": [],
       "stock_group": false,
       "reference_only": true
+    },
+    {
+      "id": "macro-slv",
+      "category": "macro",
+      "name": "Silber",
+      "primary": "SLV",
+      "comparisons": [],
+      "stock_group": false,
+      "reference_only": true,
+      "issuer_url": "https://www.ishares.com/us/products/239855/ishares-silver-trust-fund",
+      "scope_note": "Silberpreis-Referenz, keine Silberminen-Aktien und kein Aktienkorb.",
+      "aliases": [
+        "Silver"
+      ]
     }
   ],
   "excluded_extensions": [

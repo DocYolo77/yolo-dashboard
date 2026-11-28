@@ -1,0 +1,11 @@
+{
+  "methodology_id": "market-diagnostics-v1",
+  "purpose": "Descriptive market state; no calibrated forecast probability or trading instruction.",
+  "breadth_low_pct": 40,
+  "breadth_high_pct": 60,
+  "breadth_change_pp": 5,
+  "recovery_drawdown_pct": -10,
+  "change_sessions": [5, 20],
+  "momentum_horizons": [5, 21],
+  "threshold_status": "explicit_start_parameters_not_empirically_optimized"
+}

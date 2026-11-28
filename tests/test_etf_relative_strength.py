@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from scripts.etf_relative_strength import rotation,spy_environment,rank_positions
+from scripts.etf_relative_strength import rotation,spy_environment,rank_positions,admitted_groups
 from scripts.build_etf_narratives import build
 from scripts.etf_universe import load_universe,reference_symbols
 
@@ -11,7 +11,7 @@ WEIGHTS={'1m':0.4,'3m':0.3,'6m':0.3}
 
 class RelativeStrengthTests(unittest.TestCase):
     def setUp(self):
-        self.days=[(date(2026,1,1)+timedelta(days=i)).isoformat() for i in range(160)]
+        self.days=[(date(2026,11,19)-timedelta(days=159-i)).isoformat() for i in range(160)]
         self.groups=[{'id':s,'primary':s} for s in 'ABC']
         self.prices={s:{d:100*(1+rate)**i for i,d in enumerate(self.days)} for s,rate in zip('ABC',[0.0002,0.001,0.002])}
         for day in self.days[-5:]:self.prices['A'][day]*=1.5
@@ -61,6 +61,22 @@ class RelativeStrengthTests(unittest.TestCase):
         rows,_=rotation(self.groups,self.prices,self.days,WEIGHTS)
         self.assertTrue(all(row['rs_score'] is None for row in rows.values()))
 
+    def test_new_launch_waits_without_blocking_seasoned_peers(self):
+        young={'id':'NEW','primary':'NEW','inception_date':self.days[-75]}
+        prices={**self.prices,'NEW':{d:100 for d in self.days[-75:]}}
+        rows,_=rotation([*self.groups,young],prices,self.days,WEIGHTS)
+        self.assertEqual(rows['NEW']['status'],'insufficient_history')
+        self.assertIsNone(rows['NEW']['rs_score'])
+        self.assertTrue(all(rows[s]['rs_score'] is not None for s in 'ABC'))
+        self.assertEqual({rows[s]['peer_count'] for s in 'ABC'},{3})
+
+    def test_launch_admission_requires_the_same_full_peers_at_both_dates(self):
+        group={'id':'NEW','primary':'NEW','inception_date':self.days[-132]}
+        active,pending=admitted_groups([group],self.days)
+        self.assertEqual(active,[group]);self.assertEqual(pending,[])
+        group={**group,'inception_date':self.days[-131]}
+        self.assertEqual(admitted_groups([group],self.days),([],[group]))
+
     def test_regime_is_dynamic_spy_breadth_not_constant_average_peer_rank(self):
         _,returns=rotation(self.groups,self.prices,self.days,WEIGHTS)
         weak=spy_environment(self.groups,returns,{h:-100 for h in WEIGHTS},WEIGHTS,'test')
@@ -69,7 +85,7 @@ class RelativeStrengthTests(unittest.TestCase):
         missing=spy_environment(self.groups,returns,{},WEIGHTS,'test')
         self.assertIsNone(missing['score'])
 
-    def test_all_45_scores_and_momentum_work_without_any_holdings_or_stock_data(self):
+    def test_seasoned_scores_work_without_holdings_while_known_new_launch_waits(self):
         with TemporaryDirectory() as tmp:
             store=Path(tmp);version=self.days[-1]+'-'+'a'*32;revision=store/'snapshots'/version
             (revision/'charts').mkdir(parents=True)
@@ -81,15 +97,18 @@ class RelativeStrengthTests(unittest.TestCase):
                 bars=[{'date':d,'c':c} for d,c in zip(self.days,prices)]
                 (revision/'charts'/f'{symbol}.json').write_text(json.dumps({'symbol':symbol,'as_of_date':self.days[-1],'bars':bars}))
                 products[symbol]={'close':prices[-1],'returns_pct':{h:round(100*(prices[-1]/prices[-n-1]-1),6) for h,n in {'1m':21,'3m':63,'6m':126}.items()}}
-            monitor={'meta':{'as_of_date':self.days[-1],'eod_version':version,'selection_id':'original-92-v1'},'products':products}
+            monitor={'meta':{'as_of_date':self.days[-1],'eod_version':version,'selection_id':load_universe()['selection_id']},'products':products}
             result=build(store,monitor)
             self.assertEqual(result['environment']['ready_themes'],45)
             self.assertIsNotNone(result['environment']['score'])
             for g in result['groups']:
                 self.assertEqual(g['members'],[])
                 if g['category'] in ('theme','sector'):
+                    if g['primary']=='LYTE':
+                        self.assertIsNone(g['assessment']['rs_score'])
+                        continue
                     self.assertIsNotNone(g['assessment']['rs_score'])
                     self.assertIsNotNone(g['assessment']['momentum_places'])
-                    self.assertEqual(g['assessment']['peer_count'],45 if g['category']=='theme' else 11)
+                    self.assertEqual(g['assessment']['peer_count'],51 if g['category']=='theme' else 11)
 
 if __name__=='__main__':unittest.main()

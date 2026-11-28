@@ -55,7 +55,9 @@ def read_series(path):
 def load_history(store,include_etfs=True):
     root=store/'calibration';books=load_books(root/'membership')
     universe=json.loads((ROOT/'config/etf_universe.json').read_text())
-    groups=[g for g in universe['groups'] if g['category'] in ['theme','market']] if include_etfs else []
+    regime_config=json.loads((ROOT/'config/market_regime_etf.json').read_text())
+    groups=[g for g in universe['groups'] if g['category']=='market' or
+            (g['category']=='theme' and g['primary'] in regime_config['theme_symbols'])] if include_etfs else []
     needed=sorted(set(symbols(books))|{g['primary'] for g in groups}|{'SPY','QQQ'})
     data={s:read_series(root/'prices'/f'{s}.csv') for s in needed}
     # A documented symbol rename is one company, not a newly listed company.

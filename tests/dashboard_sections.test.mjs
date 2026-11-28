@@ -13,12 +13,13 @@ test('breadth ranges preserve aligned dates, real zeros and gaps',()=>{
   assert.match(mobile,/viewBox="0 0 321 235"/);assert.match(mobile,/day-89/);
   assert.match(historyChart({dates,series:[{values:[1,2]}]}),/Keine historischen Daten/);
 });
-test('all four breadth panels contain aligned actual histories on the score day',()=>{
+test('Nasdaq and sector breadth panels contain aligned actual histories on the score day',()=>{
   const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
-  assert.equal(breadthSpecs.length,4);
+  assert.equal(breadthSpecs.length,5);
   for(const spec of breadthSpecs){
-    const dates=data.nasdaq[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),data.meta.as_of_date);
-    const series=spec.keys.map(key=>({name:key,values:spec.id==='averages'?data.nasdaq.kma_history[key]:data.nasdaq[key]}));
+    const source=spec.id==='sectors'?{sector_history:data.diagnostics.sectors.history,sector_dates:data.diagnostics.sectors.dates}:data.nasdaq;
+    const dates=source[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),data.meta.as_of_date);
+    const series=spec.keys.map(key=>({name:key,values:spec.id==='averages'?source.kma_history[key]:source[key]}));
     for(const s of series)assert.equal(s.values.length,dates.length);
     assert.match(historyChart({...spec,dates,series}),/<svg/);
   }
