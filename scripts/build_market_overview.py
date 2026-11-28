@@ -10,6 +10,26 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def validate_active_breadth(breadth, day, version):
+    meta=breadth.get('meta',{})
+    if (meta.get('as_of_date')!=day or meta.get('eod_version')!=version
+            or meta.get('methodology_id') not in ('nasdaq-breadth-v2','nasdaq-breadth-v3')):
+        raise ValueError('Mixed Nasdaq breadth session/revision/methodology')
+    total=meta.get('configured_components',0)
+    minimum=meta.get('minimum_coverage',1)
+    if not total or not 0<minimum<=1:
+        raise ValueError('Invalid Nasdaq coverage specification')
+    for key in ('quotes','advance_decline','high_low','ema10','ema21','sma50','sma200'):
+        count=breadth.get('coverage_now',{}).get(key)
+        if not isinstance(count,int) or not math.ceil(total*minimum)<=count<=total:
+            raise ValueError(f'Insufficient Nasdaq coverage for {key}')
+    for key in ('kma_dates','mco_zscore_dates','summation_zscore_dates','hl_dates'):
+        labels=breadth.get(key,[])
+        if not labels or labels!=sorted(set(labels)) or labels[-1]!=day:
+            raise ValueError('Invalid full-date Nasdaq history')
+        for label in labels:date.fromisoformat(label)
+
+
 def eod_health(chart, market, breadth, day, config, previous=None):
     """Reject mixed sessions and feed the canonical scorer the chart's own prices."""
     if __package__:
@@ -128,9 +148,19 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         if any(p["as_of_date"] != day for p in (market_payload, chart)):
             raise ValueError("EOD payload date differs from pinned manifest")
         market = market_payload["benchmarks"]
+        if not legacy:
+            breadth_path = eod_store / 'nasdaq-breadth' / manifest['version'] / 'nasdaq_breadth.json'
+            breadth = read(breadth_path)
+            validate_active_breadth(breadth,day,manifest['version'])
         config_path = config_path or Path(__file__).resolve().parents[1] / "config/narrative_engine.json"
         prior_paths = sorted(p for p in (history_dir or data / "history/daily").glob("*.json") if p.stem < day)
         previous = read(prior_paths[-1]).get("qqq_health") if prior_paths else None
+        if not legacy:
+            prior_source=(previous or {}).get('data_quality',{}).get('source',{})
+            if (not prior_source.get('methodology_id')
+                    or prior_source.get('methodology_id') != breadth['meta'].get('methodology_id')
+                    or prior_source.get('membership_as_of') != breadth['meta'].get('membership_as_of')):
+                previous=None
         health = eod_health(chart, market, breadth, day, read(config_path), previous)
     if not legacy:
         if __package__:
@@ -154,15 +184,15 @@ def build(data, eod_store=None, config_path=None, history_dir=None, *, legacy=Fa
         breadth_output={'above_sma50':breadth.get('kma_now',{}).get('sma50'),'above_sma200':breadth.get('kma_now',{}).get('sma200'),'basis':'nasdaq_100','history':[]}
         leaders=sorted((g for g in source_groups if g['category']=='theme' and ((g.get('assessment') or {}).get('momentum_places') or 0)>0),key=lambda g:(-g['assessment']['momentum_places'],g['name']))[:5]
         leadership_output=[{'symbol':g['primary'],'name':g['name'],'momentum_places':g['assessment']['momentum_places'],'score':g['assessment']['rs_score']} for g in leaders]
-        zero_series=all(breadth.get('kma_now',{}).get(k)==0 for k in ('ema10','ema21','sma50','sma200'))
-        health['data_quality']={'nasdaq_breadth_status':'unverified_zero_snapshot' if zero_series else 'source_values',
-                                'note':'Die Nasdaq-Breite meldet am EOD-Tag für alle vier Score-Durchschnitte 0 %. Diese Quellenwerte sind noch nicht gegen die Einzeltitel geprüft.' if zero_series else ''}
+        health['data_quality']={'nasdaq_breadth_status':'recomputed_from_pinned_constituent_prices',
+                               'note':('Historische Nasdaq-Mitgliedswechsel berücksichtigt. Historische Prüfung abgeschlossen; keine belastbare Verbesserung durch neue Gewichte.' if breadth['meta'].get('historical_membership_reconstructed') else 'Datierte Nasdaq-Mitgliederliste; historische Mitgliedswechsel sind noch nicht zeitpunktgetreu abgebildet.'),
+                               'source':breadth['meta'], 'coverage':breadth['coverage_now']}
     return {
         "meta": {"as_of_date": day, "snapshot_updated_at": snapshot.get("meta", {}).get("updated_at"),
                  "eod_pinned": bool(eod_store), "session_synchronized": bool(eod_store),
                  "eod_version": manifest["version"] if eod_store else None,
                  "narrative_methodology":'legacy' if legacy else narratives['meta']['methodology_id'],
-                 "source": "Massive EOD; ETF-Bestände: ETFIQ/Anbieter; Nasdaq-Breadth: Yahoo Finance"},
+                 "source": "Massive EOD; ETF-Bestände: ETFIQ/Anbieter; Nasdaq-Mitglieder: Nasdaq"},
         "regime": regime, "health": health,
         "breadth": breadth_output,
         "nasdaq": breadth,

@@ -17,7 +17,7 @@ test('all four breadth panels contain aligned actual histories on the score day'
   const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
   assert.equal(breadthSpecs.length,4);
   for(const spec of breadthSpecs){
-    const dates=data.nasdaq[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),'19.11.');
+    const dates=data.nasdaq[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),data.meta.as_of_date);
     const series=spec.keys.map(key=>({name:key,values:spec.id==='averages'?data.nasdaq.kma_history[key]:data.nasdaq[key]}));
     for(const s of series)assert.equal(s.values.length,dates.length);
     assert.match(historyChart({...spec,dates,series}),/<svg/);

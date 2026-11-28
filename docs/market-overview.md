@@ -1,3 +1,5 @@
+Aktueller Stand 28.11.2026: [Nasdaq-Breite repariert und mehrjährige Kalibrierung abgeschlossen](nasdaq-breadth-calibration.md). Frühere Aussagen zur Yahoo-Breite und Health 10,0 unten sind überholt.
+
 Aktualisierung 25.11.2026: Die aktuelle ETF-Basis und die Entfernung der alten Aktienauswahl sind in [etf-narrative-migration.md](etf-narrative-migration.md) dokumentiert. Ältere Angaben zum eligible YOLO-Universum unten beschreiben den abgelösten Stand.
 
 # Phase 2 · Market Overview

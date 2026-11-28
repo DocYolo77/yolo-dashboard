@@ -340,6 +340,10 @@ def build_locked(root, source, sessions, min_rows, correction_sessions):
             directory = root / "snapshots" / version
             try:
                 row_count = stage_snapshot(db, directory, sessions, universe, splits)
+                # Retain the already fetched corporate actions for reproducible
+                # downstream breadth/calibration without another API request.
+                json_write(directory / 'splits.json', {'start':sessions[0], 'end':target,
+                           'complete':True, 'source':'Massive /stocks/v1/splits', 'events':splits})
                 manifest = {
                     "schema_version": 1, "as_of_date": target, "version": version,
                     "generated_at": datetime.now(timezone.utc).isoformat(), "source": "Massive",

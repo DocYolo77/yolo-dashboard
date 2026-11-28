@@ -1,10 +1,30 @@
 {
   "methodology_id": "etf-market-regime-v4",
-  "final_weights": {"breadth": 0.40, "momentum": 0.30, "narrative_environment": 0.30},
+  "final_weights": {
+    "breadth": 0.4,
+    "momentum": 0.3,
+    "narrative_environment": 0.3
+  },
   "breadth_category": "theme",
-  "breadth_weights": {"pct_above_ema10": 0.40, "pct_above_ema20": 0.35, "pct_above_sma50": 0.25},
+  "breadth_weights": {
+    "pct_above_ema10": 0.4,
+    "pct_above_ema20": 0.35,
+    "pct_above_sma50": 0.25
+  },
   "momentum_category": "market",
-  "momentum_horizons": ["1w", "1m", "3m"],
+  "momentum_horizons": [
+    "1w",
+    "1m",
+    "3m"
+  ],
   "coverage": "all_configured_etfs_required",
-  "note": "Breadth uses the 45 primary theme ETFs, momentum the eight market/style ETFs. No individual-stock eligibility filters, old stock breadth, stock thrust, or old leadership rankings are used. The relative-SPY theme component remains the 40/30/30 weighted share of themes beating SPY. VIX is context only."
+  "note": "Breadth uses the 45 primary theme ETFs, momentum the eight market/style ETFs. No individual-stock eligibility filters, old stock breadth, stock thrust, or old leadership rankings are used. The relative-SPY theme component remains the 40/30/30 weighted share of themes beating SPY. VIX is context only.",
+  "calibration": {
+    "status": "retrospective_evaluated_baseline_retained",
+    "report": "data/score_calibration.json",
+    "as_of_date": "2026-11-19",
+    "weights_changed": false,
+    "thresholds_changed": false,
+    "predictive_validity_established": false
+  }
 }

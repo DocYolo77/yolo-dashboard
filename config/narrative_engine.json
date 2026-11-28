@@ -136,6 +136,7 @@
     "notable_score_delta": 8
   },
   "qqq_health_v1": {
+    "calibration": {"status": "retrospective_evaluated_baseline_retained", "report": "data/score_calibration.json", "as_of_date": "2026-11-19", "weights_changed": false, "thresholds_changed": false, "predictive_validity_established": false},
     "_comment": "QQQ Health Score (0-100) + Base State + Modifier. Punkt 10-15 der V1-Spec.",
     "trend_points": { "close_above_ema10": 25, "close_above_ema20": 25, "ema10_above_ema20": 20, "close_above_sma50": 15, "close_above_sma200": 15 },
     "breadth_component_weights": { "ema10": 0.25, "ema21": 0.35, "sma50": 0.25, "sma200": 0.15 },

@@ -24,7 +24,7 @@ export function historyChart({series,dates,range='all',percent=false,sigma=false
     else{let pen=false;const path=s.values.map((v,i)=>{if(!finite(v)){pen=false;return '';}const cmd=pen?'L':'M';pen=true;return `${cmd}${x(i)},${y(v)}`;}).join(' ');svg+=`<path data-series="${escape(s.name)}" d="${path}" fill="none" stroke="${s.color??'#ddd'}" stroke-width="1.6" ${s.dashed?'stroke-dasharray="5 4"':''}/>`;}
   }
   const ticks=width<600?3:6;
-  for(let i=0;i<ticks;i++){const j=Math.round(i*(labels.length-1)/(ticks-1));svg+=`<text x="${x(j)}" y="${height-7}" text-anchor="${i===0?'start':i===ticks-1?'end':'middle'}">${escape(labels[j])}</text>`;}
+  for(let i=0;i<ticks;i++){const j=Math.round(i*(labels.length-1)/(ticks-1)),label=/^\d{4}-\d{2}-\d{2}$/.test(labels[j])?labels[j].slice(5).split('-').reverse().join('.')+'.':labels[j];svg+=`<text x="${x(j)}" y="${height-7}" text-anchor="${i===0?'start':i===ticks-1?'end':'middle'}">${escape(label)}</text>`;}
   return `<svg viewBox="0 0 ${width} ${height}" class="history-chart" role="img" aria-label="${escape(label)} · ${labels.length} Sitzungen">${svg}</svg>`;
 }
 

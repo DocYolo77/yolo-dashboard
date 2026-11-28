@@ -50,7 +50,7 @@ def prune_snapshots(store, keep):
     return removed
 
 
-def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None, etf_output=None, refresh_holdings=False):
+def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=None, etf_output=None, refresh_holdings=False, nasdaq_output=None):
     store=store.resolve()
     checkout=Path(__file__).resolve().parents[1]
     if store.is_relative_to(checkout):
@@ -68,6 +68,20 @@ def run(store, output, *, now=None, slot='evening', delay=12.1, keep_versions=No
             raise ValueError('MASSIVE_API_KEY is required for an incremental update')
         eod.build(store,eod.Massive(key,delay),dates)
         manifest=read(store/'latest.json')
+    if nasdaq_output is not None:
+        if __package__:
+            from .build_nasdaq_breadth import build as build_breadth
+        else:
+            from build_nasdaq_breadth import build as build_breadth
+        target=store/'nasdaq-breadth'/manifest['version']/'nasdaq_breadth.json'
+        if not target.is_file():
+            breadth,history,coverage=build_breadth(store)
+            write_output(target,breadth)
+            history.join(coverage.add_prefix('coverage_')).to_csv(target.parent/'history.csv',index_label='date')
+        breadth=read(target)
+        if breadth['meta']['as_of_date']!=manifest['as_of_date'] or breadth['meta']['eod_version']!=manifest['version']:
+            raise ValueError('Mixed nightly Nasdaq breadth revision')
+        write_output(nasdaq_output,breadth)
     if etf_output is not None:
         if __package__:
             from .build_etf_monitor import build as build_etf_monitor
@@ -109,6 +123,7 @@ def main():
     parser.add_argument('--store',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--etf-output',type=Path,help='Also export the approved 92 reference products privately')
+    parser.add_argument('--nasdaq-output',type=Path,help='Also rebuild all Nasdaq breadth indicators privately')
     parser.add_argument('--refresh-holdings',action='store_true',help='Refresh separately attributed ETFIQ holdings before the ETF export')
     parser.add_argument('--slot',choices=['evening','next-morning'],default='evening')
     parser.add_argument('--request-delay',type=float,default=12.1)
@@ -119,7 +134,7 @@ def main():
     if args.keep_versions is not None and args.keep_versions<2:
         parser.error('--keep-versions must be at least 2')
     try:
-        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions,etf_output=args.etf_output,refresh_holdings=args.refresh_holdings)))
+        print(json.dumps(run(args.store,args.output,slot=args.slot,delay=args.request_delay,keep_versions=args.keep_versions,etf_output=args.etf_output,refresh_holdings=args.refresh_holdings,nasdaq_output=args.nasdaq_output)))
     except (ValueError,OSError,eod.DataError) as error:
         parser.exit(1,f'Nightly screener failed: {error}\n')
 

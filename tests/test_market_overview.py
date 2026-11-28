@@ -12,11 +12,21 @@ class OverviewTests(unittest.TestCase):
         payload={'meta':{'as_of_date':self.day,'eod_version':'test-revision','legacy_memberships_used':False,'methodology_id':'etf-relative-strength-v3'},
                  'groups':[],'environment':{'score':60},'regime_inputs':{'breadth':{'score':40},'momentum':{'score':50}}}
         (self.root/'etf_narratives.json').write_text(json.dumps(payload))
+        path=store/'nasdaq-breadth/test-revision';path.mkdir(parents=True)
+        breadth={**self.payloads['snapshot']['qqq_breadth'],
+                 'meta':{'as_of_date':self.day,'eod_version':'test-revision','methodology_id':'nasdaq-breadth-v2','configured_components':100,'minimum_coverage':.95},
+                 'coverage_now':{k:100 for k in ('quotes','advance_decline','high_low','ema10','ema21','sma50','sma200')}}
+        for key in ('kma_dates','mco_zscore_dates','summation_zscore_dates','hl_dates'):
+            breadth[key]=[(date.fromisoformat(self.day)-timedelta(days=19-i)).isoformat() for i in range(20)]
+        (path/'nasdaq_breadth.json').write_text(json.dumps(breadth))
+        history=self.root/'history/daily';history.mkdir(parents=True)
+        (history/'2026-11-17.json').write_text(json.dumps({'qqq_health':{'score':99,'extended':True}}))
         for name in ['dashboard_state.json','market_features.json','narratives.json']:(self.root/name).unlink()
         result=build(self.root,store)
         self.assertEqual(result['regime']['score'],49)
         self.assertFalse(result['regime']['legacy_stock_selection_used'])
         self.assertEqual(result['leadership'],[])
+        self.assertIsNone(result['health']['score_delta'])
 
     def setUp(self):
         temp=TemporaryDirectory()

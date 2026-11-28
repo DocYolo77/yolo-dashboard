@@ -1,3 +1,5 @@
+Aktueller Stand 28.11.2026: [Nasdaq-Breite repariert und mehrjährige Kalibrierung abgeschlossen](nasdaq-breadth-calibration.md). Frühere Aussagen zur Yahoo-Breite und Health 10,0 unten sind überholt.
+
 # ETF-Themen und Relative Stärke
 
 Stand: 25.11.2026. Die lokalen Kursdaten enden am 19.11.2026; es wurde kein

@@ -273,10 +273,15 @@ def calc_mcsi_score(mcsi_zscore, mcsi_zscore_sma10, weights):
     return clamp_0_100(renormalized_weighted_sum({"level": level, "trend": trend}, weights))
 
 
-def calc_high_low_score(hl_history, n_components, lookback_days):
+def calc_high_low_score(hl_history, n_components, lookback_days, component_history=None):
     if not hl_history or not n_components:
         return None
-    window = [v / n_components for v in hl_history[-lookback_days:]]
+    if component_history is not None:
+        if len(component_history)!=len(hl_history) or any(not isinstance(n,(int,float)) or isinstance(n,bool) or not math.isfinite(n) or n<=0 for n in component_history):
+            return None
+        window=[v/n for v,n in zip(hl_history[-lookback_days:],component_history[-lookback_days:])]
+    else:
+        window = [v / n_components for v in hl_history[-lookback_days:]]
     return percentile_of_last_value(window)
 
 
@@ -356,7 +361,7 @@ def build_qqq_health(qqq_regime, qqq_breadth, qh_cfg, prev_qqq=None):
     breadth_q = calc_qqq_breadth_score(qqq_breadth.get("kma_now"), qh_cfg["breadth_component_weights"])
     mco = calc_mco_score(qqq_breadth.get("mco_zscore"))
     mcsi = calc_mcsi_score(qqq_breadth.get("summation_zscore"), qqq_breadth.get("summation_zscore_sma10"), qh_cfg["mcsi_weights"])
-    high_low = calc_high_low_score(qqq_breadth.get("hl_history"), qqq_breadth.get("n_components"), qh_cfg["high_low_lookback_days"])
+    high_low = calc_high_low_score(qqq_breadth.get("hl_history"), qqq_breadth.get("n_components"), qh_cfg["high_low_lookback_days"],qqq_breadth.get('hl_component_history'))
     qh_score = calc_qqq_health_score(trend, breadth_q, mco, mcsi, high_low, qh_cfg["final_weights"])
     qh_base_state = state_from_thresholds(qh_score, qh_cfg["base_state_thresholds"])
 

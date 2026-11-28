@@ -15,6 +15,17 @@ on:
       - 'config/etf_narrative_scoring.json'
       - 'config/market_regime_etf.json'
       - 'scripts/etf_market_regime.py'
+      - 'scripts/*nasdaq_breadth.py'
+      - 'config/nasdaq_breadth.json'
+      - 'tests/test_nasdaq_breadth.py'
+      - 'tests/test_market_calibration.py'
+      - 'scripts/calibrate_market_scores.py'
+      - 'scripts/calibrate_market_history.py'
+      - 'scripts/nasdaq_membership.py'
+      - 'scripts/extend_calibration_archive.py'
+      - 'tests/test_market_history.py'
+      - 'tests/test_nasdaq_membership.py'
+      - 'tests/test_archive_extension.py'
       - 'tests/test_etf_market_regime.py'
       - 'data/etf_narratives.json'
       - 'scripts/build_etf_narratives.py'
@@ -60,5 +71,5 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements-eod.txt pytest
-      - run: python -m pytest tests/test_etf_market_regime.py tests/test_etf_relative_strength.py tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
+      - run: python -m pytest tests/test_archive_extension.py tests/test_market_history.py tests/test_nasdaq_membership.py tests/test_market_calibration.py tests/test_nasdaq_breadth.py tests/test_etf_market_regime.py tests/test_etf_relative_strength.py tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
       - run: node --test tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/fixed_screeners.test.mjs tests/ticker_hover_chart.test.mjs tests/dashboard_sections.test.mjs tests/etf_monitor.test.mjs tests/momentum_map.test.mjs

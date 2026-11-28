@@ -1,4 +1,4 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261125d';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261128b';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -28,7 +28,7 @@ function chartFrame(width, height, low, high, labels, draw, reference) {
   for(let i=0;i<4;i++){ const value=low+(high-low)*i/3, yy=y(value); svg+=`<line class="grid" x1="${left}" y1="${yy}" x2="${right}" y2="${yy}"/><text x="${left-7}" y="${yy+4}" text-anchor="end">${format(value,0)}</text>`; }
   if(finite(reference) && reference>=low && reference<=high) svg+=`<line class="reference" x1="${left}" y1="${y(reference)}" x2="${right}" y2="${y(reference)}"/>`;
   const steps=Math.min(7,labels.length);
-  for(let i=0;i<steps;i++){const idx=Math.round(i*(labels.length-1)/Math.max(steps-1,1));svg+=`<text x="${x(idx)}" y="${height-5}" text-anchor="middle">${escapeHTML(labels[idx])}</text>`;}
+  for(let i=0;i<steps;i++){const idx=Math.round(i*(labels.length-1)/Math.max(steps-1,1)),label=/^\d{4}-\d{2}-\d{2}$/.test(labels[idx])?labels[idx].slice(5).split('-').reverse().join('.')+'.':labels[idx];svg+=`<text x="${x(idx)}" y="${height-5}" text-anchor="middle">${escapeHTML(label)}</text>`;}
   return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img">${svg}${draw({x,y,left,right,top,bottom})}</svg>`;
 }
 function miniChart(id, values, dates, bars=false, percent=false) {
@@ -76,10 +76,10 @@ export function renderOverview(data) {
   details('regimeDetails',[['Score',`${format(r.score)} / 100`,''],['Themenbreite',format(r.components?.breadth?.score),''],['Markt-Momentum',format(r.components?.momentum?.score),''],['Themen vs. SPY',format(r.components?.narrative_environment?.score),'']]);
   colored('healthScore',format(h.score),'');colored('healthState',h.base_state ?? '—','badge');
   details('healthDetails',Object.entries({trend:'Trend',breadth:'Nasdaq-Breite',mco:'McClellan',mcsi:'Summation',high_low:'Hoch/Tief'}).map(([k,label])=>[`${label} (${format((data.methodology?.qqq_health?.final_weights?.[k]??0)*100,0)} %)`,format(h.components?.[k]),'']));
-  text('healthDataNote',h.data_quality?.note?'Nasdaq-Breitedaten: Prüfung offen.':'');
+  text('healthDataNote',h.data_quality?.note?(n.meta?.historical_membership_reconstructed?'Historische Mitgliederwechsel berücksichtigt · Gewichte nach Prüfung beibehalten.':`Nasdaq-Liste: ${data.nasdaq?.meta?.membership_as_of??'—'} · historische Mitgliedswechsel nicht abgebildet.`):'');
   $('healthDataNote').title=h.data_quality?.note??'';
   colored('breadthScore',pct(b.above_sma50),'');
-  details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows):'—']]);
+  details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows,2):'—']]);
   colored('mcoScore',signed(n.mco),finite(n.mco)?(n.mco>=0?'positive':'negative'):'muted');
   details('mcoDetails',[['Summation Index',signed(n.summation),n.summation>=0?'positive':'negative'],['Universum',`${format(n.n_components,0)} NDX-Titel`]]);
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
