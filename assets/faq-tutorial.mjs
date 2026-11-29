@@ -91,6 +91,16 @@ export const sections = [
     "intro": "Renditen der Markt-ETFs, Beteiligung der Nasdaq-Aktien und Sektoren sowie Abstände zu gleitenden Durchschnitten.",
     "items": [
       [
+        "Regime-Score: 40 % Breadth, 30 % Momentum, 30 % Narratives",
+        "Der Gesamtwert liegt zwischen 0 und 100. Breadth misst bei 45 Themen-ETFs den Anteil über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Momentum ist der Mittelwert der Anteile von acht Markt-ETFs mit positiver Rendite über 1W, 1M und 3M. Narratives misst den Anteil der 45 Themen-ETFs, die SPY über 1M, 3M und 6M schlagen, mit 40/30/30 Gewichtung. Der Gesamtwert ist 40 % Breadth + 30 % Momentum + 30 % Narratives.",
+        "Beispiel: 50,9 × 0,4 + 37,5 × 0,3 + 46,4 × 0,3 = 45,5 Punkte, gerundet. Jeder ETF zählt innerhalb seiner Komponente gleich viel. VIX wird separat angezeigt."
+      ],
+      [
+        "Score-Stufen: Strong Offensive bis Risk Off",
+        "Ab 80 Punkten: STRONG OFFENSIVE. Ab 65: OFFENSIVE. Ab 45: SELECTIVE. Ab 30: DEFENSIVE. Unter 30: RISK OFF. Die Balken zeigen die drei Teilwerte vor ihrer Gewichtung.",
+        "45,5 Punkte liegen in SELECTIVE. Eine angezeigte Veränderung zum Vortag vergleicht zwei berechenbare Scores; ohne passenden Vorwert wird keine Veränderung angezeigt."
+      ],
+      [
         "QQQ und SPY · 1W",
         "Kursrendite über fünf Handelssitzungen: 100 × (heutiger Schluss / Schluss vor fünf Sitzungen − 1). Beide ETFs werden über denselben Zeitraum verglichen.",
         "QQQ +2 % und SPY +1 %: QQQ hat in diesem Zeitraum einen Prozentpunkt mehr zugelegt."
@@ -366,6 +376,6 @@ if(typeof document!=='undefined'){
     if([etfs,screen].some(d=>d.meta.as_of_date!==day||d.meta.eod_version!==version))throw Error('Abweichender Datenstand');
     const d=overview.diagnostics,fmt=(v,places=1)=>Number.isFinite(v)?v.toLocaleString('de-DE',{maximumFractionDigits:places}):'—';
     document.getElementById('faqDataDate').textContent=`Daten: ${day}`;
-    document.getElementById('faqLive').innerHTML=[['QQQ · 1W',`${d?.qqq.return_5_pct>0?'+':''}${fmt(d?.qqq.return_5_pct)} %`],['QQQ-Schluss',`${fmt(d?.qqq.close,2)} USD`],['Nasdaq über SMA50',`${fmt(d?.nasdaq_participation.sma50_pct)} %`],['Veränderung 5T',`${fmt(d?.nasdaq_participation.delta_5_pp)} PP`],['Themen mit Score',`${etfs.scoring_coverage?.ready_themes??'—'} / ${etfs.scoring_coverage?.total_themes??'—'}`],['Screener kombiniert',`${screen.union.count} Titel`]].map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value??'—')}</dd></div>`).join('');
+    document.getElementById('faqLive').innerHTML=[['Regime-Score',`${fmt(overview.regime?.score)} / 100`],['QQQ-Schluss',`${fmt(d?.qqq.close,2)} USD`],['Nasdaq über SMA50',`${fmt(d?.nasdaq_participation.sma50_pct)} %`],['Veränderung 5T',`${fmt(d?.nasdaq_participation.delta_5_pp)} PP`],['Themen mit Score',`${etfs.scoring_coverage?.ready_themes??'—'} / ${etfs.scoring_coverage?.total_themes??'—'}`],['Screener kombiniert',`${screen.union.count} Titel`]].map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value??'—')}</dd></div>`).join('');
   }).catch(()=>{document.getElementById('faqDataDate').textContent='Aktuelle Beispiele nicht verfügbar. Die Methodik-Erklärungen bleiben nutzbar.';});
 }

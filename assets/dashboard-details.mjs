@@ -1,4 +1,4 @@
-import {momentumRegimePanels} from './market-diagnostics.mjs?v=20261129b';
+import {momentumRegimePanels,regimeScore} from './market-diagnostics.mjs?v=20261129c';
 import {installEtfMonitor} from './etf-monitor.mjs?v=20261129b';
 import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261129b';
 import {calculatePosition} from './trade-calculator.mjs?v=20261129b';
@@ -38,6 +38,7 @@ if(typeof document!=='undefined'){
   loadOverview().then(data=>{
     $('detailsDate').textContent=`Daten: ${data.meta.as_of_date} · EOD`;
     const h=data.health;
+    $('regimeScore').innerHTML=regimeScore(data.regime);
     $('momentumRegimePanels').innerHTML=momentumRegimePanels(data.diagnostics);
     $('benchmarkStructure').innerHTML='<thead><tr><th>ETF</th><th>Kurs USD</th><th>Abstand EMA10</th><th>Abstand EMA20</th><th>Abstand SMA50</th><th>Abstand SMA200</th></tr></thead><tbody>'+Object.entries(data.benchmarks??{}).map(([s,b])=>`<tr><td>${escape(s)}</td><td>${fmt(b.c,2)}</td>${['ema10','ema20','sma50','sma200'].map(k=>{const value=b[k]>0?(b.c/b[k]-1)*100:null;return `<td class="${tone(value)}">${signed(value,' %')}</td>`;}).join('')}</tr>`).join('')+'</tbody>';
     const names={futures:'US Futures',europe:'Europa',global:'Globale Indizes',crypto:'Krypto',commodities:'Rohstoffe'};
