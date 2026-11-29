@@ -31,11 +31,13 @@ test('restored score uses the current ETF result and its three actual components
     assert.ok(html.includes(`aria-valuenow="${r.components[key].score}"`));
   }
   assert.match(html,/VIX/);assert.ok(html.includes(r.vix.price.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})));
+  assert.match(html,/Empfohlenes Vorgehen/);assert.match(html,/Taktisches Vorgehen/);
+  assert.equal((html.match(/aria-current="true"/g)||[]).length,1);
   assert.doesNotMatch(html,/Eligible Universe|Vergleichsstand|Momentum-Umfeld|vs\. Vortag|Abwärtstrend|NaN|undefined/);
 });
 
 test('missing or invalid scores do not become zero, a regime state or a full bar',()=>{
-  assert.doesNotMatch(regimeScore(null),/aria-valuenow|is-risk-off|NaN|undefined/);
+  assert.doesNotMatch(regimeScore(null),/aria-valuenow|is-risk-off|Empfohlenes Vorgehen|NaN|undefined/);
   for(const value of [null,NaN,Infinity,-1,101,'80']){
     const r=structuredClone(data.regime);r.components.breadth.score=value;r.score=value;
     const html=regimeScore(r);

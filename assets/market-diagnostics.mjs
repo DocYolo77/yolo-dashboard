@@ -5,6 +5,13 @@ const percent=v=>v==null?'—':fmt(v)+' %';
 const change=v=>signed(v,' PP');
 const scoreValue=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 const regimeStates={'STRONG OFFENSIVE':'strong-offensive',OFFENSIVE:'offensive',SELECTIVE:'selective',DEFENSIVE:'defensive','RISK OFF':'risk-off'};
+const regimeTactics={
+  'STRONG OFFENSIVE':['Strong Offensive','Erhöhtes Risiko, Addons und mehrere neue Positionen in einer Session erlaubt'],
+  OFFENSIVE:['Offensive','Je nach bisheriger Traktion, neues Risiko und weitere Positionen erlaubt'],
+  SELECTIVE:['Selective','Bei positivem Feedback, langsames Erhöhen der Exposition bei normalem bis reduziertem Risiko'],
+  DEFENSIVE:['Defensiv','Reduziertes Risiko, ausgewählte Trades, nur bei positivem Feedback Erhöhung des Risikos'],
+  'RISK OFF':['Risk Off','Cash als bevorzugte Position, wenn Trades, dann nur kleine Starter oder Scouts'],
+};
 
 export function regimeScore(regime){
   const components=[['breadth','Breadth'],['momentum','Momentum'],['narrative_environment','Narratives']];
@@ -17,7 +24,9 @@ export function regimeScore(regime){
     return `<div class="regime-score-component"><span>${label}</span><div class="regime-score-track" ${valid?`role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`:''}>${valid?`<i style="width:${score}%"></i>`:''}</div><b>${fmt(valid?score:null)}</b></div>`;
   }).join('');
   const vix=regime?.vix,hasVix=typeof vix?.price==='number'&&Number.isFinite(vix.price)&&vix.price>0;
-  return `<article class="card regime-score-card" aria-label="Regime-Score"><h2>Regime-Score</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}</article>`;
+  const tactic=ready?regimeTactics[regime.state]:null;
+  const tactics=tactic?`<section class="regime-tactics" aria-label="Taktisches Vorgehen"><h3>Empfohlenes Vorgehen</h3><div class="regime-tactic-current"><strong>${escape(tactic[0])}</strong><span>${escape(tactic[1])}</span></div><h3>Taktisches Vorgehen</h3><dl class="regime-tactic-rows">${Object.entries(regimeTactics).map(([key,[label,description]])=>`<div${key===regime.state?' class="is-current" aria-current="true"':''}><dt>${escape(label)}</dt><dd>${escape(description)}</dd></div>`).join('')}</dl></section>`:'';
+  return `<article class="card regime-score-card" aria-label="Regime-Score"><h2>Regime-Score</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}${tactics}</article>`;
 }
 
 export function momentumRegimePanels(d){
