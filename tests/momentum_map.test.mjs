@@ -22,7 +22,8 @@ test('all 52 real themes have exactly one point and use SPY outperformance in pe
   const hack=points.find(p=>p.symbol==='HACK');
   assert.equal(hack.x,data.products.HACK.outperformance_spy_pp['1m']);
   assert.equal(hack.y,data.products.HACK.outperformance_spy_pp['3m']);
-  assert.equal(hack.direction,'rising');assert.equal(hack.momentum,narratives.groups.find(g=>g.primary==='HACK').assessment.momentum_places);
+  const momentum=narratives.groups.find(g=>g.primary==='HACK').assessment.momentum_places;
+  assert.equal(hack.direction,momentum>0?'rising':momentum<0?'falling':'steady');assert.equal(hack.momentum,momentum);
 });
 
 test('quadrants and directions include exact zero without treating missing observations as zero',()=>{

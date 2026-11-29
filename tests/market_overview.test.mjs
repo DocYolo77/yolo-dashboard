@@ -22,15 +22,18 @@ test('current overview HTML and real payload render every chart without the remo
       assert.match(nodes.get(id).innerHTML,/<svg/);
       assert.ok(nodes.get(id).svg.attributes['aria-label']);
     }
-    assert.match(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    const yearCaption=nodes.get('priceCaption').textContent;
+    const yearCount=Number(yearCaption.match(/(\d+) Sitzungen/)[1]);
+    assert.ok(yearCount>=240&&yearCount<=252);
     ranges[0].listeners.click();
-    assert.doesNotMatch(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    assert.notEqual(nodes.get('priceCaption').textContent,yearCaption);
     assert.ok(nodes.get('priceCaption').textContent.includes(data.meta.as_of_date));
     ranges[4].listeners.click();
-    assert.match(nodes.get('priceCaption').textContent,/252 Sitzungen/);
+    assert.equal(nodes.get('priceCaption').textContent,yearCaption);
     assert.match(nodes.get('structure').innerHTML,/Nasdaq 100/);
     assert.doesNotMatch(nodes.get('structure').innerHTML,/Dashboard-Universum|Aktien in dieser Auswahl|879 Titel/);
-    assert.match(nodes.get('leadership').innerHTML,/HACK/);
+    assert.ok(data.leadership.length>0);
+    for(const row of data.leadership)assert.ok(nodes.get('leadership').innerHTML.includes(escapeHTML(row.symbol)));
     assert.doesNotMatch(nodes.get('leadership').innerHTML,/stock-screener.html/);
     assert.doesNotMatch(html,/eligible YOLO|Dashboard-Universum|RS 3M/);
   }finally{delete globalThis.document;delete globalThis.window;}

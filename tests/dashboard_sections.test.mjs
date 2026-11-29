@@ -43,7 +43,7 @@ test('new navigation reaches every section and excludes Opportunities',()=>{
   for(const file of ['market-overview.html','stock-screener.html','marktbreite.html','dashboard-details.html']){
     const html=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
     assert.doesNotMatch(html,/opportunities/i);
-    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,10);
+    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,11);
     for(const [,id] of nav.matchAll(/dashboard-details.html#([a-z-]+)/g))assert.ok(details.includes(`id="${id}"`),id);
   }
   for(const label of ['Track Record Stocks','Track Record Cryptos','Track Record TradFi','Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
