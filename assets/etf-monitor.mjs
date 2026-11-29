@@ -1,5 +1,5 @@
-import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261128b';
-import {installMomentumMap} from './momentum-map.mjs?v=20261128b';
+import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261129b';
+import {installMomentumMap} from './momentum-map.mjs?v=20261129b';
 
 export const monitorCategories=[
   {id:'all',name:'Alles'},
@@ -44,14 +44,11 @@ export function momentumCell(a,lookback=5){
   return `<span class="${tone(n)}">${n>0?'+':''}${fmt(n,digits)} Pl.</span><small>${signed(speed,' / Handelstag')}</small>`;
 }
 export function renderMembers(group){
-  const scope=group?.scope_note?`<p class="section-note">${escape(group.scope_note)}</p>`:'';
-  const history=group?.assessment?.history_note?`<p class="section-note">${escape(group.assessment.history_note)}</p>`:'';
-  if(!group?.holdings)return scope+history+'<p class="section-note">Für diese Gruppe liegt noch keine datierte Bestandsliste vor. Alte Aktien-Zuordnungen werden nicht verwendet.</p>';
+  if(!group?.holdings)return '<p>Keine Bestandsdaten verfügbar.</p>';
   const h=group.holdings,a=group.assessment;
-  const missingYear=group.members.filter(m=>m.structural_rs!=null&&!m.structural_rs_horizons?.includes('12m')).length;
   const safeLink=(url,label)=>/^https:\/\//.test(url??'')?`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`:escape(label);
-  const diagnostics=a?`<div class="theme-assessment"><p><strong>ETF-RS-Score: ${fmt(a.rs_score)} / 100</strong> · Rang ${fmt(a.rs_rank,Number.isInteger(a.rs_rank)?0:1)} von ${a.peer_count} · Momentum: ${momentumCell(a)}</p><p>RS-Ränge je Zeitraum: 1M ${fmt(a.horizon_percentiles['1m'])} × 40 % · 3M ${fmt(a.horizon_percentiles['3m'])} × 30 % · 6M ${fmt(a.horizon_percentiles['6m'])} × 30 %.</p><p>Rang vor ${a.momentum_lookback_sessions} Handelstagen (${escape(a.momentum_comparison_date)}): ${fmt(a.previous_rs_rank,Number.isInteger(a.previous_rs_rank)?0:1)}. Positive Rangveränderung bedeutet aufgestiegen. Verglichen wird derselbe ETF-Kreis mit derselben Formel.</p><p>Der ETF-Score ist unabhängig von Anzahl, Gewichtung und Kursabdeckung der unten aufgeführten Aktien.</p>${missingYear?`<p>Bei ${missingYear} Aktien fehlt die 12M-Rendite. Ihr separater Aktien-RS verwendet 1M/3M/6M mit normierten Gewichten; er fließt nicht in den ETF-Score ein.</p>`:''}</div>`:'';
-  return `<div class="theme-members"><h3>Positionen des primären ETFs ${escape(group.primary)}</h3>${scope}${history}<p>Bestand: ${escape(h.as_of_date)}${h.fresh?'':' · Älterer Bestand, nur Zusatzinformation'} · ${group.members.length} Positionen einschließlich ausgewiesener Kasse/Nebenpositionen. Daten: ${safeLink(h.provider_url,'ETFIQ')} nach ${safeLink(h.issuer_url,h.issuer??'ETF-Anbieter')}. Separate Bestandsquelle, nicht Massive.</p>${diagnostics}<div class="table-scroll"><table class="theme-member-table"><thead><tr><th>Ticker / Titel</th><th>ETF-Gewicht</th><th>Kurs USD</th><th>1M</th><th>3M</th><th>6M</th><th>Aktien-RS</th><th>Abstand EMA10</th><th>Abstand EMA20</th><th>Daten</th></tr></thead><tbody>${group.members.map(m=>`<tr><td><strong>${escape(m.symbol)}</strong><small>${escape(m.name)}</small></td><td>${fmt(m.weight_pct,2)} %</td><td>${fmt(m.close,2)}</td>${['1m','3m','6m'].map(h=>`<td class="${tone(m.returns_pct?.[h])}">${signed(m.returns_pct?.[h],' %')}</td>`).join('')}<td>${fmt(m.structural_rs)}</td><td class="${tone(m.ema10_distance_pct)}">${signed(m.ema10_distance_pct,' %')}</td><td class="${tone(m.ema20_distance_pct)}">${signed(m.ema20_distance_pct,' %')}</td><td>${!m.is_equity?'Nebenposition':m.price_status==='available'?escape(m.as_of_date):'Keine US-Kurshistorie'}</td></tr>`).join('')}</tbody></table></div><p>ETF-Gewichte zeigen die Fondspositionen. Die Titelliste ist Zusatzinformation und beeinflusst den ETF-RS-Score nicht. Ausländische Börsenkürzel werden nicht automatisch auf US-Ticker umgebogen.</p></div>`;
+  const diagnostics=a?`<div class="theme-assessment"><p><strong>RS-Score: ${fmt(a.rs_score)}</strong> · Rang ${fmt(a.rs_rank,Number.isInteger(a.rs_rank)?0:1)} / ${a.peer_count} · ${momentumCell(a)}</p></div>`:'';
+  return `<div class="theme-members"><h3>Positionen des primären ETFs ${escape(group.primary)}</h3><p>Bestand: ${escape(h.as_of_date)}${h.fresh?'':' · älterer Bestand'} · ${group.members.length} Positionen · Quelle: ${safeLink(h.provider_url,'ETFIQ')} nach ${safeLink(h.issuer_url,h.issuer??'ETF-Anbieter')}.</p>${diagnostics}<div class="table-scroll"><table class="theme-member-table"><thead><tr><th>Ticker / Titel</th><th>ETF-Gewicht</th><th>Kurs USD</th><th>1M</th><th>3M</th><th>6M</th><th>Aktien-RS</th><th>Abstand EMA10</th><th>Abstand EMA20</th><th>Daten</th></tr></thead><tbody>${group.members.map(m=>`<tr><td><strong>${escape(m.symbol)}</strong><small>${escape(m.name)}</small></td><td>${fmt(m.weight_pct,2)} %</td><td>${fmt(m.close,2)}</td>${['1m','3m','6m'].map(h=>`<td class="${tone(m.returns_pct?.[h])}">${signed(m.returns_pct?.[h],' %')}</td>`).join('')}<td>${fmt(m.structural_rs)}</td><td class="${tone(m.ema10_distance_pct)}">${signed(m.ema10_distance_pct,' %')}</td><td class="${tone(m.ema20_distance_pct)}">${signed(m.ema20_distance_pct,' %')}</td><td>${!m.is_equity?'Nebenposition':m.price_status==='available'?escape(m.as_of_date):'Keine US-Kurshistorie'}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 export function renderSummary(data,body){
   const available=data.groups.filter(g=>g.category==='theme');
@@ -66,8 +63,8 @@ export function installEtfMonitor(){
   const openGroups=new Set();
   fetchMonitor().then(data=>{
     const sectors=data.groups.filter(g=>g.category==='sector').length,themes=data.scoring_coverage;
-    $('etfCoverage').textContent=`${data.meta.product_count} Referenzprodukte · ${sectors} Sektoren · ${themes.total_themes} Branchen-/Themengruppen · Stand ${data.meta.as_of_date}`;
-    $('etfDataStatus').textContent=`${data.meta.quotes_available}/${data.meta.product_count} Schlusskurse · ${data.meta.ready_histories}/${data.meta.product_count} bereinigte Historien · ${themes.ready_themes}/${themes.total_themes} Themen mit ETF-RS-Score.${themes.pending_history.length?' Noch nicht genügend Historie: '+themes.pending_history.join(', ')+'.':''} Thema anklicken für Titel, Bestandsdatum und Datenabdeckung. Fehlende Werte bleiben „—“.`;
+    $('etfCoverage').textContent=`${sectors} Sektoren · ${themes.total_themes} Themen`;
+    $('etfDataStatus').textContent=`${themes.ready_themes}/${themes.total_themes} Themen mit RS-Score`;
     $('etfCategories').innerHTML=monitorCategories.map(c=>`<button type="button" data-etf-category="${c.id}" aria-pressed="${c.id==='all'}">${escape(c.name)} <span>${data.groups.filter(g=>c.id==='all'||g.category===c.id).length}</span></button>`).join('');
     const map=installMomentumMap($('momentumMap'),data,id=>{
       openGroups.add(id);render();
@@ -81,7 +78,7 @@ export function installEtfMonitor(){
       const rows=selectGroups(data,state),categoryGroups=data.groups.filter(g=>state.category==='all'||g.category===state.category),total=categoryGroups.length;
       $('momentumMapCard').hidden=false;
       map.update(rows,categoryGroups);
-      $('narrativeCount').textContent=`${rows.length} von ${total} Gruppen · Rendite des primären Referenzprodukts. Vergleichsprodukte zählen nicht als zusätzliche Gruppe.`;
+      $('narrativeCount').textContent=`${rows.length} von ${total} Gruppen`;
       document.querySelectorAll('[data-etf-category]').forEach(b=>{const selected=b.dataset.etfCategory===state.category;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
       document.querySelectorAll('[data-etf-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.etfSort===state.sort?(state.descending?'descending':'ascending'):'none'));
       $('narrativeRows').innerHTML=rows.map(g=>{

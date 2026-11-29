@@ -45,3 +45,6 @@ h1{font-size:27px;letter-spacing:-.8px}h2,.bottom-grid h2{font-size:15px;letter-
 
 .topbar{position:sticky;top:0;z-index:30}.topbar nav{flex-wrap:wrap}.topbar nav a{padding:12px 9px;font-size:10px;letter-spacing:.35px}.dashboard-section{scroll-margin-top:150px}
 @media(max-width:800px){.topbar nav{flex-wrap:nowrap}.dashboard-section{scroll-margin-top:125px}}
+
+.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.icon-button[href]{display:grid;place-items:center}
+@media(max-width:800px){.summary-grid{grid-template-columns:1fr}}

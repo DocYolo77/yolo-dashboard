@@ -1,26 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {regimePanels,healthPanels,breadthPanels,momentumPanels,momentumLabel} from '../assets/market-diagnostics.mjs';
+import {momentumRegimePanels,breadthPanels} from '../assets/market-diagnostics.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
 
-test('descriptive state, participation and legacy comparison are visibly separate',()=>{
-  const d=data.diagnostics,regime=regimePanels(d,data.regime),health=healthPanels(d,data.health);
-  assert.match(regime,/US-Sektoren über SMA50/);assert.match(regime,/Bisheriger Mischscore/);
-  assert.match(health,/QQQ-Trend/);assert.match(health,/Veränderung/);assert.match(health,/Bisherige Health-Formel/);
-  assert.match(breadthPanels(d),/keine vollständige US-Aktienbreite/);
-  assert.equal(momentumLabel({status:'collecting_history'}),'Erfassung läuft');
-  assert.doesNotMatch(momentumPanels(d.momentum),/NaN|undefined|100 %/);
+test('Momentum Regime shows market and QQQ measurements without trend labels or outcome tracking',()=>{
+  const html=momentumRegimePanels(data.diagnostics);
+  for(const label of ['QQQ · 1W','SPY · 1W','RSP vs. SPY · 1M','Nasdaq 100 · über SMA50','Nasdaq 100 · über SMA200','US-Sektoren · über SMA50'])assert.ok(html.includes(label),label);
+  assert.doesNotMatch(html,/Momentum-Umfeld|Fortsetzung|Abwärtstrend|Aufwärtstrend|QQQ-Trend|QQQ zu SMA200|Vergleichsstand|Mischscore|Prognose|Export/);
+  assert.doesNotMatch(html,/NaN|undefined/);
+  assert.match(breadthPanels(data.diagnostics),/Nasdaq 100/);
 });
 
-test('incomplete outcomes never appear as a zero success rate',()=>{
-  const html=momentumPanels({status:'incomplete_prices',archive_cohorts:2,horizons:{'5':{cohort_date:'2026-01-01',entry_date:'2026-01-02',exit_date:'2026-01-09',presets:{union:{status:'missing_prices',priced_count:1,selected_count:2,mean_return_pct:null,positive_share_pct:null,excess_spy_pp:null}}}}});
-  assert.match(html,/Kursdaten fehlen/);assert.doesNotMatch(html,/0,0 %|NaN|undefined/);
-});
-
-test('untrusted state text is escaped and absent exports remain unavailable',()=>{
-  const d=structuredClone(data.diagnostics);d.regime.label='<img src=x onerror=alert(1)>';
-  assert.doesNotMatch(regimePanels(d,data.regime),/<img/);
-  assert.match(healthPanels(null,null),/Nicht verfügbar/);
-  assert.match(regimePanels(null,null),/Nicht verfügbar/);
+test('zero, negative and missing measurements remain distinguishable',()=>{
+  const d=structuredClone(data.diagnostics);
+  d.qqq.return_5_pct=0;d.spy.return_5_pct=-2;d.rsp_vs_spy_1m_pp=null;
+  const html=momentumRegimePanels(d);
+  assert.match(html,/0,0 %/);assert.match(html,/-2,0 %/);assert.match(html,/class="metric-value negative"/);assert.match(html,/—/);
+  assert.doesNotMatch(html,/NaN|undefined/);
+  assert.match(momentumRegimePanels(null),/Nicht verfügbar/);
 });

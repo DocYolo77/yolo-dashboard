@@ -40,11 +40,16 @@ test('invalid stops and nonfinite or negative risk cannot produce stale results'
 });
 test('new navigation reaches every section and excludes Opportunities',()=>{
   const details=fs.readFileSync(new URL('../dashboard-details.html',import.meta.url),'utf8');
-  for(const file of ['market-overview.html','stock-screener.html','marktbreite.html','dashboard-details.html']){
+  for(const file of ['market-overview.html','stock-screener.html','marktbreite.html','dashboard-details.html','faq-tutorial.html']){
     const html=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
     assert.doesNotMatch(html,/opportunities/i);
-    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,11);
+    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,10);
+    assert.match(nav,/#momentum-regime/);
+    assert.doesNotMatch(nav,/#market-regime|#qqq-health|QQQ Health|Market Regime/);
+    assert.doesNotMatch(html,/Momentum-Umfeld|Fortsetzung nach|Vergleichsstand|Lokale Vorschau|kein Deployment|Betriebsabnahme/);
     for(const [,id] of nav.matchAll(/dashboard-details.html#([a-z-]+)/g))assert.ok(details.includes(`id="${id}"`),id);
   }
+  assert.ok(details.includes('id="momentum-regime"'));
+  assert.doesNotMatch(details,/id="qqq-health"|id="market-regime"/);
   for(const label of ['Track Record Stocks','Track Record Cryptos','Track Record TradFi','Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
 });

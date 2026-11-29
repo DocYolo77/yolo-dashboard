@@ -1,4 +1,4 @@
-import {installTickerHover} from './ticker-hover-chart.mjs?v=20261121b';
+import {installTickerHover} from './ticker-hover-chart.mjs?v=20261129b';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -78,10 +78,9 @@ if(typeof document!=='undefined'){
     data=payload;
     $('screenerDate').textContent=`Daten: ${new Date(data.meta.as_of_date+'T12:00:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})} · EOD`;
     document.querySelectorAll('[data-preset]').forEach(b=>{const p=b.dataset.preset==='union'?data.union:data.presets[b.dataset.preset];b.querySelector('span').textContent=p?.count??'—';});
-    $('screenerSource').textContent=`Massive EOD · ${data.meta.universe_size.toLocaleString('de-DE')} Stammaktien / ADRs · Version ${data.meta.eod_version}`;
     render();
   }).catch(()=>{
-    $('screenerDate').textContent='Daten nicht verfügbar';$('screenerError').hidden=false;$('screenerError').textContent='Die Ergebnislisten konnten nicht geladen werden. Es werden keine alten Ergebnisse als aktuell ausgegeben.';
+    $('screenerDate').textContent='Daten nicht verfügbar';$('screenerError').hidden=false;$('screenerError').textContent='Die Ergebnislisten konnten nicht geladen werden.';
     $('resultCount').textContent='Keine Daten geladen';$('copyTickers').disabled=true;$('exportCsv').disabled=true;
   });
 }

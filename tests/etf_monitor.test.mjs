@@ -40,10 +40,10 @@ test('expanded references preserve distinct assets and English theme search',()=
   assert.equal(selectGroups(data,{query:'SIL'})[0].primary,'SIL');
 });
 
-test('short history is explained even when dated holdings are missing',()=>{
+test('missing holdings use a short status without internal history notes',()=>{
   const html=renderMembers({primary:'LYTE',scope_note:'Photonik & Optik',assessment:{history_note:'132 Handelssitzungen erforderlich.'}});
-  assert.match(html,/132 Handelssitzungen/);
-  assert.match(html,/keine datierte Bestandsliste/);
+  assert.doesNotMatch(html,/132 Handelssitzungen/);
+  assert.match(html,/Keine Bestandsdaten verfügbar/);
 });
 
 test('inconsistent declared category counts and duplicate references are rejected',()=>{
@@ -57,10 +57,10 @@ test('overview summary uses ETF groups and never fabricates a legacy structural 
 test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>{
   const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
   const h=n.groups.find(g=>g.primary==='HACK'),html=renderMembers(h);
-  assert.match(html,/CRWD/);assert.match(html,/ETFIQ/);assert.match(html,/2026-11-19/);
-  assert.match(html,/ETF-RS-Score/);assert.match(html,/40 %/);assert.match(html,/Keine US-Kurshistorie/);
+  assert.match(html,/CRWD/);assert.match(html,/ETFIQ/);assert.ok(html.includes(h.holdings.as_of_date));
+  assert.match(html,/RS-Score/);assert.doesNotMatch(html,/Verglichen wird derselbe ETF-Kreis/);assert.match(html,/Keine US-Kurshistorie/);
   assert.doesNotMatch(html,/Beauty \/ Cosmetics Products/);
-  assert.match(renderMembers(n.groups.find(g=>g.primary==='AMLP')),/keine datierte Bestandsliste/);
+  assert.match(renderMembers(n.groups.find(g=>g.primary==='AMLP')),/Keine Bestandsdaten verfügbar/);
 });
 
 test('comparison products and sectors do not create extra theme score votes',()=>{

@@ -1,94 +1,335 @@
-// The tutorial documents the active calculations, including legacy comparisons.
 export const sections = [
-  {id:'start', title:'1 · So gehst du durch das Dashboard', intro:'Ein Ablauf vom Marktumfeld bis zur einzelnen Position. Die Module beschreiben verschiedene Dinge und ersetzen keine eigene Handelsentscheidung.', items:[
-    ['Ablauf in sechs Schritten','1. Überblick: Trend und Beteiligung lesen. 2. Market Regime und Marktbreite: Zustand und Veränderung prüfen. 3. Relative Stärke: führende und aufholende ETFs suchen. 4. Screener: passende Aktien und EMA-Nähe prüfen. 5. Chart und Traderechner: Einstieg, Stop und Größe planen. 6. Reviews und Track Records: Entscheidungen dokumentieren.','Die Reihenfolge hilft, eine starke Aktie im Kontext ihres Gesamtmarkts zu beurteilen.'],
-    ['Was zeigt jeder Tab?','Überblick fasst zusammen. Market Regime erklärt den breiten US-Markt. QQQ Health betrachtet QQQ und die Nasdaq-Mitglieder. Marktbreite enthält die historischen Beteiligungsindikatoren. Relative Stärke vergleicht ETFs und zeigt deren Bestände. Screener liefert vier Vorauswahlen und ihre Kombination. Traderechner berechnet Positionen. Reviews & Training, Track Records und Wichtige Posts verlinken deine Arbeitsunterlagen. FAQ / Tutorial erklärt diese Anzeigen.','Jeder Tab zeigt sein eigenes Modul. Die Nummern sind eine Navigation, keine Bewertung.'],
-    ['Farben und leere Werte','Grün steht bei Zahlen für positive Veränderung, Rot für negative. Eine negative Zahl kann fachlich trotzdem interessant sein, etwa ein Kurs knapp unter EMA20. Ausgewählte Schaltflächen sind neutral; Gelb setzt einzelne Akzente.','— bedeutet fehlend oder noch nicht berechenbar. Eine echte 0 ist ein gültiger Messwert. Farbe allein ist kein Kauf- oder Verkaufssignal.'],
-  ]},
-  {id:'daten', title:'2 · Datenstand, Handelstage und Qualität', intro:'Immer zuerst das Handelsdatum lesen. Ein Abruf am Sonntag erzeugt keinen neuen US-Aktienschlusskurs.', items:[
-    ['EOD, Handelsdatum und Abrufzeit','EOD bedeutet Schlussdaten eines Handelstags. as_of_date ist der zugehörige Handelstag; die Abrufzeit sagt, wann die Dateien erstellt wurden. Am Sonntag, 29.11.2026, ist der letzte US-Aktienhandelstag Freitag, 27.11.2026. Thanksgiving am 26.11. war geschlossen; der Freitag endete um 13 Uhr New Yorker Zeit.','Charts, ETF-Scores, Screener, QQQ Health und Marktbreite werden auf denselben US-Handelstag und dieselbe Datenversion festgelegt.'],
-    ['Zeiträume 1T, 1W, 1M, 3M, 6M und 1Y','T = Handelssitzung, nicht Kalendertag. 1W nutzt 5, 1M 21, 3M 63 und 6M 126 Sitzungen. Ein Chart zeigt bis zu 252 Kerzen. Der private laufende US-Bestand hält 460 Sitzungen; die längere Forschungs-Historie bleibt separat.','Ein 21-Sitzungen-Vergleich benötigt den heutigen Schluss plus den Schluss von vor 21 Sitzungen, also 22 Preise. Feiertage werden übersprungen.'],
-    ['Quellen und Preisbereinigung','US-Aktien und ETF-Kurse stammen von Massive; Aktiensplits werden berücksichtigt. Dividenden werden hier nicht wiederangelegt: Das sind Kursrenditen, keine Total Returns. Nasdaq-Mitglieder und ihre historischen Zuordnungen bilden die Nasdaq-Breite. ETF-Bestände stammen separat von ETFIQ bzw. den Anbietern; globale Markttabellen von Yahoo Finance.','Ein Kurs vor einem 2:1-Split wird halbiert, damit der Split keinen künstlichen Kursverlust erzeugt. Ein Split darf nur einmal angewendet werden.'],
-    ['Abdeckung und gültiger Nenner','Ein Prozentwert verwendet nur Titel mit ausreichender, gültiger Historie. Die Nasdaq-Indikatoren benötigen mindestens 95 % Datenabdeckung ihrer jeweils erforderlichen Mitglieder. Eine Lücke wird nicht als fallende Aktie oder als Null eingesetzt.','Beispiel: 60 von 100 gültigen Aktien über SMA50 ergeben 60 %. Bei unzureichender Abdeckung wird kein verlässlicher Gesamtwert ausgegeben.'],
-    ['Verschiedene Universen','Nasdaq-Breite zählt historische Nasdaq-100-Mitglieder; Sektorbreite zählt die 11 US-Sektor-ETFs. Themen-RS vergleicht konfigurierte Themen-ETFs. Der Aktien-Screener verwendet aktive US-gelistete Stammaktien und ADRs mit gültigen Kursen. Das sind bewusst unterschiedliche Grundgesamtheiten.','Es gibt keine zusätzliche alte Auswahl von 879 Aktien als Basis der aktuellen Markt-Zustandsanzeige. ETF-Bestände bestimmen nicht die Anzahl der Stimmen im Themenvergleich.'],
-    ['Globale Märkte und Kryptowährungen','Futures, Europa, Asien, Rohstoffe und Krypto haben eigene Handelszeiten. Deshalb besitzt jede Zeile ihren eigenen Kursstand. Ein Kryptotagesbalken vom heutigen Datum kann noch laufen und wird als vorläufig gekennzeichnet.','Der Zeitstempel des Abrufs ist kein Beleg für einen gemeinsamen Börsenschluss. Fehlgeschlagene Abrufe bleiben als fehlend sichtbar; alte Preise werden nicht als neu ausgegeben.'],
-  ]},
-  {id:'chart', title:'3 · Kurschart und Durchschnitte', intro:'Alle Linien beziehen sich auf tägliche Schlusskurse. Die Linien messen Trend und Abstand, keine zukünftigen Kurse.', items:[
-    ['Kerzen OHLC und Volumen','Open = Eröffnung, High = Tageshoch, Low = Tagestief, Close = Schlusskurs. Der Körper verbindet Open und Close; die Dochte reichen bis High und Low. Das Volumen zählt gehandelte Stücke, keinen Dollarumsatz.','Die letzte Kerze muss dasselbe Handelsdatum besitzen wie die daneben angezeigten Kennzahlen.'],
-    ['EMA10 und EMA20','EMA = exponentiell gewichteter Mittelwert. Neuere Schlusskurse erhalten mehr Gewicht: α = 2 / (N + 1). Im Builder werden die Gewichte über die vorhandene Historie normalisiert (adjusted EMA). EMA10 reagiert schneller als EMA20.','Im Ticker-Hover ist EMA10 weiß, EMA20 orange. Die Nasdaq-Breite verwendet für ihre zweite EMA-Reihe EMA21; sie ist nicht identisch mit EMA20.'],
-    ['SMA5, SMA50 und SMA200','SMA = einfacher Durchschnitt der letzten N Schlusskurse: Summe(Close) / N. SMA50 beschreibt den mittleren, SMA200 den längeren Trend. Ohne N gültige Sitzungen bleibt die Linie offen.','Kurs 105, SMA50 100: Der Kurs liegt 5 % über SMA50. Die SMA50 im Ticker-Hover ist rot.'],
-    ['Chart-Zeiträume und YTD','1M, 3M, 6M, YTD und 1Y ändern den angezeigten Ausschnitt. YTD zeigt den Zeitraum ab Jahresbeginn. Der Wechsel berechnet keine neuen Scores und ändert die Screener-Regeln nicht.','Der Ticker-Hover zeigt einen mittleren Verlauf mit bis zu 126 Sitzungen. Bei Datenlücken wird kein erfundener Verlauf ergänzt.'],
-  ]},
-  {id:'regime', title:'4 · Market Regime: Markt-Zustand verstehen', intro:'Vorn steht eine beschreibende Zustandsmatrix. Die Grenzwerte sind offen ausgewiesene Startparameter; sie wurden nicht als optimale Handelssignale nachgewiesen.', items:[
-    ['SPY-Trend und SMA50-Steigung','Aufwärtstrend: SPY über SMA50 und SMA50 höher als vor 20 Sitzungen. Abwärtstrend: SPY nicht über SMA50 und SMA50 niedriger als vor 20 Sitzungen. Alle anderen vollständigen Fälle heißen Übergang / Seitwärts.','SMA-Veränderung 20T = 100 × (SMA heute / SMA vor 20 Sitzungen − 1). Über SMA200 und dessen Steigung liefern zusätzlichen Kontext. Bei Kurs exakt auf SMA50 gilt im bisherigen Vergleich „nicht darüber“.'],
-    ['Nasdaq-Beteiligung: breit, gemischt oder schmal','Anteil gültiger Nasdaq-Mitglieder über SMA50. Ab 60 % = breit, unter 40 % = schmal, dazwischen = gemischt. SMA200 wird separat ausgewiesen.','Das ist eine Beteiligungsmessung. Ein steigender Index mit nur wenigen steigenden Mitgliedern kann weiterhin schmal sein.'],
-    ['Veränderung 5T und 20T in PP','PP bedeutet Prozentpunkte: Anteil heute minus Anteil vor 5 bzw. 20 Sitzungen. Die kurzfristige Richtung heißt ab +5 PP zunehmend, bis −5 PP abnehmend, dazwischen stabil.','Von 30 % auf 40 % sind +10 PP. Das ist nicht dasselbe wie +10 % Kursrendite. Ein noch niedriger, aber steigender Anteil unterscheidet sich von einem niedrigen und weiter fallenden Anteil.'],
-    ['Sektorbreite und RSP gegen SPY','Sektorbreite = Anteil der 11 US-Sektor-ETFs über SMA50; jeder ETF hat eine Stimme. Alle 11 müssen auswertbar sein. RSP gegen SPY = 1M-Kursrendite von RSP minus 1M-Kursrendite von SPY in PP.','Ein positiver RSP-SPY-Wert heißt, dass der gleichgewichtete S&P 500 besser lief. Das ist ein Konzentrations-Proxy, keine direkte Zählung aller US-Aktien.'],
-    ['Die Zustände und ihre Reihenfolge','1. Daten unvollständig, falls erforderliche Inputs fehlen. 2. Frühe Erholung: SPY mindestens 10 % unter dem höchsten Schluss der letzten 63 Sitzungen, positive 5T-Rendite und Nasdaq-Beteiligung mindestens +5 PP; SPY noch nicht im Aufwärtstrend. 3. Stress: SPY im Abwärtstrend, Nasdaq-Beteiligung unter 40 % und 20T-Veränderung höchstens −5 PP. 4. Breiter Aufwärtstrend: SPY im Aufwärtstrend, Nasdaq- und Sektorbreite jeweils mindestens 60 %, Nasdaq-5T-Veränderung größer als −5 PP. 5. Selektiver Aufwärtstrend: SPY im Aufwärtstrend, aber Bedingung 4 nicht erfüllt. 6. Sonst Abwärtstrend bei fallendem SPY-Trend oder Rotation / Übergang.','Die Prüfung erfolgt von oben nach unten. Deshalb kann eine frühe Erholung als eigener Zustand erscheinen, obwohl das langfristige Bild noch schwach ist.'],
-    ['Drawdown 63T','100 × (heutiger SPY-Schluss / höchster SPY-Schluss der letzten 63 Sitzungen − 1). Er beschreibt den aktuellen Abstand zum jüngsten Schlusskurshoch.','Schluss 90 nach einem 63T-Hoch von 100 ergibt −10 %. Das ist kein maximaler zukünftiger Verlust einer Position.'],
-    ['VIX als Kontext','Der VIX beschreibt die aus S&P-500-Optionen abgeleitete erwartete Schwankung über ungefähr 30 Tage. Angezeigt werden Niveau und Tagesveränderung.','VIX 25 bedeutet weder 25 % erwarteten Kursverlust noch 25 % Crash-Wahrscheinlichkeit. Der VIX ist kein gewichteter Bestandteil der aktuellen Zustandsmatrix.'],
-  ]},
-  {id:'health', title:'5 · QQQ Health: Trend und Tragfähigkeit', intro:'QQQ Health verbindet den QQQ-Kurszustand mit der Beteiligung der Nasdaq-Mitglieder. Trend, Beteiligung und deren Veränderung werden getrennt angezeigt.', items:[
-    ['QQQ-Trend','Die gleiche Trendregel wie beim SPY: Kurs über steigender SMA50 = Aufwärtstrend; Kurs nicht über fallender SMA50 = Abwärtstrend; sonst Übergang / Seitwärts. EMA10, EMA20, SMA50 und SMA200 zeigen zusätzlich, über welchen Linien QQQ liegt.','QQQ und SPY können unterschiedliche Trends haben. Das ist Information über die Marktstruktur.'],
-    ['Tragfähigkeit und Veränderung','Die Nasdaq-Beteiligung über SMA50 und SMA200 sowie ihre Veränderung über 5 und 20 Sitzungen zeigen, wie viele Mitglieder den QQQ-Verlauf mittragen. Grenzen und Nenner entsprechen der Marktbreite.','QQQ steigt, Beteiligung sinkt: Der Aufstieg wird von weniger Titeln getragen. QQQ noch schwach, Beteiligung steigt: eine mögliche Verbesserung, keine bestätigte Prognose.'],
-    ['Kurs, gleitende Durchschnitte und Datenabgleich','Der Schlusskurs und alle QQQ-Linien werden aus derselben Massive-Historie berechnet. QQQ Health muss denselben letzten Schluss und dasselbe Datum verwenden wie der Kerzenchart.','Das verhindert die frühere Mischung aus neuem Datum und altem Schlusskurs. Der frühere 0–100-Score steht nur im ausdrücklich gekennzeichneten Vergleich.'],
-  ]},
-  {id:'breadth', title:'6 · Marktbreite: alle Indikatoren', intro:'Diese Seite zeigt die Zusammensetzung hinter dem Index. Historische Nasdaq-Mitgliedschaften helfen, heutige Gewinner nicht rückwirkend in frühere Jahre einzusetzen.', items:[
-    ['Aktien über wichtigen Durchschnitten','Für SMA5, EMA10, EMA21, SMA50 und SMA200 jeweils: 100 × Anzahl(Close > Durchschnitt) / Anzahl gültiger Titel. Jede Aktie zählt gleich viel. EMA-Linien starten nach einer Datenlücke neu; lange SMA-Linien brauchen die vollständige Historie.','70 % über SMA50 heißt, dass 70 % des gültigen Nasdaq-Kreises darüber liegen, nicht dass der Nasdaq 70 % gestiegen ist.'],
-    ['Advances, Declines und McClellan Oscillator','Advances sind Aktien mit höherem Schluss als am Vortag; Declines solche mit niedrigerem Schluss. Unveränderte zählen in dieser Differenz nicht. Bereinigte Netto-Breite = 1000 × (Advances − Declines) / (Advances + Declines). McClellan = EMA19 dieser Reihe minus EMA39.','Ein positiver Wert zeigt, dass die jüngere Beteiligung stärker ist als ihr langsamerer Vergleich. Das ist die ratio-adjusted Variante, nicht die rohe Anzahl steigender minus fallender Aktien.'],
-    ['MCO z-Score und σ-Linien','z = (aktueller MCO − gleitender Mittelwert) / gleitende Standardabweichung. Das Fenster umfasst 200 Sitzungen, mit mindestens 80 verfügbaren Messungen. Die Linien ±1σ und ±2σ sind Abstände zum eigenen historischen Mittel.','z = −2 bedeutet ungefähr zwei historische Standardabweichungen unter dem Mittel. Daraus folgt keine feste Wahrscheinlichkeit einer Gegenbewegung.'],
-    ['McClellan Summation Index und SMA10','Der Summation Index summiert die McClellan-Oszillatorwerte im Zeitablauf. Das absolute Niveau hängt vom Startanker der Historie ab. Die Anzeige normalisiert auch diese Reihe als z-Score; die 10-SMA glättet die z-Reihe.','Steigender Summation Index beschreibt eine anhaltende Verbesserung. Die SMA10 ist eine Signallinie, keine zusätzliche Aktie und kein eigenes Universum.'],
-    ['High/Low Oscillator: 20T-Schlusshochs und -tiefs','Ein neues Hoch bzw. Tief vergleicht den heutigen Schluss mit den Schlusskurs-Extrema des 20-Sitzungen-Fensters. High/Low = Anzahl neuer Hochs minus Anzahl neuer Tiefs. Die Beschriftung nennt außerdem beide Anzahlen und die gültigen Komponenten.','12 Hochs und 30 Tiefs ergeben −18. Diese Anzeige verwendet weder 52-Wochen-Hochs noch Intraday-Extrema. Das H/L-Verhältnis im Überblick ist Hochs / Tiefs; bei null Tiefs ist die Division nicht definiert und erscheint als —.'],
-    ['US-Sektoren über SMA50','Hier wird derselbe Beteiligungsgedanke auf 11 Sektor-ETFs angewendet: XLK, XLC, XLY, XLF, XLI, XLV, XLE, XLB, XLP, XLU und XLRE.','8 von 11 über SMA50 ergeben 72,7 %. Das misst, wie viele Sektoren teilnehmen; es ist keine Zählung sämtlicher Aktien aller Sektoren.'],
-    ['1M / 3M / Alle und Abdeckung','Die Schaltflächen ändern nur die sichtbaren historischen Sitzungen. Datum und Messreihen bleiben gemeinsam ausgerichtet. Alle zeigt die für das jeweilige Panel exportierte Historie, nicht zwingend die gesamte private Datenbank.','Eine Lücke wird als Lücke gezeichnet. Wenn z. B. die SMA200 nur für 96 Mitglieder gültig ist, wird dieser Nenner gesondert genannt.'],
-  ]},
-  {id:'rs', title:'7 · Relative Stärke, ETF-Gruppen und Momentum Map', intro:'Relative Stärke beschreibt einen Vergleich. Ein hoher Rang sagt nicht, dass der absolute Kurs steigen muss.', items:[
-    ['Alles / US Märkte / Sektoren / Narrative und Themen / Global / Weitere Märkte','Alles fasst die konfigurierten Gruppen zusammen. US Märkte enthält Markt- und Stil-ETFs; Sektoren die 11 GICS-Sektoren; Narrative und Themen gezielte Branchen und Trends; Global internationale Aktienmärkte; Weitere Märkte etwa Anleihen und Rohstoffe.','Eine Gruppe besitzt einen primären Referenz-ETF. Zusätzliche Vergleichs-ETFs wie SOXX oder CIBR erzeugen keine weitere Gruppenstimme. Bitcoin, Gold und Silber sind eigene Markt-Exposures, keine erfundenen Aktienkörbe.'],
-    ['Kursrendite und vs. SPY','Rendite N = 100 × (Close heute / Close vor N Sitzungen − 1). vs. SPY = ETF-Rendite minus SPY-Rendite desselben Fensters in PP.','ETF −2 %, SPY −8 %: Der ETF hat +6 PP Outperformance, obwohl er absolut gefallen ist.'],
-    ['RS-Rang und RS-Score 40 / 30 / 30','Für 1M, 3M und 6M werden die Renditen innerhalb der vergleichbaren Gruppe in Perzentilränge umgerechnet. Gleiche Renditen erhalten denselben mittleren Rang. RS-Score = 40 % × RS1M + 30 % × RS3M + 30 % × RS6M.','Beispiel RS1M 90, RS3M 80, RS6M 70 ergibt 81. Themen werden unter Themen gerankt, Sektoren unter Sektoren. Die Gewichtung bevorzugt den letzten Monat.'],
-    ['Was bedeutet 90 von 100?','Ein RS-Wert von 90 steht für eine hohe relative Position im verwendeten Vergleichskreis. Er ist keine 90-%-Gewinnwahrscheinlichkeit und kein zukünftiges Renditeziel. Midranks müssen nicht exakt 0 oder 100 erreichen.','Ein ETF kann seinen hohen Rang halten, obwohl sein Momentum-Wert nahe null liegt. Stabil führend ist etwas anderes als fallend.'],
-    ['RS-Momentum 5T, 20T und Rate pro Tag','Verglichen wird die Rangposition heute mit der Rangposition vor 5 bzw. 20 Sitzungen, für einen an beiden Zeitpunkten gültigen gemeinsamen Vergleichskreis. Ranggewinn = alte Position minus heutige Position. Rate = Ranggewinn / Anzahl Sitzungen.','Von Platz 20 auf Platz 10 in 5 Sitzungen ergibt +10 Plätze und +2 Plätze je Sitzung. Das ist eine Rangbewegung, keine Kursrendite und kein Prozentpunkt des RS-Scores.'],
-    ['Momentum Map: Achsen und Quadranten','X-Achse = 1M-Outperformance gegenüber SPY; Y-Achse = 3M-Outperformance gegenüber SPY, jeweils PP. Leading: beide ≥ 0. Weakening: 3M ≥ 0, 1M < 0. Improving: 3M < 0, 1M ≥ 0. Lagging: beide < 0.','Rechts oben bedeutet in beiden Fenstern besser als SPY. Rechts unten bedeutet zuletzt besser, über drei Monate noch schwächer. Die Null-Linien trennen diese Fälle.'],
-    ['Bubble-Farbe, Größe und Filter','Grün: positiver 5T-Ranggewinn; Rot: Rangverlust; neutral: unverändert oder nicht berechenbar. Die Punkte sind gleich groß: Eine Gruppe mit 59 Beständen bekommt keinen größeren RS-Einfluss als eine mit 6. Alle / Steigend / Fallend filtert die sichtbaren Punkte.','Die Farbe verwendet hier den Rangwechsel. Sie ist nicht exakt derselbe Indikator wie in einer fremden Vorlage, die eine RS-Linie mit ihrem gleitenden Mittel vergleicht. Punkt anklicken öffnet die zugehörige Gruppe.'],
-    ['Neue ETFs und fehlende Scores','Für den vollständigen 6M-Vergleich und einen 5T-Rangwechsel werden genügend echte Schlusskurse benötigt. Ein neuer ETF kann schon einen 1M-Wert besitzen, während 6M und Gesamtscore noch fehlen. Für den vollständigen Score mit 5T-Rangwechsel sind mindestens 132 Sitzungen erforderlich.','Das ist z. B. bei neu gestarteten Produkten möglich. Fehlende Monate werden nicht aus anderen ETFs ergänzt. Der jeweilige Datenstatus nennt die Abdeckung.'],
-    ['Thema anklicken: enthaltene Titel','Der Klick öffnet den Referenz-ETF, Vergleichsprodukte und die verfügbaren Bestände mit Gewichten, Bestandsdatum und Kursabdeckung. Bestände sind datierte Anbieterinformationen, keine vollständige Liste aller Firmen, die einem Begriff zugeordnet werden könnten.','Ausländische Listings, Cash und Positionen ohne US-Kurse werden ausgewiesen und nicht in erfundene US-Ticker übersetzt. Ein alter Bestand kann mit neueren ETF-Kursen kombiniert sein; sein eigenes Datum bleibt sichtbar.'],
-    ['RS der enthaltenen Aktien','Die Aktien-RS im Bestandsdetail ist eine eigene Kennzahl: 20 % für 1M, 35 % für 3M, 30 % für 6M und 15 % für 12M. Bei fehlenden langen Fenstern werden verfügbare Gewichte normiert und die Einschränkung angezeigt.','Diese Aktien-RS ist nicht der 40/30/30-ETF-Score und nicht zwingend derselbe Rang wie der zeitfensterbezogene Screener-Rang.'],
-  ]},
-  {id:'screener', title:'8 · Screener: jede Spalte und jeder Filter', intro:'Vier feste Vorauswahlen für 1W, 1M, 3M und 6M sowie eine kombinierte, nach Ticker bereinigte Liste. Die Ergebnisse sind Schlusskurs-Screenings.', items:[
-    ['Gemeinsame Pflichtfilter','Close > SMA50 UND Close > SMA200. Durchschnittlicher Tagesumsatz 20T ≥ 10 Mio. USD. ADR20 > 4 %. 50-SMA (D) - ATR ext. < 5. Alle Bedingungen müssen erfüllt sein.','Genau 4 % ADR reicht nicht; genau 10 Mio. USD Umsatz reicht. Fehlende Pflichtwerte schließen einen Titel aus.'],
-    ['RS-Rang > 85 plus Outperformance gegenüber SPY','Je Zeitraum werden alle Stammaktien und ADRs mit gültiger Rendite gerankt. Der Screener verlangt Rang > 85 und Rendite minus SPY > 0. Der Aktienrang verwendet die vorhandene Sortierkonvention mit Ticker als Gleichstandsauflösung.','Ein hoher Rang allein genügt nicht, wenn die Aktie SPY im selben Fenster nicht schlägt. 85 ist ein Perzentilwert, kein Kursgewinn von 85 %.'],
-    ['1W, 1M, 3M, 6M und Alle kombiniert','Die Zeiträume entsprechen 5, 21, 63 und 126 Sitzungen. Alle kombiniert vereinigt die vier Trefferlisten und führt jeden Ticker einmal. Die Spalte Treffer nennt die erfüllten Fenster. Für Sortierung und SPY-Vergleich der Kombination dient der beste passende Zeitrahmen.','Eine Aktie, die 1M und 3M erfüllt, erscheint einmal mit zwei Markierungen. Die Kombination verlangt nicht, dass alle vier Fenster erfüllt sind.'],
-    ['Ticker / Unternehmen und Kurs USD','Ticker ist das Börsenkürzel, Unternehmen der Referenzname; Kurs USD ist der letzte gültige Tagesschluss. Der Hover über einen Ticker zeigt echte tägliche Kerzen sowie EMA10 weiß, EMA20 orange und SMA50 rot.','Der Hover dient der visuellen Prüfung. Seine Preisreihe muss aus derselben EOD-Version stammen wie der Treffer.'],
-    ['Ø Umsatz 20T / ADTV20','Durchschnitt der letzten 20 gültigen Tageswerte: gehandelte Stückzahl × Tages-VWAP. VWAP ist der volumengewichtete mittlere Tagespreis. Ergebnis in USD pro Tag.','10 Mio. USD Umsatz sind nicht 10 Mio. gehandelte Aktien. Fehlt in einem benötigten Tag der VWAP, wird der Filterwert nicht aus einem Schlusskurs geschätzt.'],
-    ['ADR20: tägliche Schwankungsbreite','ADR20 = Durchschnitt über 20 Sitzungen von 100 × (Tageshoch / Tagestief − 1). Das misst die durchschnittliche Intraday-Spanne relativ zum Tagestief.','Tageshoch 104 und Tagestief 100 ergeben für diesen Tag 4 %. ADR ist nicht identisch mit ATR, Rendite oder maximalem Verlust.'],
-    ['Abstand EMA10 und Abstand EMA20','Abstand = 100 × (Close / EMA − 1). Positiv bedeutet über dem EMA, negativ darunter. Die beiden Spalten verwenden den jeweiligen 10er bzw. 20er EMA.','Close 98, EMA20 100 ergibt −2 %. Die rote Zahl beschreibt die Lage unter der Linie.'],
-    ['Kästchen für EMA-Nähe: ±4 %','Optionaler Zusatzfilter auf die vorhandenen Treffer: EMA10, EMA20 oder einer von beiden. Nähe gilt einschließlich −4 % und +4 %. Ohne Häkchen ist der Filter aus.','Das Häkchen verändert weder die ursprüngliche RS-Berechnung noch die Regeln des nächtlichen Screeners. Es verkleinert nur die angezeigte Ergebnisliste.'],
-    ['50-SMA (D) - ATR ext.','True Range = Maximum aus High−Low, |High−Vortagsschluss| und |Low−Vortagsschluss|. ATR14 ist hier der einfache Mittelwert der letzten 14 True Ranges. ATR% = 100 × ATR14 / Close, auf 3 Stellen gerundet. Angezeigte Extension = [100 × (Close−SMA50) / SMA50] / ATR%, auf 2 Stellen gerundet.','Beispiel Close 110, SMA50 100 und ATR14 2: Abstand zur SMA = 10 %, ATR% = 1,818 %, Extension ≈ 5,50. Die bestehende Formel normiert Prozentabstände; sie ist nicht exakt (Close−SMA50) / ATR14 und verwendet keine Wilder-Glättung.'],
-    ['RVOL50, falls im Detail angezeigt','Heutiges Stückvolumen / durchschnittliches Stückvolumen der vorherigen 50 Sitzungen; der heutige Tag gehört nicht zum Vergleichsdurchschnitt.','RVOL 2 entspricht dem Doppelten des Vergleichsvolumens. RVOL ist aktuell kein zusätzlicher Pflichtfilter der vier festen Screenings.'],
-    ['Suche, Sortierung, Treffer und CSV','Suche und Filter wirken auf die berechneten Listen. Tabellenköpfe sortieren die Darstellung; Treffer zählt die momentan sichtbaren Aktien. Der CSV-Export übernimmt die aktuelle Auswahl und Sortierung.','Eine geänderte Ansicht löst keinen neuen Datenabruf und kein neues historisches Screening aus.'],
-  ]},
-  {id:'momentum', title:'9 · Momentum-Umfeld: beobachtete Folgeergebnisse', intro:'Dieses Modul zeigt, was mit tatsächlich archivierten Screener-Auswahlen danach geschah. Es ist keine zusätzliche Vorhersagepunktzahl.', items:[
-    ['Kohorte und rechtzeitige Erfassung','Eine Kohorte speichert die damaligen Treffer, Handelsdatum, Datenversion, Regelversion und Erfassungszeit. Für einen handelbaren Vergleich muss sie vor der Eröffnung der nächsten regulären Sitzung vorgelegen haben.','Rückwirkend am Wochenende erstellte alte Treffer gelten nicht als damals rechtzeitig verfügbar. Solche Initialisierungen werden gekennzeichnet und aus den Ergebniszahlen ausgeschlossen.'],
-    ['Einstieg, 5T und 21T','Theoretischer Einstieg ist die Eröffnung der nächsten regulären US-Sitzung. Danach wird bis zum Schluss der 5. bzw. 21. Haltedauer-Sitzung gemessen. Aktien werden gleichgewichtet; es werden keine individuellen Stops simuliert.','Brutto-Kursrendite: ohne Gebühren, Spread, Steuern und Dividenden. Vier Zeitfenster und ihre bereinigte Kombination werden separat verfolgt.'],
-    ['Positiver Anteil, Mittelwert und vs. SPY','Positiver Anteil = Anteil der Kohorten-Aktien mit positiver Folgerendite. Mittelwert = arithmetische durchschnittliche Folgerendite. vs. SPY = mittlere Aktienrendite minus SPY-Rendite über genau denselben Einstieg und Ausstieg, in PP.','Das sind beobachtete Ergebnisse dieser Auswahl und Haltedauer. Ein positiver Anteil von 60 % ist keine zukünftige Trefferwahrscheinlichkeit.'],
-    ['Pending, keine Treffer und fehlende Daten','Pending: Die benötigte Zukunftssitzung ist noch nicht vorbei. Keine Treffer: Es gab an diesem Tag keinen Korb. Fehlende Kurse: Der Korb kann nicht vollständig bewertet werden. Fehlt ein benötigter Titel, wird nicht nur der bessere Rest ausgewertet.','Das Modul zeigt die jüngste vollständig auswertbare Kohorte und ihren Tag. Überlappende Tageskörbe sind keine unabhängigen Einzeltrades. Wenige Beobachtungen reichen nicht für einen belastbaren Strategienachweis.'],
-  ]},
-  {id:'calculator', title:'10 · Traderechner, Reviews und Track Records', intro:'Der Rechner übersetzt deinen Plan in Stückzahlen. Er kennt weder deine Kontodeckung noch zukünftige Ausführungskurse.', items:[
-    ['Kontogröße EUR und Risiko %','Risikobudget in EUR = Kontogröße × Risiko% / 100. Beispiel: 100.000 EUR und 0,5 % ergeben 500 EUR Budget. Die Richtung kann Long oder Short sein.','Das Budget ist eine Rechengröße. Gaps und Slippage können den tatsächlichen Verlust über einen geplanten Stop hinaus erhöhen.'],
-    ['Einstieg, anfänglicher Stop und Währung','Risiko pro Aktie = |Einstieg−Stop| in Kurswährung. Long: Stop unter Einstieg; Short: Stop darüber. Bei USD-Notierung bedeutet der Wechselkurs USD je 1 EUR. EUR-Kurse benötigen keinen Umrechnungsfaktor.','Einstieg 150 USD, Stop 142,50 USD: 7,50 USD Basisrisiko je Aktie. Bei EUR/USD 1,10 entsprechen 500 EUR Budget 550 USD.'],
-    ['Stückzahl, Positionswert und Kontoanteil','Stückzahl = abrunden(Budget EUR × Währungsfaktor / Basisrisiko je Aktie). Positionswert = Stückzahl × Einstieg in Kurswährung. Kontoanteil = umgerechneter Positionswert / Kontogröße.','Mit 550 USD Budget und 7,50 USD Basisrisiko ergeben sich 73 Aktien. Die Risikoformel prüft keine verfügbare Liquidität und setzt keinen maximalen Kontoanteil durch.'],
-    ['Ein Stop oder zwei Stops','Ein Stop: alle Stücke am anfänglichen Stop. Zwei Stops: die abgerundete Hälfte am halben Stop-Abstand; der Rest am vollen Stop-Abstand. Das angezeigte Risiko am Stop-System summiert die Verluste dieser Teilpositionen.','Die Stückzahl wird weiterhin mit dem vollen Basisrisiko berechnet. Bei zwei Stops fällt deshalb das geplante Gesamtrisiko niedriger aus als das ursprüngliche Budget.'],
-    ['1R, 2R, 3R, 5R und 10R','R ist der volle Abstand zwischen Einstieg und anfänglichem Stop. Long-Ziel = Einstieg + R-Multiplikator × Basisrisiko; Short-Ziel entsprechend minus. Der angezeigte Gewinn unterstellt, dass sämtliche Stücke das Ziel erreichen.','1R ist beim Zwei-Stop-System nicht automatisch gleich dem dort angezeigten gesamten Stop-System-Risiko. Ein Short-Ziel unter oder bei null ist nicht erreichbar. Es wird kein Trailing-Stop simuliert.'],
-    ['Reviews & Training, Track Records und Wichtige Posts','Reviews & Training führt zu Lern- und Auswertungshilfen. Track Records öffnet die getrennten Aufzeichnungen für Stocks, Cryptos und TradFi. Wichtige Posts verlinkt deine Tradingregeln und Indikatorbeiträge.','Diese externen Dokumente sind eigenständige Quellen. Die Verlinkung berechnet keine Rendite und macht aus einem Screening keinen dokumentierten Echtgeld-Trade.'],
-  ]},
-  {id:'vergleich', title:'11 · Frühere Scores und separate Kontextanzeigen', intro:'Diese Formeln bleiben als gekennzeichneter Vergleich nachvollziehbar. Die aktuelle Hauptanzeige verwendet die oben erklärte Zustandsmatrix und getrennte Messgrößen.', items:[
-    ['Früherer Market-Regime-Score 0–100','40 % Themenbreite + 30 % Markt-Momentum + 30 % ETF-Themenumfeld. Themenbreite nutzt die feste ursprüngliche Basis von 45 Themen-ETFs über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Markt-Momentum ist der Mittelwert der Anteile der ursprünglichen 8 Markt-ETFs mit positiver 1W-, 1M- und 3M-Rendite. Themenumfeld misst die SPY-Outperformance der 45 Themen über 1M/3M/6M mit 40/30/30.','Die feste Vergleichsbasis verhindert, dass neue Anzeigegruppen rückwirkend den alten Score verändern. Dieser Score ist nicht die aktuelle beschreibende Zustandsanzeige.'],
-    ['Früherer QQQ-Health-Score 0–100','25 % QQQ-Trend + 30 % Nasdaq-Breadth + 20 % MCO + 15 % Summation + 10 % High/Low. Trend vergibt 25 Punkte für Close>EMA10, 25 für Close>EMA20, 20 für EMA10>EMA20, 15 für Close>SMA50 und 15 für Close>SMA200.','Breadth gewichtet den Anteil über EMA10/EMA21/SMA50/SMA200 mit 25/35/25/15. MCO wird über die Standardnormal-Verteilungsfunktion Φ(z) skaliert. Summation nutzt 70 % Φ(z) und 30 % Lage über seiner SMA10. High/Low nutzt den historischen Perzentilrang über 120 Sitzungen. Diese Skalierung ist keine Prognosewahrscheinlichkeit.'],
-    ['Frühere Zustandsgrenzen der 0–100-Scores','Früherer Market Regime: ab 80 STRONG OFFENSIVE, ab 65 OFFENSIVE, ab 45 SELECTIVE, ab 30 DEFENSIVE, darunter RISK OFF. Frühere QQQ Health: ab 70 HEALTHY, ab 55 MIXED, ab 40 FRAGILE, darunter RISK OFF. Diese Schwellen gehören zu den alten gemischten Scores.','Ein alter niedriger Score kann gleichzeitig mit einer beginnenden Verbesserung auftreten. Deshalb zeigt die aktuelle Oberfläche Zustand und Veränderung getrennt.'],
-    ['Globale Tabellen: 1T, 1W, 52W-Hoch und YTD','1T = Schluss gegen vorherigen verfügbaren Schluss. 1W = gegen fünf verfügbare Sitzungen zuvor. 52W-Hoch = Abstand zum höchsten Schluss der letzten 52 Wochen, nicht zum Intraday-Hoch. YTD = Kursveränderung seit dem ersten verfügbaren Schluss des laufenden Jahres.','Diese Kontextdaten werden separat datiert. Die Futures sind Terminkontrakte und nicht die Kassa-Indizes; ihre Roll- und Anpassungslogik unterscheidet sich von Aktien-ETFs.'],
-    ['Fear & Greed und Put/Call Ratio','Falls die Quelle Werte liefert, beschreibt Fear & Greed ein zusammengesetztes Stimmungsmaß von 0 bis 100. Die hier verwendete Put/Call-Quelle liefert ein geglättetes Verhältnis gehandelter Puts zu Calls.','Beides ist eine separate Kontextanzeige und kein Bestandteil des aktuellen Market Regime. Bei nicht aktualisierbarer Quelle steht kein aktueller Wert da.'],
-    ['Was ist noch nicht bewiesen?','Die Zustandsgrenzen sind nachvollziehbare Startparameter. Historische Tests prüfen Verhalten und Datenqualität; sie sind keine Garantie zukünftiger Renditen. Die Abnahme über fünf echte laufende Handelssitzungen ist ein separater Schritt vor einem Deployment.','Ein bestandener Softwaretest belegt korrekte Umsetzung der Regeln. Er belegt keine Überrendite der Regeln.'],
-  ]},
+  {
+    "id": "start",
+    "title": "1 · So gehst du durch das Dashboard",
+    "intro": "Ein Ablauf vom Marktumfeld bis zur einzelnen Position. Die Module beschreiben verschiedene Dinge und ersetzen keine eigene Handelsentscheidung.",
+    "items": [
+      [
+        "Ablauf in sechs Schritten",
+        "1. Überblick: Renditen und Beteiligung lesen. 2. Momentum Regime und Marktbreite: Kursabstände und Veränderungen vergleichen. 3. Relative Stärke: führende und aufholende ETFs suchen. 4. Screener: Aktien und EMA-Nähe prüfen. 5. Chart und Traderechner: Einstieg, Stop und Größe planen. 6. Reviews und Track Records: Entscheidungen dokumentieren.",
+        "Diese Reihenfolge verbindet das Marktumfeld mit der Auswahl und Größe einer einzelnen Position."
+      ],
+      [
+        "Was zeigt jeder Tab?",
+        "Überblick fasst die Kennzahlen zusammen. Momentum Regime zeigt Markt- und QQQ-Kennzahlen gemeinsam. Marktbreite enthält die Beteiligungsindikatoren. Relative Stärke vergleicht ETFs und öffnet deren Bestände. Screener liefert vier Vorauswahlen und ihre Kombination. Traderechner berechnet Positionen. Reviews & Training, Track Records und Wichtige Posts öffnen die zugehörigen Unterlagen.",
+        "FAQ / Tutorial erklärt die Kennzahlen und Bedienelemente. Jeder Tab zeigt sein eigenes Modul."
+      ],
+      [
+        "Farben und leere Werte",
+        "Grün steht bei Zahlen für positive Veränderung, Rot für negative. Eine negative Zahl kann fachlich trotzdem interessant sein, etwa ein Kurs knapp unter EMA20. Ausgewählte Schaltflächen sind neutral; Gelb setzt einzelne Akzente.",
+        "— bedeutet fehlend oder noch nicht berechenbar. Eine echte 0 ist ein gültiger Messwert. Farbe allein ist kein Kauf- oder Verkaufssignal."
+      ]
+    ]
+  },
+  {
+    "id": "daten",
+    "title": "2 · Datenstand, Handelstage und Qualität",
+    "intro": "Immer zuerst das Handelsdatum lesen. Ein Abruf am Sonntag erzeugt keinen neuen US-Aktienschlusskurs.",
+    "items": [
+      [
+        "EOD, Handelsdatum und Abrufzeit",
+        "EOD bedeutet Schlussdaten eines Handelstags. Das Handelsdatum gehört zu den angezeigten Kursen; die Abrufzeit sagt, wann die Daten geladen wurden. An Wochenenden gilt für Aktien der letzte Handelsschluss.",
+        "Aktien- und ETF-Kennzahlen beziehen sich auf denselben US-Handelstag. Krypto und globale Märkte zeigen ihren eigenen Kursstand."
+      ],
+      [
+        "Zeiträume 1T, 1W, 1M, 3M, 6M und 1Y",
+        "T = Handelssitzung, nicht Kalendertag. 1W nutzt 5, 1M 21, 3M 63 und 6M 126 Sitzungen. Ein Chart zeigt bis zu 252 Kerzen.",
+        "Ein 21-Sitzungen-Vergleich benötigt den heutigen Schluss plus den Schluss von vor 21 Sitzungen, also 22 Preise. Feiertage werden übersprungen."
+      ],
+      [
+        "Quellen und Preisbereinigung",
+        "US-Aktien und ETF-Kurse stammen von Massive; Aktiensplits werden berücksichtigt. Dividenden werden hier nicht wiederangelegt: Das sind Kursrenditen, keine Total Returns. Nasdaq-Mitglieder und ihre historischen Zuordnungen bilden die Nasdaq-Breite. ETF-Bestände stammen separat von ETFIQ bzw. den Anbietern; globale Markttabellen von Yahoo Finance.",
+        "Ein Kurs vor einem 2:1-Split wird halbiert, damit der Split keinen künstlichen Kursverlust erzeugt. Ein Split darf nur einmal angewendet werden."
+      ],
+      [
+        "Abdeckung und gültiger Nenner",
+        "Ein Prozentwert verwendet nur Titel mit ausreichender, gültiger Historie. Die Nasdaq-Indikatoren benötigen mindestens 95 % Datenabdeckung ihrer jeweils erforderlichen Mitglieder. Eine Lücke wird nicht als fallende Aktie oder als Null eingesetzt.",
+        "Beispiel: 60 von 100 gültigen Aktien über SMA50 ergeben 60 %. Bei unzureichender Abdeckung wird kein verlässlicher Gesamtwert ausgegeben."
+      ],
+      [
+        "Verschiedene Universen",
+        "Nasdaq-Breite zählt historische Nasdaq-100-Mitglieder; Sektorbreite zählt die 11 US-Sektor-ETFs. Themen-RS vergleicht konfigurierte Themen-ETFs. Der Aktien-Screener verwendet aktive US-gelistete Stammaktien und ADRs mit gültigen Kursen. Das sind bewusst unterschiedliche Grundgesamtheiten.",
+        "Der Themenvergleich bewertet jeden primären ETF einmal. Die Anzahl seiner Fondspositionen verändert die Anzahl seiner Stimmen nicht."
+      ],
+      [
+        "Globale Märkte und Kryptowährungen",
+        "Futures, Europa, Asien, Rohstoffe und Krypto haben eigene Handelszeiten. Deshalb besitzt jede Zeile ihren eigenen Kursstand. Ein Kryptotagesbalken vom heutigen Datum kann noch laufen und wird als vorläufig gekennzeichnet.",
+        "Der Zeitstempel des Abrufs ist kein Beleg für einen gemeinsamen Börsenschluss. Fehlgeschlagene Abrufe bleiben als fehlend sichtbar; alte Preise werden nicht als neu ausgegeben."
+      ]
+    ]
+  },
+  {
+    "id": "chart",
+    "title": "3 · Kurschart und Durchschnitte",
+    "intro": "Alle Linien beziehen sich auf tägliche Schlusskurse. Die Linien messen Trend und Abstand, keine zukünftigen Kurse.",
+    "items": [
+      [
+        "Kerzen OHLC und Volumen",
+        "Open = Eröffnung, High = Tageshoch, Low = Tagestief, Close = Schlusskurs. Der Körper verbindet Open und Close; die Dochte reichen bis High und Low. Das Volumen zählt gehandelte Stücke, keinen Dollarumsatz.",
+        "Die letzte Kerze muss dasselbe Handelsdatum besitzen wie die daneben angezeigten Kennzahlen."
+      ],
+      [
+        "EMA10 und EMA20",
+        "EMA = exponentiell gewichteter Mittelwert. Neuere Schlusskurse erhalten mehr Gewicht: α = 2 / (N + 1). Dabei werden die Gewichte über die vorhandene Historie normalisiert (adjusted EMA). EMA10 reagiert schneller als EMA20.",
+        "Im Ticker-Hover ist EMA10 weiß, EMA20 orange. Die Nasdaq-Breite verwendet für ihre zweite EMA-Reihe EMA21; sie ist nicht identisch mit EMA20."
+      ],
+      [
+        "SMA5, SMA50 und SMA200",
+        "SMA = einfacher Durchschnitt der letzten N Schlusskurse: Summe(Close) / N. SMA50 beschreibt den mittleren, SMA200 den längeren Trend. Ohne N gültige Sitzungen bleibt die Linie offen.",
+        "Kurs 105, SMA50 100: Der Kurs liegt 5 % über SMA50. Die SMA50 im Ticker-Hover ist rot."
+      ],
+      [
+        "Chart-Zeiträume und YTD",
+        "1M, 3M, 6M, YTD und 1Y ändern den angezeigten Ausschnitt. YTD zeigt den Zeitraum ab Jahresbeginn. Der Wechsel berechnet keine neuen Scores und ändert die Screener-Regeln nicht.",
+        "Der Ticker-Hover zeigt einen mittleren Verlauf mit bis zu 126 Sitzungen. Bei Datenlücken wird kein erfundener Verlauf ergänzt."
+      ]
+    ]
+  },
+  {
+    "id": "regime",
+    "title": "4 · Momentum Regime",
+    "intro": "Renditen der Markt-ETFs, Beteiligung der Nasdaq-Aktien und Sektoren sowie Abstände zu gleitenden Durchschnitten.",
+    "items": [
+      [
+        "QQQ und SPY · 1W",
+        "Kursrendite über fünf Handelssitzungen: 100 × (heutiger Schluss / Schluss vor fünf Sitzungen − 1). Beide ETFs werden über denselben Zeitraum verglichen.",
+        "QQQ +2 % und SPY +1 %: QQQ hat in diesem Zeitraum einen Prozentpunkt mehr zugelegt."
+      ],
+      [
+        "Nasdaq über SMA50 und SMA200",
+        "Anteil der Nasdaq-100-Mitglieder, deren Schlusskurs über dem jeweiligen gleitenden Durchschnitt liegt. Jede Aktie zählt gleich viel.",
+        "60 von 100 gültigen Titeln über SMA50 ergeben 60 %. SMA200 verwendet einen längeren Vergleichszeitraum."
+      ],
+      [
+        "Veränderung 5T und 20T in PP",
+        "Aktueller Beteiligungsanteil minus Anteil vor fünf beziehungsweise zwanzig Handelssitzungen. PP steht für Prozentpunkte.",
+        "Ein Anstieg von 30 % auf 40 % sind +10 Prozentpunkte. Diese Zahl beschreibt eine Änderung der Beteiligung, keine Kursrendite."
+      ],
+      [
+        "US-Sektoren über SMA50",
+        "Anteil der elf US-Sektor-ETFs, die über ihrer SMA50 liegen. Jeder Sektor-ETF hat eine Stimme. Die Änderungen werden über fünf und zwanzig Sitzungen angezeigt.",
+        "Acht von elf Sektor-ETFs über SMA50 ergeben 72,7 %. Die Nasdaq-Mitglieder werden daneben als eigener Kreis ausgewiesen."
+      ],
+      [
+        "RSP vs. SPY · 1M",
+        "Kursrendite von RSP über 21 Sitzungen minus Kursrendite von SPY über denselben Zeitraum, in Prozentpunkten. RSP gewichtet die S&P-500-Titel gleich, SPY nach Marktkapitalisierung.",
+        "RSP +3 % und SPY +1 % ergeben +2 PP. Damit lief der gleichgewichtete Korb besser als der kapitalgewichtete."
+      ],
+      [
+        "QQQ-Kursstruktur und Markt-ETFs",
+        "Schlusskurs, EMA10, EMA20, SMA50, SMA200 und ATR14 beschreiben die aktuelle Kurslage. Ein Abstand in Prozent wird als 100 × (Kurs / Durchschnitt − 1) berechnet.",
+        "Kurs 102 und EMA20 100 ergeben +2 %. Negative Abstände liegen unter der Linie. Die Tabelle zeigt die gleichen Abstände auch für SPY, IWM und RSP."
+      ],
+      [
+        "VIX, Fear & Greed und Put/Call",
+        "VIX beschreibt die aus S&P-500-Optionen abgeleitete erwartete Schwankung. Fear & Greed ist ein Stimmungsmaß von 0 bis 100. Put/Call vergleicht das Handelsvolumen von Put- und Call-Optionen.",
+        "Diese Werte sind separate Kontextanzeigen. Ein fehlender Wert wird als — angezeigt; VIX ist weder eine Verlustrendite noch eine Crash-Wahrscheinlichkeit."
+      ],
+      [
+        "Globale Tabellen: 1T, 1W, 52W-Hoch und YTD",
+        "1T vergleicht mit dem vorherigen Schluss, 1W mit fünf verfügbaren Sitzungen zuvor. 52W-Hoch ist der Abstand zum höchsten Schluss der letzten 52 Wochen. YTD vergleicht mit dem ersten verfügbaren Schluss des laufenden Jahres.",
+        "Jede Zeile hat einen eigenen Kursstand. Ein noch laufender Kryptotag wird als vorläufig markiert. Futures sind Terminkontrakte auf den jeweiligen Markt."
+      ]
+    ]
+  },
+  {
+    "id": "breadth",
+    "title": "5 · Marktbreite: alle Indikatoren",
+    "intro": "Diese Seite zeigt die Zusammensetzung hinter dem Index. Historische Nasdaq-Mitgliedschaften helfen, heutige Gewinner nicht rückwirkend in frühere Jahre einzusetzen.",
+    "items": [
+      [
+        "Aktien über wichtigen Durchschnitten",
+        "Für SMA5, EMA10, EMA21, SMA50 und SMA200 jeweils: 100 × Anzahl(Close > Durchschnitt) / Anzahl gültiger Titel. Jede Aktie zählt gleich viel. EMA-Linien starten nach einer Datenlücke neu; lange SMA-Linien brauchen die vollständige Historie.",
+        "70 % über SMA50 heißt, dass 70 % des gültigen Nasdaq-Kreises darüber liegen, nicht dass der Nasdaq 70 % gestiegen ist."
+      ],
+      [
+        "Advances, Declines und McClellan Oscillator",
+        "Advances sind Aktien mit höherem Schluss als am Vortag; Declines solche mit niedrigerem Schluss. Unveränderte zählen in dieser Differenz nicht. Bereinigte Netto-Breite = 1000 × (Advances − Declines) / (Advances + Declines). McClellan = EMA19 dieser Reihe minus EMA39.",
+        "Ein positiver Wert zeigt, dass die jüngere Beteiligung stärker ist als ihr langsamerer Vergleich. Das ist die ratio-adjusted Variante, nicht die rohe Anzahl steigender minus fallender Aktien."
+      ],
+      [
+        "MCO z-Score und σ-Linien",
+        "z = (aktueller MCO − gleitender Mittelwert) / gleitende Standardabweichung. Das Fenster umfasst 200 Sitzungen, mit mindestens 80 verfügbaren Messungen. Die Linien ±1σ und ±2σ sind Abstände zum eigenen historischen Mittel.",
+        "z = −2 bedeutet ungefähr zwei historische Standardabweichungen unter dem Mittel. Daraus folgt keine feste Wahrscheinlichkeit einer Gegenbewegung."
+      ],
+      [
+        "McClellan Summation Index und SMA10",
+        "Der Summation Index summiert die McClellan-Oszillatorwerte im Zeitablauf. Das absolute Niveau hängt vom Startanker der Historie ab. Die Anzeige normalisiert auch diese Reihe als z-Score; die 10-SMA glättet die z-Reihe.",
+        "Steigender Summation Index beschreibt eine anhaltende Verbesserung. Die SMA10 ist eine Signallinie, keine zusätzliche Aktie und kein eigenes Universum."
+      ],
+      [
+        "High/Low Oscillator: 20T-Schlusshochs und -tiefs",
+        "Ein neues Hoch bzw. Tief vergleicht den heutigen Schluss mit den Schlusskurs-Extrema des 20-Sitzungen-Fensters. High/Low = Anzahl neuer Hochs minus Anzahl neuer Tiefs. Die Beschriftung nennt außerdem beide Anzahlen und die gültigen Komponenten.",
+        "12 Hochs und 30 Tiefs ergeben −18. Diese Anzeige verwendet weder 52-Wochen-Hochs noch Intraday-Extrema. Das H/L-Verhältnis im Überblick ist Hochs / Tiefs; bei null Tiefs ist die Division nicht definiert und erscheint als —."
+      ],
+      [
+        "US-Sektoren über SMA50",
+        "Hier wird derselbe Beteiligungsgedanke auf 11 Sektor-ETFs angewendet: XLK, XLC, XLY, XLF, XLI, XLV, XLE, XLB, XLP, XLU und XLRE.",
+        "8 von 11 über SMA50 ergeben 72,7 %. Das misst, wie viele Sektoren teilnehmen; es ist keine Zählung sämtlicher Aktien aller Sektoren."
+      ],
+      [
+        "1M / 3M / Alle und Abdeckung",
+        "Die Schaltflächen ändern nur die sichtbaren historischen Sitzungen. Datum und Messreihen bleiben gemeinsam ausgerichtet. Alle zeigt die vollständige verfügbare Historie des jeweiligen Diagramms.",
+        "Eine Lücke wird als Lücke gezeichnet. Wenn z. B. die SMA200 nur für 96 Mitglieder gültig ist, wird dieser Nenner gesondert genannt."
+      ]
+    ]
+  },
+  {
+    "id": "rs",
+    "title": "6 · Relative Stärke, ETF-Gruppen und Momentum Map",
+    "intro": "Relative Stärke beschreibt einen Vergleich. Ein hoher Rang sagt nicht, dass der absolute Kurs steigen muss.",
+    "items": [
+      [
+        "Alles / US Märkte / Sektoren / Narrative und Themen / Global / Weitere Märkte",
+        "Alles fasst die konfigurierten Gruppen zusammen. US Märkte enthält Markt- und Stil-ETFs; Sektoren die 11 GICS-Sektoren; Narrative und Themen gezielte Branchen und Trends; Global internationale Aktienmärkte; Weitere Märkte etwa Anleihen und Rohstoffe.",
+        "Eine Gruppe besitzt einen primären Referenz-ETF. Zusätzliche Vergleichs-ETFs wie SOXX oder CIBR erzeugen keine weitere Gruppenstimme. Bitcoin, Gold und Silber sind eigene Markt-Exposures, keine erfundenen Aktienkörbe."
+      ],
+      [
+        "Kursrendite und vs. SPY",
+        "Rendite N = 100 × (Close heute / Close vor N Sitzungen − 1). vs. SPY = ETF-Rendite minus SPY-Rendite desselben Fensters in PP.",
+        "ETF −2 %, SPY −8 %: Der ETF hat +6 PP Outperformance, obwohl er absolut gefallen ist."
+      ],
+      [
+        "RS-Rang und RS-Score 40 / 30 / 30",
+        "Für 1M, 3M und 6M werden die Renditen innerhalb der vergleichbaren Gruppe in Perzentilränge umgerechnet. Gleiche Renditen erhalten denselben mittleren Rang. RS-Score = 40 % × RS1M + 30 % × RS3M + 30 % × RS6M.",
+        "Beispiel RS1M 90, RS3M 80, RS6M 70 ergibt 81. Themen werden unter Themen gerankt, Sektoren unter Sektoren. Die Gewichtung bevorzugt den letzten Monat."
+      ],
+      [
+        "Was bedeutet 90 von 100?",
+        "Ein RS-Wert von 90 steht für eine hohe relative Position im verwendeten Vergleichskreis. Er ist keine 90-%-Gewinnwahrscheinlichkeit und kein zukünftiges Renditeziel. Midranks müssen nicht exakt 0 oder 100 erreichen.",
+        "Ein ETF kann seinen hohen Rang halten, obwohl sein Momentum-Wert nahe null liegt. Stabil führend ist etwas anderes als fallend."
+      ],
+      [
+        "RS-Momentum 5T, 20T und Rate pro Tag",
+        "Verglichen wird die Rangposition heute mit der Rangposition vor 5 bzw. 20 Sitzungen, für einen an beiden Zeitpunkten gültigen gemeinsamen Vergleichskreis. Ranggewinn = alte Position minus heutige Position. Rate = Ranggewinn / Anzahl Sitzungen.",
+        "Von Platz 20 auf Platz 10 in 5 Sitzungen ergibt +10 Plätze und +2 Plätze je Sitzung. Das ist eine Rangbewegung, keine Kursrendite und kein Prozentpunkt des RS-Scores."
+      ],
+      [
+        "Momentum Map: Achsen und Quadranten",
+        "X-Achse = 1M-Outperformance gegenüber SPY; Y-Achse = 3M-Outperformance gegenüber SPY, jeweils PP. Leading: beide ≥ 0. Weakening: 3M ≥ 0, 1M < 0. Improving: 3M < 0, 1M ≥ 0. Lagging: beide < 0.",
+        "Rechts oben bedeutet in beiden Fenstern besser als SPY. Rechts unten bedeutet zuletzt besser, über drei Monate noch schwächer. Die Null-Linien trennen diese Fälle."
+      ],
+      [
+        "Bubble-Farbe, Größe und Filter",
+        "Grün: positiver 5T-Ranggewinn; Rot: Rangverlust; neutral: unverändert oder nicht berechenbar. Die Punkte sind gleich groß: Eine Gruppe mit 59 Beständen bekommt keinen größeren RS-Einfluss als eine mit 6. Alle / Steigend / Fallend filtert die sichtbaren Punkte.",
+        "Punkt anklicken öffnet die zugehörige Gruppe. Bei Themen und Sektoren erscheinen dort auch die verfügbaren ETF-Positionen."
+      ],
+      [
+        "Neue ETFs und fehlende Scores",
+        "Für den vollständigen 6M-Vergleich und einen 5T-Rangwechsel werden genügend echte Schlusskurse benötigt. Ein neuer ETF kann schon einen 1M-Wert besitzen, während 6M und Gesamtscore noch fehlen. Für den vollständigen Score mit 5T-Rangwechsel sind mindestens 132 Sitzungen erforderlich.",
+        "Das ist z. B. bei neu gestarteten Produkten möglich. Fehlende Monate werden nicht aus anderen ETFs ergänzt. Der jeweilige Datenstatus nennt die Abdeckung."
+      ],
+      [
+        "Thema anklicken: enthaltene Titel",
+        "Der Klick öffnet den Referenz-ETF, Vergleichsprodukte und die verfügbaren Bestände mit Gewichten, Bestandsdatum und Kursabdeckung. Bestände sind datierte Anbieterinformationen, keine vollständige Liste aller Firmen, die einem Begriff zugeordnet werden könnten.",
+        "Ausländische Listings, Cash und Positionen ohne US-Kurse werden ausgewiesen und nicht in erfundene US-Ticker übersetzt. Ein alter Bestand kann mit neueren ETF-Kursen kombiniert sein; sein eigenes Datum bleibt sichtbar."
+      ],
+      [
+        "RS der enthaltenen Aktien",
+        "Die Aktien-RS im Bestandsdetail ist eine eigene Kennzahl: 20 % für 1M, 35 % für 3M, 30 % für 6M und 15 % für 12M. Bei fehlenden langen Fenstern werden verfügbare Gewichte normiert und die Einschränkung angezeigt.",
+        "Diese Aktien-RS ist nicht der 40/30/30-ETF-Score und nicht zwingend derselbe Rang wie der zeitfensterbezogene Screener-Rang."
+      ]
+    ]
+  },
+  {
+    "id": "screener",
+    "title": "7 · Screener: jede Spalte und jeder Filter",
+    "intro": "Vier feste Vorauswahlen für 1W, 1M, 3M und 6M sowie eine kombinierte, nach Ticker bereinigte Liste. Die Ergebnisse sind Schlusskurs-Screenings.",
+    "items": [
+      [
+        "Gemeinsame Pflichtfilter",
+        "Close > SMA50 UND Close > SMA200. Durchschnittlicher Tagesumsatz 20T ≥ 10 Mio. USD. ADR20 > 4 %. 50-SMA (D) - ATR ext. < 5. Alle Bedingungen müssen erfüllt sein.",
+        "Genau 4 % ADR reicht nicht; genau 10 Mio. USD Umsatz reicht. Fehlende Pflichtwerte schließen einen Titel aus."
+      ],
+      [
+        "RS-Rang > 85 plus Outperformance gegenüber SPY",
+        "Je Zeitraum werden alle Stammaktien und ADRs mit gültiger Rendite gerankt. Der Screener verlangt Rang > 85 und Rendite minus SPY > 0. Der Aktienrang verwendet die vorhandene Sortierkonvention mit Ticker als Gleichstandsauflösung.",
+        "Ein hoher Rang allein genügt nicht, wenn die Aktie SPY im selben Fenster nicht schlägt. 85 ist ein Perzentilwert, kein Kursgewinn von 85 %."
+      ],
+      [
+        "1W, 1M, 3M, 6M und Alle kombiniert",
+        "Die Zeiträume entsprechen 5, 21, 63 und 126 Sitzungen. Alle kombiniert vereinigt die vier Trefferlisten und führt jeden Ticker einmal. Die Spalte Treffer nennt die erfüllten Fenster. Für Sortierung und SPY-Vergleich der Kombination dient der beste passende Zeitrahmen.",
+        "Eine Aktie, die 1M und 3M erfüllt, erscheint einmal mit zwei Markierungen. Die Kombination verlangt nicht, dass alle vier Fenster erfüllt sind."
+      ],
+      [
+        "Ticker / Unternehmen und Kurs USD",
+        "Ticker ist das Börsenkürzel, Unternehmen der Referenzname; Kurs USD ist der letzte gültige Tagesschluss. Der Hover über einen Ticker zeigt echte tägliche Kerzen sowie EMA10 weiß, EMA20 orange und SMA50 rot.",
+        "Der Hover dient der visuellen Prüfung. Der Chart zeigt den Kursverlauf bis zum Handelsdatum der Ergebnisliste."
+      ],
+      [
+        "Ø Umsatz 20T / ADTV20",
+        "Durchschnitt der letzten 20 gültigen Tageswerte: gehandelte Stückzahl × Tages-VWAP. VWAP ist der volumengewichtete mittlere Tagespreis. Ergebnis in USD pro Tag.",
+        "10 Mio. USD Umsatz sind nicht 10 Mio. gehandelte Aktien. Fehlt in einem benötigten Tag der VWAP, wird der Filterwert nicht aus einem Schlusskurs geschätzt."
+      ],
+      [
+        "ADR20: tägliche Schwankungsbreite",
+        "ADR20 = Durchschnitt über 20 Sitzungen von 100 × (Tageshoch / Tagestief − 1). Das misst die durchschnittliche Intraday-Spanne relativ zum Tagestief.",
+        "Tageshoch 104 und Tagestief 100 ergeben für diesen Tag 4 %. ADR ist nicht identisch mit ATR, Rendite oder maximalem Verlust."
+      ],
+      [
+        "Abstand EMA10 und Abstand EMA20",
+        "Abstand = 100 × (Close / EMA − 1). Positiv bedeutet über dem EMA, negativ darunter. Die beiden Spalten verwenden den jeweiligen 10er bzw. 20er EMA.",
+        "Close 98, EMA20 100 ergibt −2 %. Die rote Zahl beschreibt die Lage unter der Linie."
+      ],
+      [
+        "Kästchen für EMA-Nähe: ±4 %",
+        "Optionaler Zusatzfilter auf die vorhandenen Treffer: EMA10, EMA20 oder einer von beiden. Nähe gilt einschließlich −4 % und +4 %. Ohne Häkchen ist der Filter aus.",
+        "Das Häkchen verändert weder die ursprüngliche RS-Berechnung noch die Regeln des nächtlichen Screeners. Es verkleinert nur die angezeigte Ergebnisliste."
+      ],
+      [
+        "50-SMA (D) - ATR ext.",
+        "True Range = Maximum aus High−Low, |High−Vortagsschluss| und |Low−Vortagsschluss|. ATR14 ist hier der einfache Mittelwert der letzten 14 True Ranges. ATR% = 100 × ATR14 / Close, auf 3 Stellen gerundet. Angezeigte Extension = [100 × (Close−SMA50) / SMA50] / ATR%, auf 2 Stellen gerundet.",
+        "Beispiel Close 110, SMA50 100 und ATR14 2: Abstand zur SMA = 10 %, ATR% = 1,818 %, Extension ≈ 5,50. Die bestehende Formel normiert Prozentabstände; sie ist nicht exakt (Close−SMA50) / ATR14 und verwendet keine Wilder-Glättung."
+      ],
+      [
+        "RVOL50, falls im Detail angezeigt",
+        "Heutiges Stückvolumen / durchschnittliches Stückvolumen der vorherigen 50 Sitzungen; der heutige Tag gehört nicht zum Vergleichsdurchschnitt.",
+        "RVOL 2 entspricht dem Doppelten des Vergleichsvolumens. RVOL ist aktuell kein zusätzlicher Pflichtfilter der vier festen Screenings."
+      ],
+      [
+        "Suche, Sortierung, Treffer und CSV",
+        "Suche und Filter wirken auf die berechneten Listen. Tabellenköpfe sortieren die Darstellung; Treffer zählt die momentan sichtbaren Aktien. Der CSV-Export übernimmt die aktuelle Auswahl und Sortierung.",
+        "Eine geänderte Ansicht löst keinen neuen Datenabruf und kein neues historisches Screening aus."
+      ]
+    ]
+  },
+  {
+    "id": "calculator",
+    "title": "8 · Traderechner, Reviews und Track Records",
+    "intro": "Der Rechner übersetzt deinen Plan in Stückzahlen. Er kennt weder deine Kontodeckung noch zukünftige Ausführungskurse.",
+    "items": [
+      [
+        "Kontogröße EUR und Risiko %",
+        "Risikobudget in EUR = Kontogröße × Risiko% / 100. Beispiel: 100.000 EUR und 0,5 % ergeben 500 EUR Budget. Die Richtung kann Long oder Short sein.",
+        "Das Budget ist eine Rechengröße. Gaps und Slippage können den tatsächlichen Verlust über einen geplanten Stop hinaus erhöhen."
+      ],
+      [
+        "Einstieg, anfänglicher Stop und Währung",
+        "Risiko pro Aktie = |Einstieg−Stop| in Kurswährung. Long: Stop unter Einstieg; Short: Stop darüber. Bei USD-Notierung bedeutet der Wechselkurs USD je 1 EUR. EUR-Kurse benötigen keinen Umrechnungsfaktor.",
+        "Einstieg 150 USD, Stop 142,50 USD: 7,50 USD Basisrisiko je Aktie. Bei EUR/USD 1,10 entsprechen 500 EUR Budget 550 USD."
+      ],
+      [
+        "Stückzahl, Positionswert und Kontoanteil",
+        "Stückzahl = abrunden(Budget EUR × Währungsfaktor / Basisrisiko je Aktie). Positionswert = Stückzahl × Einstieg in Kurswährung. Kontoanteil = umgerechneter Positionswert / Kontogröße.",
+        "Mit 550 USD Budget und 7,50 USD Basisrisiko ergeben sich 73 Aktien. Die Risikoformel prüft keine verfügbare Liquidität und setzt keinen maximalen Kontoanteil durch."
+      ],
+      [
+        "Ein Stop oder zwei Stops",
+        "Ein Stop: alle Stücke am anfänglichen Stop. Zwei Stops: die abgerundete Hälfte am halben Stop-Abstand; der Rest am vollen Stop-Abstand. Das angezeigte Risiko am Stop-System summiert die Verluste dieser Teilpositionen.",
+        "Die Stückzahl wird weiterhin mit dem vollen Basisrisiko berechnet. Bei zwei Stops fällt deshalb das geplante Gesamtrisiko niedriger aus als das ursprüngliche Budget."
+      ],
+      [
+        "1R, 2R, 3R, 5R und 10R",
+        "R ist der volle Abstand zwischen Einstieg und anfänglichem Stop. Long-Ziel = Einstieg + R-Multiplikator × Basisrisiko; Short-Ziel entsprechend minus. Der angezeigte Gewinn unterstellt, dass sämtliche Stücke das Ziel erreichen.",
+        "1R ist beim Zwei-Stop-System nicht automatisch gleich dem dort angezeigten gesamten Stop-System-Risiko. Ein Short-Ziel unter oder bei null ist nicht erreichbar. Es wird kein Trailing-Stop simuliert."
+      ],
+      [
+        "Reviews & Training, Track Records und Wichtige Posts",
+        "Reviews & Training führt zu Lern- und Auswertungshilfen. Track Records öffnet die getrennten Aufzeichnungen für Stocks, Cryptos und TradFi. Wichtige Posts verlinkt deine Tradingregeln und Indikatorbeiträge.",
+        "Diese externen Dokumente sind eigenständige Quellen. Die Verlinkung berechnet keine Rendite und macht aus einem Screening keinen dokumentierten Echtgeld-Trade."
+      ]
+    ]
+  }
 ];
 
 export function normalize(value){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss');}
@@ -124,7 +365,7 @@ if(typeof document!=='undefined'){
     const day=overview.meta.as_of_date,version=overview.meta.eod_version;
     if([etfs,screen].some(d=>d.meta.as_of_date!==day||d.meta.eod_version!==version))throw Error('Abweichender Datenstand');
     const d=overview.diagnostics,fmt=(v,places=1)=>Number.isFinite(v)?v.toLocaleString('de-DE',{maximumFractionDigits:places}):'—';
-    document.getElementById('faqDataDate').textContent=`US-Schlussdaten: ${day} · gemeinsame Datenversion geprüft`;
-    document.getElementById('faqLive').innerHTML=[['Market Regime',d?.regime.label],['QQQ-Schluss',`${fmt(d?.qqq.close,2)} USD`],['Nasdaq über SMA50',`${fmt(d?.nasdaq_participation.sma50_pct)} %`],['Veränderung 5T',`${fmt(d?.nasdaq_participation.delta_5_pp)} PP`],['Themen mit Score',`${etfs.scoring_coverage?.ready_themes??'—'} / ${etfs.scoring_coverage?.total_themes??'—'}`],['Screener kombiniert',`${screen.union.count} Titel`]].map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value??'—')}</dd></div>`).join('');
+    document.getElementById('faqDataDate').textContent=`Daten: ${day}`;
+    document.getElementById('faqLive').innerHTML=[['QQQ · 1W',`${d?.qqq.return_5_pct>0?'+':''}${fmt(d?.qqq.return_5_pct)} %`],['QQQ-Schluss',`${fmt(d?.qqq.close,2)} USD`],['Nasdaq über SMA50',`${fmt(d?.nasdaq_participation.sma50_pct)} %`],['Veränderung 5T',`${fmt(d?.nasdaq_participation.delta_5_pp)} PP`],['Themen mit Score',`${etfs.scoring_coverage?.ready_themes??'—'} / ${etfs.scoring_coverage?.total_themes??'—'}`],['Screener kombiniert',`${screen.union.count} Titel`]].map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value??'—')}</dd></div>`).join('');
   }).catch(()=>{document.getElementById('faqDataDate').textContent='Aktuelle Beispiele nicht verfügbar. Die Methodik-Erklärungen bleiben nutzbar.';});
 }

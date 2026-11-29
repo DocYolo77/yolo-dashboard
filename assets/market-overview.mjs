@@ -1,5 +1,4 @@
-import {momentumLabel} from './market-diagnostics.mjs?v=20261128e';
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261128e';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261129b';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -49,7 +48,7 @@ function miniChart(id, values, dates, bars=false, percent=false) {
 function priceChart(data, range) {
   const bars=selectBars(data.qqq_chart?.bars ?? [],range,data.meta.as_of_date);
   document.querySelectorAll('[data-range]').forEach(b=>{b.classList.toggle('selected',b.dataset.range===range);b.setAttribute('aria-pressed',String(b.dataset.range===range));});
-  if(!bars.length){empty('priceChart','QQQ-Kurshistorie noch nicht verfügbar','Für diesen Datenstand wurde noch keine QQQ-Kurshistorie bereitgestellt.');text('priceCaption','Kursangabe oben aus dem bestehenden Markt-Snapshot');return;}
+  if(!bars.length){empty('priceChart','Keine Kursdaten verfügbar','');text('priceCaption','');return;}
   const latest=bars.at(-1);
   $('legend').innerHTML=Object.entries(colors).map(([key,color])=>`<span style="--line:${color}">${key.toUpperCase()} ${format(latest[key],2)}</span>`).join('');
   const prices=bars.flatMap(b=>[b.h,b.l,...Object.keys(colors).map(k=>b[k])]).filter(finite);
@@ -63,7 +62,7 @@ function priceChart(data, range) {
     return marks;
   });
   $('priceChart').querySelector('svg').setAttribute('aria-label',`QQQ Tageskerzen mit Volumen und vier gleitenden Durchschnitten, ${bars[0].date} bis ${latest.date}`);
-  text('priceCaption',`${bars[0].date} – ${latest.date} · ${bars.length} Sitzungen · OHLCV, splitbereinigt · Werte beim Überfahren`);
+  text('priceCaption',`${bars[0].date} – ${latest.date} · ${bars.length} Sitzungen`);
 }
 function rows(id, items, render, columns=3) {
   $(id).innerHTML=items.length?items.map(render).join(''):`<tr><td colspan="${columns}" class="muted">Keine passenden Daten vorhanden.</td></tr>`;
@@ -72,20 +71,16 @@ export function renderOverview(data) {
   const {regime:r,health:h,nasdaq:n,breadth:b}=data;
   const diagnostic=data.diagnostics;
   const date=new Date(`${data.meta.as_of_date}T12:00:00Z`).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
-  text('dataStatus',`Daten: ${date} · ${data.meta.eod_pinned?'EOD-Version':'bestehender Datenstand'}`);
-  text('notice', data.meta.eod_pinned ? 'QQQ-Kurshistorie verfügbar. Die übrigen Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.' : 'QQQ-Kurshistorie noch nicht verfügbar. Die Marktindikatoren sind noch nicht vollständig auf denselben Handelstag abgestimmt.');
+  text('dataStatus',`Daten: ${date} · EOD`);
+  text('notice','Einige Marktdaten sind nicht verfügbar.');
   $('notice').hidden=data.meta.session_synchronized === true;
-  colored('regimeState',diagnostic?.regime.label??'Nicht verfügbar','regime-state');
-  details('regimeDetails',[['SPY-Trend',diagnostic?.spy.label??'—'],['US-Sektoren > SMA50',pct(diagnostic?.sectors.above_sma50_pct)],['Nasdaq · 5T',signed(diagnostic?.nasdaq_participation.delta_5_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_5_pp)]]);
-  colored('healthScore',diagnostic?.qqq.label??'Nicht verfügbar','diagnostic-state');
-  colored('healthState',diagnostic?diagnostic.nasdaq_participation.level+' · '+diagnostic.nasdaq_participation.direction:'Daten fehlen','badge');
-  details('healthDetails',[['Über SMA50',pct(diagnostic?.nasdaq_participation.sma50_pct)],['Veränderung 5T',signed(diagnostic?.nasdaq_participation.delta_5_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_5_pp)],['Veränderung 20T',signed(diagnostic?.nasdaq_participation.delta_20_pp)+' PP',deltaTone(diagnostic?.nasdaq_participation.delta_20_pp)]]);
-  text('healthDataNote',h.data_quality?.note?(n.meta?.historical_membership_reconstructed?'Historische Mitgliederwechsel berücksichtigt · Trend und Beteiligung getrennt.':`Nasdaq-Liste: ${data.nasdaq?.meta?.membership_as_of??'—'} · historische Mitgliedswechsel nicht abgebildet.`):'');
-  $('healthDataNote').title=h.data_quality?.note??'';
-  colored('breadthScore',pct(b.above_sma50),'');
-  details('breadthDetails',[['NDX Hochs',format(n.new_highs,0),'positive'],['NDX Tiefs',format(n.new_lows,0),'negative'],['H/L-Verhältnis',n.new_lows>0?format(n.new_highs/n.new_lows,2):'—']]);
-  colored('mcoScore',momentumLabel(diagnostic?.momentum),'diagnostic-state');
-  details('mcoDetails',[['Erfasste Auswahlen',String(diagnostic?.momentum.archive_cohorts??0)],['Beobachtung 5T',diagnostic?.momentum.horizons?.['5']?.status==='ready'?'Verfügbar':'Noch offen'],['Beobachtung 21T',diagnostic?.momentum.horizons?.['21']?.status==='ready'?'Verfügbar':'Noch offen']]);
+  const part=diagnostic?.nasdaq_participation;
+  colored('momentumValue',signed(diagnostic?.qqq.return_5_pct)+' %',deltaTone(diagnostic?.qqq.return_5_pct));
+  details('momentumDetails',[['SPY · 1W',signed(diagnostic?.spy.return_5_pct)+' %',deltaTone(diagnostic?.spy.return_5_pct)],['QQQ · Abstand EMA20',signed(h.price_structure?.dist_ema20_pct)+' %',deltaTone(h.price_structure?.dist_ema20_pct)],['RSP vs. SPY · 1M',signed(diagnostic?.rsp_vs_spy_1m_pp)+' PP',deltaTone(diagnostic?.rsp_vs_spy_1m_pp)]]);
+  colored('breadthScore',pct(part?.sma50_pct),'');
+  details('breadthDetails',[['Über SMA200',pct(part?.sma200_pct)],['5T',signed(part?.delta_5_pp)+' PP',deltaTone(part?.delta_5_pp)],['20T',signed(part?.delta_20_pp)+' PP',deltaTone(part?.delta_20_pp)]]);
+  colored('sectorScore',pct(diagnostic?.sectors.above_sma50_pct),'');
+  details('sectorDetails',[['Sektoren',String(diagnostic?.sectors.total??'—')],['5T',signed(diagnostic?.sectors.delta_5_pp)+' PP',deltaTone(diagnostic?.sectors.delta_5_pp)],['20T',signed(diagnostic?.sectors.delta_20_pp)+' PP',deltaTone(diagnostic?.sectors.delta_20_pp)]]);
   text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
   const structure=[['Über EMA10 · Nasdaq 100',pct(n.kma_now?.ema10)],['Über EMA21 · Nasdaq 100',pct(n.kma_now?.ema21)],['Über SMA50 · Nasdaq 100',pct(n.kma_now?.sma50)],['Über SMA200 · Nasdaq 100',pct(n.kma_now?.sma200)],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
   $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
@@ -100,16 +95,13 @@ export function renderOverview(data) {
   drawCharts();
   document.querySelectorAll('[data-range]').forEach(button=>{button.disabled=!data.qqq_chart?.bars?.length;button.addEventListener('click',()=>{activeRange=button.dataset.range;priceChart(data,activeRange);});});
   window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawCharts,100);});
-  text('source',`${data.meta.source} · Markt-Snapshot aktualisiert: ${data.meta.snapshot_updated_at ?? 'unbekannt'}`);
 }
 if(typeof document!=='undefined') {
-  $('help').addEventListener('click',()=>$('methodDialog').showModal());
   fetch('data/market_overview.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(payload=>{
-    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.scoring_coverage.ready_themes}/${etfs.scoring_coverage.total_themes} Themen mit auswertbarem Score · ${etfs.meta.ready_histories}/${etfs.meta.product_count} ETF-Historien`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="5">ETF-Daten nicht verfügbar.</td></tr>';});}
+    try{renderOverview(payload);fetchMonitor().then(etfs=>{renderSummary(etfs,$('narratives'));text('etfSummaryStatus',`Stand ${etfs.meta.as_of_date} · ${etfs.scoring_coverage.ready_themes}/${etfs.scoring_coverage.total_themes} Themen mit auswertbarem Score`);}).catch(()=>{$('narratives').innerHTML='<tr><td colspan="5">ETF-Daten nicht verfügbar.</td></tr>';});}
     catch(error){console.error('Market Overview rendering failed',error);text('notice','Die Daten wurden geladen, konnten aber nicht vollständig dargestellt werden. Bitte die Seite neu laden.');$('notice').hidden=false;}
   },()=>{
-    text('dataStatus','Daten nicht verfügbar');text('notice','Market Overview konnte nicht geladen werden. Bitte den lokalen Datenstand neu bauen und die Seite erneut laden.');$('notice').hidden=false;
+    text('dataStatus','Daten nicht verfügbar');text('notice','Market Overview konnte nicht geladen werden. Bitte die Seite erneut laden.');$('notice').hidden=false;
     for(const id of ['priceChart','breadthChart','mcoChart'])empty(id,'Daten nicht verfügbar','Der Datenabruf ist fehlgeschlagen.');
-    text('healthState','Nicht verfügbar');
   });
 }
