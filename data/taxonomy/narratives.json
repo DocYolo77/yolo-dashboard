@@ -258,7 +258,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": true
+          "active_eligible": false
         },
         "ARM": {
           "role": "core",
@@ -751,6 +751,17 @@
           "reason": "TSMC is the world's largest dedicated semiconductor foundry, manufacturing chips for fabless semiconductor companies - core semiconductor manufacturing business.",
           "added_at": "2026-11-21",
           "last_reviewed_at": "2026-11-21",
+          "active_eligible": true,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
+        },
+        "CRUS": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 80,
+          "reason": "Cirrus Logic designs and supplies audio and mixed-signal semiconductor components used in smartphones, PCs, and other electronics.",
+          "added_at": "2026-12-01",
+          "last_reviewed_at": "2026-12-01",
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
@@ -1758,7 +1769,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": false
+          "active_eligible": true
         },
         "TEAM": {
           "role": "core",
@@ -2482,7 +2493,7 @@
           "reason": "GoDaddy provides an integrated cloud platform (domains, hosting, websites, commerce tools) monetized via subscriptions/recurring services to SMBs, functioning economically as a SaaS/cloud platform business rather than pure IT integration services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -3710,7 +3721,7 @@
           "reason": "BILL Holdings provides SaaS-based payments, spend and expense management software for businesses, a fintech/software hybrid; fintech captures the payments focus best.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6222,7 +6233,7 @@
           "reason": "Gold mining company operating multiple mines across Canada, Mexico, Finland, Australia.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6255,7 +6266,7 @@
           "reason": "South African gold mining company engaged in surface gold tailings retreatment and extraction.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7194,7 +7205,7 @@
           "reason": "Manufactures filtration products for on-highway and off-highway commercial vehicles, a components supplier to OEMs.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -7303,7 +7314,7 @@
           "reason": "AGCO manufactures agricultural machinery (tractors, equipment) under Fendt, Massey Ferguson, Valtra brands - a farm equipment manufacturer best captured by industrial/specialty vehicle machinery, with secondary agriculture exposure.",
           "added_at": "2026-10-29",
           "last_reviewed_at": "2026-10-29",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8178,7 +8189,7 @@
           "reason": "Parsons provides technology-driven engineering and technical services to defense, intelligence, and critical infrastructure markets, matching construction/engineering services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -8748,7 +8759,7 @@
           "reason": "ITT designs and manufactures pumps, fluid handling and engineered industrial products (SIC pumps & pumping equipment) serving diverse industrial end markets, fitting broad industrial machinery classification.",
           "added_at": "2026-11-27",
           "last_reviewed_at": "2026-11-27",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -9017,7 +9028,7 @@
           "reason": "Moelis is an independent investment bank providing strategic and financial advisory services, matching this narrative.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -9914,7 +9925,7 @@
           "reason": "TFI International provides LTL, truckload and logistics transportation services across North America, matching the trucking/freight logistics narrative directly.",
           "added_at": "2026-11-17",
           "last_reviewed_at": "2026-11-17",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -10001,7 +10012,7 @@
           "reason": "TPG is a large alternative asset management firm investing across private equity, credit, real estate and other alternative strategies, directly matching the alternative asset management narrative.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10874,7 +10885,7 @@
           "reason": "Louisiana-Pacific produces oriented strand board and engineered wood siding for residential construction and remodeling, fitting the building products manufacturing narrative.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -11050,7 +11061,7 @@
           "reason": "Griffon manufactures garage doors and rolling steel doors for residential/commercial building markets, fitting the building products manufacturing narrative.",
           "added_at": "2026-11-24",
           "last_reviewed_at": "2026-11-24",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -11878,7 +11889,7 @@
           "reason": "Wendy's is a quick-service restaurant franchisor/operator; while technically QSR rather than fast-casual, it is the closest existing restaurant category in the catalog given no dedicated QSR/quick-service narrative exists.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -12566,7 +12577,7 @@
           "reason": "Factory-built housing company producing manufactured and modular homes for residential markets.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -12936,7 +12947,7 @@
           "reason": "Afya is a Brazilian medical and health sciences education group operating undergraduate programs and content; closest existing narrative is education content/publishing/higher-ed services.",
           "added_at": "2026-10-26",
           "last_reviewed_at": "2026-10-26",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13044,7 +13055,7 @@
           "reason": "World's largest online travel agency offering hotel, flight, rental car and package booking services.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -13098,7 +13109,7 @@
           "reason": "Lionsgate Studios is a motion picture and television production studio aligned with STARZ streaming platform, fitting the media & entertainment conglomerate narrative.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13639,7 +13650,7 @@
           "reason": "Valero is one of the largest independent petroleum refiners, operating refineries converting crude oil into transportation fuels.",
           "added_at": "2026-09-29",
           "last_reviewed_at": "2026-09-29",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14221,6 +14232,17 @@
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
+        },
+        "CALM": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 75,
+          "reason": "Cal-Maine Foods is the largest producer/marketer of shell eggs in the US, an agricultural food production company closely related to poultry processing supply chain.",
+          "added_at": "2026-12-01",
+          "last_reviewed_at": "2026-12-01",
+          "active_eligible": true,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
         }
       }
     },
@@ -14402,7 +14424,7 @@
           "reason": "Matador Resources is an independent E&P company focused on oil and natural gas shale plays in the US.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15686,7 +15708,7 @@
           "reason": "Teekay Tankers operates a fleet of medium-sized oil tankers providing seaborne transportation of crude oil, directly matching the Crude Oil Tanker Shipping narrative.",
           "added_at": "2026-10-29",
           "last_reviewed_at": "2026-10-29",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15803,7 +15825,7 @@
           "reason": "Bright Horizons provides employer-sponsored child care and workforce education services, a distinct business model not covered by existing catalog entries.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -16302,7 +16324,7 @@
           "reason": "TriNet explicitly operates as a PEO providing co-employment HR solutions to small and medium businesses, bundling payroll, benefits, workers' comp/risk mitigation, and compliance - this matches the PEO/HR Outsourcing narrative definition almost verbatim.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -16418,7 +16440,7 @@
           "reason": "Zebra Technologies is explicitly described as the largest provider of automatic identification and data capture (AIDC) technology, including barcode printers/scanners, mobile computers, and workflow optimization software for retail, logistics, manufacturing and healthcare - a verbatim match to the AIDC Technology narrative.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }

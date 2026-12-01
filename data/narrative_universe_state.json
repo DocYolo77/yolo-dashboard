@@ -1,23 +1,24 @@
 {
-  "as_of_date": "2026-11-28",
-  "eligible_count": 924,
-  "classified_eligible_count": 844,
-  "coverage_pct": 91.3,
+  "as_of_date": "2026-12-01",
+  "eligible_count": 910,
+  "classified_eligible_count": 836,
+  "coverage_pct": 91.9,
   "entered": [
     "ATHM",
-    "BBY",
-    "BKE",
+    "BIP",
     "BRSL",
     "BZ",
-    "CACC",
+    "CALM",
     "CARG",
     "CBRL",
     "CENTA",
     "CHA",
     "CLBT",
     "CLVT",
+    "CODI",
     "CRCT",
     "CRSR",
+    "CRUS",
     "CSW",
     "CXT",
     "DAR",
@@ -34,29 +35,25 @@
     "ETN",
     "FG",
     "FIVE",
-    "FOX",
+    "FOXA",
     "FRHC",
     "GBX",
+    "GEF",
     "GEL",
     "GIL",
     "GLP",
     "GLXY",
-    "GME",
     "GOLD",
     "GPGI",
-    "HAPN",
     "HBNB",
     "HLMN",
     "IEP",
-    "IVZ",
     "KC",
     "LQDT",
     "MAAS",
-    "MATX",
     "MMS",
     "MPT",
     "MRX",
-    "MYE",
     "MZTI",
     "NCLH",
     "NIQ",
@@ -73,13 +70,11 @@
     "PLPC",
     "PRSU",
     "RAL",
-    "RHI",
     "RHLD",
     "SBSW",
     "SGI",
     "SIG",
     "SKM",
-    "SKYW",
     "SLVM",
     "SONO",
     "SPB",
@@ -87,53 +82,51 @@
     "STGW"
   ],
   "reentered": [
-    "ASML",
-    "KYIV"
-  ],
-  "exited": [
-    "APG",
-    "APO",
-    "ARE",
-    "ARES",
+    "AFYA",
     "ATMU",
-    "CHRD",
-    "CMC",
-    "CRH",
-    "CRM",
-    "CSL",
-    "EXP",
-    "FLS",
-    "FSS",
-    "GDRX",
-    "GLIBA",
-    "HGTY",
-    "HGV",
     "ITT",
     "LION",
-    "LKQ",
-    "LPLA",
-    "MHK",
-    "OSK",
-    "SARO",
-    "SWK",
-    "VET",
-    "WDAY"
+    "MTDR",
+    "TNK",
+    "WDAY",
+    "WEN"
+  ],
+  "exited": [
+    "AEM",
+    "AGCO",
+    "ASML",
+    "BFAM",
+    "BILL",
+    "BKNG",
+    "DRD",
+    "GDDY",
+    "GFF",
+    "LPX",
+    "MC",
+    "PSN",
+    "SKY",
+    "TFII",
+    "TNET",
+    "TPG",
+    "VLO",
+    "ZBRA"
   ],
   "newly_classified": [
     "ATHM",
-    "BBY",
-    "BKE",
+    "BIP",
     "BRSL",
     "BZ",
-    "CACC",
+    "CALM",
     "CARG",
     "CBRL",
     "CENTA",
     "CHA",
     "CLBT",
     "CLVT",
+    "CODI",
     "CRCT",
     "CRSR",
+    "CRUS",
     "CSW",
     "CXT",
     "DAR",
@@ -150,29 +143,25 @@
     "ETN",
     "FG",
     "FIVE",
-    "FOX",
+    "FOXA",
     "FRHC",
     "GBX",
+    "GEF",
     "GEL",
     "GIL",
     "GLP",
     "GLXY",
-    "GME",
     "GOLD",
     "GPGI",
-    "HAPN",
     "HBNB",
     "HLMN",
     "IEP",
-    "IVZ",
     "KC",
     "LQDT",
     "MAAS",
-    "MATX",
     "MMS",
     "MPT",
     "MRX",
-    "MYE",
     "MZTI",
     "NCLH",
     "NIQ",
@@ -189,13 +178,11 @@
     "PLPC",
     "PRSU",
     "RAL",
-    "RHI",
     "RHLD",
     "SBSW",
     "SGI",
     "SIG",
     "SKM",
-    "SKYW",
     "SLVM",
     "SONO",
     "SPB",
@@ -209,7 +196,7 @@
       "reason": "low_confidence_primary"
     },
     {
-      "ticker": "BBY",
+      "ticker": "BIP",
       "reason": "low_confidence_primary"
     },
     {
@@ -218,10 +205,6 @@
     },
     {
       "ticker": "BZ",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CACC",
       "reason": "low_confidence_primary"
     },
     {
@@ -246,6 +229,10 @@
     },
     {
       "ticker": "CLVT",
+      "reason": "low_confidence_primary"
+    },
+    {
+      "ticker": "CODI",
       "reason": "low_confidence_primary"
     },
     {
@@ -321,7 +308,7 @@
       "reason": "low_confidence_primary"
     },
     {
-      "ticker": "FOX",
+      "ticker": "FOXA",
       "reason": "low_confidence_primary"
     },
     {
@@ -330,6 +317,10 @@
     },
     {
       "ticker": "GBX",
+      "reason": "low_confidence_primary"
+    },
+    {
+      "ticker": "GEF",
       "reason": "low_confidence_primary"
     },
     {
@@ -349,10 +340,6 @@
       "reason": "low_confidence_primary"
     },
     {
-      "ticker": "GME",
-      "reason": "low_confidence_primary"
-    },
-    {
       "ticker": "GOLD",
       "reason": "low_confidence_primary"
     },
@@ -361,164 +348,140 @@
       "reason": "low_confidence_primary"
     },
     {
-      "ticker": "HAPN",
-      "reason": "llm_call_failed"
-    },
-    {
       "ticker": "HBNB",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "HLMN",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "IEP",
-      "reason": "llm_call_failed"
-    },
-    {
-      "ticker": "IVZ",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "KC",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "LQDT",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "MAAS",
-      "reason": "llm_call_failed"
-    },
-    {
-      "ticker": "MATX",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "MMS",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "MPT",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "MRX",
-      "reason": "llm_call_failed"
-    },
-    {
-      "ticker": "MYE",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "MZTI",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NCLH",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NIQ",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NN",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NOVT",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NPO",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NTCT",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "NVT",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "OCTV",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "OPRA",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "P",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "PAM",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "PLBL",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "PLPC",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "PRSU",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "RAL",
-      "reason": "llm_call_failed"
-    },
-    {
-      "ticker": "RHI",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "RHLD",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SBSW",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SGI",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SIG",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SKM",
-      "reason": "llm_call_failed"
-    },
-    {
-      "ticker": "SKYW",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SLVM",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SONO",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "SPB",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "STC",
-      "reason": "llm_call_failed"
+      "reason": "low_confidence_primary"
     },
     {
       "ticker": "STGW",
@@ -526,15 +489,12 @@
     }
   ],
   "classification_errors": [
-    "Batch 2 (HAPN..STC): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
-    "Retry-Runde 1 Batch (ATHM..HAPN): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
-    "Retry-Runde 1 Batch (HBNB..STGW): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
-    "Retry-Runde 2 Batch (ATHM..HAPN): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
-    "Retry-Runde 2 Batch (HBNB..STGW): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array"
+    "Batch 1 (ATHM..GOLD): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
+    "Retry-Runde 2 Batch (ATHM..HBNB): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array"
   ],
-  "eligible_with_active_narrative": 689,
-  "eligible_without_active_narrative": 235,
-  "active_narrative_coverage_pct": 74.6,
+  "eligible_with_active_narrative": 685,
+  "eligible_without_active_narrative": 225,
+  "active_narrative_coverage_pct": 75.3,
   "active_narrative_count": 53,
   "undersized_narrative_count": 110
 }
