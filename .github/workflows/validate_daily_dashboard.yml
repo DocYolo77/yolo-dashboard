@@ -1,0 +1,42 @@
+name: Validate daily dashboard pipeline
+
+on:
+  push:
+    branches: [phase-3/fixed-screeners]
+    paths:
+      - 'scripts/run_daily_dashboard.py'
+      - 'scripts/run_nightly_screeners.py'
+      - 'scripts/refresh_market_context.py'
+      - 'tests/test_daily_dashboard.py'
+      - 'requirements-daily.txt'
+      - 'requirements-eod.txt'
+      - '.github/workflows/*daily*'
+      - '.github/workflows/nightly_fixed_screeners.yml'
+  pull_request:
+    paths:
+      - 'scripts/run_daily_dashboard.py'
+      - 'scripts/run_nightly_screeners.py'
+      - 'scripts/refresh_market_context.py'
+      - 'tests/test_daily_dashboard.py'
+      - 'requirements-daily.txt'
+      - 'requirements-eod.txt'
+      - '.github/workflows/*daily*'
+      - '.github/workflows/nightly_fixed_screeners.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-daily.txt pytest
+      - run: python -m pytest -q tests/test_daily_dashboard.py tests/test_fixed_screeners.py
+      # Offline only: no API secret, private store, data update or deployment.
