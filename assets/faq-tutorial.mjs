@@ -216,7 +216,7 @@ export const sections = [
       ],
       [
         "Momentum Map: Achsen und Quadranten",
-        "X-Achse = 1M-Outperformance gegenüber SPY; Y-Achse = 3M-Outperformance gegenüber SPY, jeweils PP. Leading: beide ≥ 0. Weakening: 3M ≥ 0, 1M < 0. Improving: 3M < 0, 1M ≥ 0. Lagging: beide < 0.",
+        "X-Achse = 1M-Outperformance gegenüber SPY; Y-Achse = 3M-Outperformance gegenüber SPY, jeweils PP. Leading: beide ≥ 0. Weakening: 3M ≥ 0, 1M < 0. Improving: 3M < 0, 1M ≥ 0. Schwächelnd: beide < 0.",
         "Rechts oben bedeutet in beiden Fenstern besser als SPY. Rechts unten bedeutet zuletzt besser, über drei Monate noch schwächer. Die Null-Linien trennen diese Fälle."
       ],
       [
