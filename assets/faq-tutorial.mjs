@@ -238,6 +238,11 @@ export const sections = [
         "RS der enthaltenen Aktien",
         "Die Aktien-RS im Bestandsdetail ist eine eigene Kennzahl: 20 % für 1M, 35 % für 3M, 30 % für 6M und 15 % für 12M. Bei fehlenden langen Fenstern werden verfügbare Gewichte normiert und die Einschränkung angezeigt.",
         "Diese Aktien-RS ist nicht der 40/30/30-ETF-Score und nicht zwingend derselbe Rang wie der zeitfensterbezogene Screener-Rang."
+      ],
+      [
+        "Pfeile · 5T",
+        "Der offene Kreis markiert die Position vor fünf Handelssitzungen. Die Pfeilspitze zeigt zur aktuellen Bubble. Die sechs größten Bewegungen sind direkt sichtbar; weitere Pfeile erscheinen beim Berühren oder Auswählen eines Punkts. Über „Pfeile · 5T“ lassen sich die Pfeile ein- und ausblenden.",
+        "Start und Ende verwenden dieselben Achsen: 1M- und 3M-Outperformance gegenüber SPY. Die Farbe folgt der jeweiligen Bubble."
       ]
     ]
   },

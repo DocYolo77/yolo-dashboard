@@ -15,6 +15,7 @@ else:
     from build_fixed_screeners import write_output
 
 PERIODS={'1w':5,'1m':21,'3m':63,'6m':126}
+MAP_LOOKBACK=5
 
 
 def read(path):
@@ -23,6 +24,28 @@ def read(path):
 
 def finite(value):
     return isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
+
+
+def period_return(prices,sessions,index,length):
+    if index<length:
+        return None
+    window=sessions[index-length:index+1]
+    if len(window)!=length+1 or not all(finite(prices.get(day)) and prices[day]>0 for day in window):
+        return None
+    return round((prices[window[-1]]/prices[window[0]]-1)*100,6)
+
+
+def map_history(prices,benchmark,sessions):
+    """Historical map coordinates use each day's own 21/63-session SPY return."""
+    result=[]
+    for index in range(max(0,len(sessions)-MAP_LOOKBACK-1),len(sessions)):
+        row={'date':sessions[index]}
+        for axis,length in [('x',21),('y',63)]:
+            own=period_return(prices,sessions,index,length)
+            spy=period_return(benchmark,sessions,index,length)
+            row[axis]=round(own-spy,6) if own is not None and spy is not None else None
+        result.append(row)
+    return result
 
 
 def build(store,config_path=DEFAULT_CONFIG):
@@ -40,7 +63,7 @@ def build(store,config_path=DEFAULT_CONFIG):
             raise ValueError('ETF history store and pinned snapshot differ; retry after ingest')
         sessions=[r[0] for r in db.execute('SELECT session FROM sessions WHERE session<=? ORDER BY session',(day,))]
         symbols=sorted(s for g in config['groups'] for s in [g['primary'],*g['comparisons']])
-        products={}
+        products={};histories={}
         extra=store/'reference-charts'/version
         extra_manifest=read(extra/'manifest.json') if (extra/'manifest.json').is_file() else None
         if extra_manifest and (extra_manifest.get('eod_version')!=version or extra_manifest.get('as_of_date')!=day or extra_manifest.get('adjusted') is not True or set(extra_manifest.get('symbols',[]))!=set(symbols)):
@@ -68,20 +91,22 @@ def build(store,config_path=DEFAULT_CONFIG):
                     raise ValueError(f'ETF quote and adjusted chart disagree for {symbol}')
                 row['history_sessions']=len(bars)
                 row['history_status']='ready'
+                histories[symbol]=prices
                 for period,n in PERIODS.items():
-                    required=sessions[-n-1:]
-                    if len(required)==n+1 and all(d in prices for d in required):
-                        row['returns_pct'][period]=round((prices[day]/prices[required[0]]-1)*100,6)
+                    row['returns_pct'][period]=period_return(prices,sessions,len(sessions)-1,n)
             products[symbol]=row
         for row in products.values():
             for period in PERIODS:
                 value,benchmark=row['returns_pct'][period],products['SPY']['returns_pct'][period]
                 if value is not None and benchmark is not None:
                     row['outperformance_spy_pp'][period]=round(value-benchmark,6)
+            row['map_history']=map_history(histories.get(row['symbol'],{}),histories.get('SPY',{}),sessions)
     return {'meta':{'as_of_date':day,'eod_version':version,'selection_id':config['selection_id'],
                     'selection_hash':hashlib.sha256(Path(config_path).read_bytes()).hexdigest(),
                     'source':'Massive EOD','product_count':len(products),'group_count':len(config['groups']),
                     'ready_histories':sum(p['history_status']=='ready' for p in products.values()),
+                    'map_lookback_sessions':MAP_LOOKBACK,
+                    'map_comparison_date':sessions[-MAP_LOOKBACK-1] if len(sessions)>MAP_LOOKBACK else None,
                     'quotes_available':sum(p['close'] is not None for p in products.values()),
                     'method':'Rendite des primären Referenzprodukts; splitbereinigt, ohne Dividenden. Vergleichsprodukte werden separat gezeigt.'},
             'categories':config['categories'],'groups':config['groups'],'products':products}

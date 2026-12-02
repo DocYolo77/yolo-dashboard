@@ -60,3 +60,42 @@ test('sector map is separate, untrusted labels are escaped, and empty filters ha
   const html=mapMarkup([point],[point]);assert.ok(!html.includes('<img'));assert.ok(!html.includes('<script>'));
   assert.match(html,/&lt;img/);assert.match(mapMarkup([],[]),/Keine passenden Punkte/);
 });
+
+test('arrows use actual earlier map coordinates and omit incomplete or mismatched histories',()=>{
+  const points=mapPoints(data,groups),hack=points.find(p=>p.symbol==='HACK');
+  assert.equal(hack.trail.length,6);
+  assert.equal(hack.trail[0].date,data.meta.map_comparison_date);
+  assert.equal(hack.trail.at(-1).date,data.meta.as_of_date);
+  assert.equal(hack.trail.at(-1).x,hack.x);assert.equal(hack.trail.at(-1).y,hack.y);
+  assert.notDeepEqual([hack.trail[0].x,hack.trail[0].y],[hack.x,hack.y]);
+  for(const change of [h=>h.pop(),h=>h[0].date='2099-01-01',h=>h[2].x=null,h=>h.at(-1).x+=1]){
+    const d=structuredClone(data);change(d.products.HACK.map_history);
+    const p=mapPoints(d,groups).find(p=>p.symbol==='HACK');
+    assert.equal(p.trail.length,0);assert.equal(p.x,hack.x);assert.equal(p.y,hack.y);
+  }
+});
+
+test('arrow head points toward the current bubble, origin is earlier, and static points get no fake arrow',()=>{
+  const trail=Array.from({length:6},(_,i)=>({date:`2026-11-${String(10+i).padStart(2,'0')}`,x:-10+i*4,y:-15+i*7}));
+  const p={id:'a',name:'Example',symbol:'A',x:10,y:20,direction:'rising',quadrant:'leading',score:50,momentum:1,trail};
+  const html=mapMarkup([p]);
+  assert.match(html,/map-trail-origin/);assert.match(html,/marker-end="url\(#map-arrow-rising\)"/);
+  const arrow=html.match(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" marker-end/).slice(1).map(Number);
+  const dot=html.match(/class="map-dot" cx="([^"]+)" cy="([^"]+)"/).slice(1).map(Number);
+  assert.ok(arrow[2]>arrow[0]);assert.ok(arrow[3]<arrow[1]);
+  assert.ok(Math.hypot(dot[0]-arrow[2],dot[1]-arrow[3])>=8);
+  const still={...p,trail:trail.map(t=>({...t,x:p.x,y:p.y}))};
+  assert.doesNotMatch(mapMarkup([still]),/marker-end=/);
+});
+
+test('arrows can be hidden without moving axes, and at most six movements are featured',()=>{
+  const points=mapPoints(data,data.groups),all=mapMarkup(points),off=mapMarkup(points,points,'all',null,false);
+  assert.match(all,/data-map-trails checked/);assert.doesNotMatch(off,/data-map-trails checked|marker-end=/);
+  const featured=(all.match(/class="map-trail featured"/g)||[]).length;
+  assert.equal(featured,6);
+  assert.equal((all.match(/data-map-id=/g)||[]).length,points.length);
+  const zero=html=>html.match(/<line class="map-zero"[^>]+>/g);
+  assert.deepEqual(zero(all),zero(off));
+  assert.deepEqual(zero(all),zero(mapMarkup(points,points,'rising')));
+  assert.ok(!all.includes('NaN'));assert.ok(!all.includes('undefined'));
+});

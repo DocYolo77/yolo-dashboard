@@ -1,5 +1,5 @@
-import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261129b';
-import {installMomentumMap} from './momentum-map.mjs?v=20261129b';
+import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261202a';
+import {installMomentumMap} from './momentum-map.mjs?v=20261202a';
 
 export const monitorCategories=[
   {id:'all',name:'Alles'},

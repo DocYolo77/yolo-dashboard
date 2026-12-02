@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts.etf_universe import load_universe,reference_symbols
-from scripts.build_etf_monitor import build
+from scripts.build_etf_monitor import build,map_history
 from scripts import build_eod_snapshot as eod
 
 
@@ -61,6 +61,30 @@ class EtfMonitorTests(unittest.TestCase):
         path=self.revision/'charts/HACK.json';chart=json.loads(path.read_text());chart['bars'].pop(-10);path.write_text(json.dumps(chart))
         result=build(self.store)['products']['HACK']
         self.assertIsNone(result['returns_pct']['1m']);self.assertIsNotNone(result['returns_pct']['1w'])
+
+    def test_map_history_uses_the_benchmark_and_return_windows_at_each_historical_date(self):
+        own={day:100+i+i*i*.01 for i,day in enumerate(self.dates)}
+        spy={day:100+i*.5 for i,day in enumerate(self.dates)}
+        history=map_history(own,spy,self.dates)
+        self.assertEqual([p['date'] for p in history],self.dates[-6:])
+        for row,index in [(history[0],154),(history[-1],159)]:
+            for axis,window in [('x',21),('y',63)]:
+                expected=round(round(100*(own[self.dates[index]]/own[self.dates[index-window]]-1),6)-round(100*(spy[self.dates[index]]/spy[self.dates[index-window]]-1),6),6)
+                self.assertEqual(row[axis],expected)
+        self.assertNotEqual(history[0]['x'],history[-1]['x'])
+        own['2099-01-01']=1000000;spy['2099-01-01']=1
+        self.assertEqual(map_history(own,spy,self.dates),history)
+        own.pop(self.dates[-10])
+        self.assertTrue(all(p['x'] is None and p['y'] is None for p in map_history(own,spy,self.dates)))
+
+    def test_map_export_matches_current_coordinates_and_never_uses_unadjusted_history(self):
+        data=build(self.store)
+        for symbol in ['HACK','SOXX','SPY']:
+            product=data['products'][symbol]
+            self.assertEqual(product['map_history'][-1]['x'],product['outperformance_spy_pp']['1m'])
+            self.assertEqual(product['map_history'][-1]['y'],product['outperformance_spy_pp']['3m'])
+        self.assertEqual(data['meta']['map_comparison_date'],self.dates[-6])
+        self.assertTrue(all(p['x'] is None for p in data['products']['CIBR']['map_history']))
 
     def test_ingest_exports_split_adjusted_reference_without_adding_it_to_stock_screener(self):
         # Exercise the existing ingester; reference symbols use the SAME split events.
