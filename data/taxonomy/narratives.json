@@ -762,7 +762,7 @@
           "reason": "Cirrus Logic designs and supplies audio and mixed-signal semiconductor components used in smartphones, PCs, and other electronics.",
           "added_at": "2026-12-01",
           "last_reviewed_at": "2026-12-01",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -1476,7 +1476,7 @@
           "reason": "Calix develops appliance-based platforms and cloud/managed services enabling broadband service providers, fitting networking infrastructure narrative.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -1769,7 +1769,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": true
+          "active_eligible": false
         },
         "TEAM": {
           "role": "core",
@@ -2295,7 +2295,7 @@
           "reason": "NICE is an enterprise software company providing cloud-deployed customer engagement (CCaaS) and financial crime/compliance software solutions.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2317,7 +2317,7 @@
           "reason": "Paycom is a cloud-based HCM/payroll SaaS provider.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2328,7 +2328,7 @@
           "reason": "Procore is a cloud-based subscription software platform for construction management.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2548,7 +2548,7 @@
           "reason": "Progress Software provides software products for developing, deploying and managing applications - core enterprise software/SaaS company.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -2603,7 +2603,7 @@
           "reason": "Dropbox provides cloud storage and content collaboration as a SaaS subscription product for individuals and businesses.",
           "added_at": "2026-08-14",
           "last_reviewed_at": "2026-08-14",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -3240,7 +3240,7 @@
           "reason": "Delivers engineered products and services to defense, power generation and industrial markets including weapons handling and control systems.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -3262,7 +3262,7 @@
           "reason": "Leonardo DRS provides defense products and technologies including sensing, network computing, and electric power/propulsion for land, air, sea, space and cyber domains.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -3622,7 +3622,7 @@
           "reason": "Paymentus provides SaaS-based electronic bill payment and customer communication platform, a payments fintech model.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -3732,7 +3732,7 @@
           "reason": "Flywire operates a global payments platform enabling cross-border payment processing for education, healthcare and travel verticals, a core fintech/payments business model.",
           "added_at": "2026-08-15",
           "last_reviewed_at": "2026-08-15",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -3743,7 +3743,7 @@
           "reason": "EVERTEC provides transaction processing and payment solutions across Latin America and the Caribbean, aligning with fintech/payments processing.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -3765,7 +3765,7 @@
           "reason": "Fiserv provides core banking processing and payment processing technology for financial institutions and merchants, a classic fintech infrastructure business.",
           "added_at": "2026-08-20",
           "last_reviewed_at": "2026-08-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -3919,6 +3919,17 @@
           "reason": "FIS provides core processing, payments, and financial technology services to banks and investment firms, a classic fintech/financial infrastructure business.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
+          "active_eligible": false,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
+        },
+        "ACIW": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 80,
+          "reason": "ACI Worldwide develops software for electronic payment processing, a core fintech infrastructure business model.",
+          "added_at": "2026-12-03",
+          "last_reviewed_at": "2026-12-03",
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
@@ -5496,7 +5507,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": false
+          "active_eligible": true
         },
         "SQM": {
           "role": "core",
@@ -5626,7 +5637,7 @@
           "reason": "XPeng is a Chinese electric vehicle manufacturer that designs, develops, manufactures and markets EVs (passenger vehicles) for the Chinese market, targeting tech-savvy middle-class consumers. This is a core EV OEM business model, matching the EV/Battery narrative. It also has advanced driver-assistance/autonomous driving technology as a differentiator, but its primary economic model is vehicle manufacturing and sales rather than a pure autonomy technology licensing business.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -5818,7 +5829,7 @@
           "reason": "ATS Corp designs and builds automated manufacturing systems and automation products across multiple industries.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -6244,7 +6255,7 @@
           "reason": "Gold producer with mines in Canada and Mexico, classic precious metals miner.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6255,7 +6266,7 @@
           "reason": "Independent gold mining company with operations across multiple African and South American countries.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6277,7 +6288,7 @@
           "reason": "Gold Fields is a major gold producer with mining operations across multiple continents, directly fitting precious metals mining.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6288,7 +6299,7 @@
           "reason": "Harmony Gold is a gold mining company with operations in South Africa and Papua New Guinea, directly fitting precious metals mining.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6822,7 +6833,7 @@
           "reason": "Global IT services firm focused on platform engineering, software development and consulting.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -6921,7 +6932,7 @@
           "reason": "Huron is a management consulting firm providing advisory services across healthcare, education and commercial clients - fits professional consulting services model.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6932,7 +6943,7 @@
           "reason": "Gartner provides IT research, analysis and consulting services to enterprises, fitting IT services/consulting category well.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6965,7 +6976,7 @@
           "reason": "ICF provides management, technology, and policy consulting/implementation services to government and commercial clients - fits IT services/consulting narrative.",
           "added_at": "2026-11-19",
           "last_reviewed_at": "2026-11-19",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -7183,7 +7194,7 @@
           "reason": "Aptiv manufactures electrical/electronic components and systems (sensors, connectivity) supplied to automotive OEMs, fitting the parts/components supplier narrative.",
           "added_at": "2026-11-24",
           "last_reviewed_at": "2026-11-24",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7194,7 +7205,7 @@
           "reason": "Manufacturer of automatic transmissions for medium/heavy-duty commercial vehicles, a key automotive component supplier to OEMs.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7205,7 +7216,7 @@
           "reason": "Manufactures filtration products for on-highway and off-highway commercial vehicles, a components supplier to OEMs.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -7325,7 +7336,7 @@
           "reason": "Alamo Group designs/manufactures vegetation management and infrastructure maintenance equipment (mowers, chippers, street sweepers) for government, industrial and agricultural use - specialty vehicle/machinery for infrastructure maintenance.",
           "added_at": "2026-11-19",
           "last_reviewed_at": "2026-11-19",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7336,7 +7347,7 @@
           "reason": "Caterpillar manufactures construction and mining equipment, engines, and industrial machinery, matching the industrial/specialty vehicle machinery and general industrial machinery narratives; chosen for broadest coverage of heavy equipment manufacturing.",
           "added_at": "2026-11-21",
           "last_reviewed_at": "2026-11-21",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7456,7 +7467,7 @@
           "reason": "United Airlines is a major scheduled passenger airline operating hub-and-spoke network - direct match to airlines narrative.",
           "added_at": "2026-10-21",
           "last_reviewed_at": "2026-10-21",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7467,7 +7478,7 @@
           "reason": "American Airlines is a major scheduled passenger/cargo airline operator.",
           "added_at": "2026-10-22",
           "last_reviewed_at": "2026-10-22",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7543,7 +7554,7 @@
           "reason": "Designs and manufactures engineered products for oil and gas wellhead and production applications.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7598,7 +7609,7 @@
           "reason": "Oceaneering International provides engineered services and robotic solutions primarily to offshore oil and gas market.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7807,7 +7818,7 @@
           "reason": "Precision Drilling provides contract drilling, completion, and production services to oil and gas E&P companies, a core oilfield services business model.",
           "added_at": "2026-11-03",
           "last_reviewed_at": "2026-11-03",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7829,7 +7840,7 @@
           "reason": "DNOW distributes pipe, valves, fittings and pumps plus fabrication services for energy and industrial infrastructure, core oilfield services/equipment distribution.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7840,7 +7851,7 @@
           "reason": "Noble provides offshore contract drilling services to oil and gas companies, fitting oil & gas services/equipment narrative broadly.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8277,7 +8288,7 @@
           "reason": "EMCOR designs, installs and maintains electrical and mechanical systems (HVAC, plumbing, power) for commercial and industrial clients, an engineering/construction services model.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8441,7 +8452,7 @@
           "reason": "Chewy is a leading e-commerce retailer of pet products with a strong subscription-based autoship model, fitting e-commerce platform narrative well.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8463,7 +8474,7 @@
           "reason": "D-MARKET (Hepsiburada) operates a broad e-commerce marketplace platform in Turkey selling electronics and other merchandise to retail customers.",
           "added_at": "2026-10-08",
           "last_reviewed_at": "2026-10-08",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8550,7 +8561,7 @@
           "reason": "Kadant supplies process and engineering equipment (flow control, industrial processing, material handling) for papermaking, recycling and lumber manufacturing - core industrial machinery manufacturer for process industries.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8704,7 +8715,7 @@
           "reason": "Albany International manufactures engineered fabrics (machine clothing) for paper industry and composite components/assemblies for aerospace - a diversified industrial manufacturer. Industrial Machinery fits best among existing catalog given no textile-specific industrial narrative exists.",
           "added_at": "2026-11-17",
           "last_reviewed_at": "2026-11-17",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8726,7 +8737,7 @@
           "reason": "Enerpac designs and manufactures branded hydraulic and mechanical tools and provides related rental/service, fitting industrial machinery/tools manufacturing.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8759,7 +8770,7 @@
           "reason": "ITT designs and manufactures pumps, fluid handling and engineered industrial products (SIC pumps & pumping equipment) serving diverse industrial end markets, fitting broad industrial machinery classification.",
           "added_at": "2026-11-27",
           "last_reviewed_at": "2026-11-27",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -8930,7 +8941,7 @@
           "reason": "Warrior Met Coal produces and exports metallurgical coal used in steel production, directly matching coal mining narrative.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -9236,7 +9247,7 @@
           "reason": "Academy Sports and Outdoors is a full-line sporting goods and outdoor recreation retailer selling apparel, footwear, and sports equipment through omnichannel stores - closely matches the Apparel Retail narrative definition of omnichannel branded apparel/accessories retailers, though it's more broadly sporting goods focused.",
           "added_at": "2026-09-29",
           "last_reviewed_at": "2026-09-29",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -9313,7 +9324,7 @@
           "reason": "Deckers designs and sells footwear and apparel brands (Ugg, Hoka) through wholesale and direct channels, fitting apparel/footwear retail and brand model.",
           "added_at": "2026-11-20",
           "last_reviewed_at": "2026-11-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -9379,6 +9390,17 @@
           "reason": "Buckle is a retailer of branded casual apparel, footwear and accessories targeting fashion-conscious consumers, directly matching apparel retail narrative.",
           "added_at": "2026-11-28",
           "last_reviewed_at": "2026-11-28",
+          "active_eligible": true,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
+        },
+        "PVH": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 80,
+          "reason": "PVH designs and markets branded apparel (Calvin Klein, Tommy Hilfiger) across categories - a classic apparel retail/brand company.",
+          "added_at": "2026-12-03",
+          "last_reviewed_at": "2026-12-03",
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
@@ -9795,7 +9817,7 @@
           "reason": "Ziff Davis operates a portfolio of digital media and internet brands monetized primarily through advertising and commerce (affiliate/shopping) revenue across technology, shopping, gaming, health, and connectivity verticals. This digital media/advertising-driven business model aligns most closely with the AdTech/Digital Advertising Platform narrative, even though it also has subscription-based cybersecurity and connectivity offerings. The dominant economic driver across most segments (Technology & Shopping, Gaming & Entertainment) is advertising and commerce revenue, justifying a moderately confident primary classification.",
           "added_at": "2026-11-20",
           "last_reviewed_at": "2026-11-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -9979,7 +10001,7 @@
           "reason": "Alternative asset manager operating exchange-listed physical trusts, ETFs and managed equities, earning management fees.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -10034,7 +10056,7 @@
           "reason": "Ridgepost Capital (formerly P10 Inc) is an alternative asset manager offering multi-asset class private market solutions, directly matching the alternative asset management narrative.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10078,7 +10100,7 @@
           "reason": "AMG takes majority stakes in boutique asset managers and earns a share of their revenue, a multi-affiliate alternative/traditional asset management model.",
           "added_at": "2026-11-20",
           "last_reviewed_at": "2026-11-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10165,7 +10187,7 @@
           "reason": "MillerKnoll designs and sells furniture (office and retail) through owned and other channels, fitting home furnishings retail/furniture manufacturing narrative.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10208,7 +10230,7 @@
           "reason": "Insurance holding company offering personal and commercial auto insurance plus life insurance products.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -10219,7 +10241,7 @@
           "reason": "Technology-enabled coastal specialty insurer underwriting residential and commercial P&C policies.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -10415,7 +10437,7 @@
           "reason": "Constellium manufactures high value-added specialty rolled and extruded aluminum products for aerospace, defense, automotive and industrial end-markets - fits specialty metals/advanced materials producer profile.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10459,7 +10481,7 @@
           "reason": "Howmet Aerospace produces engineered investment castings, fastening systems and forged components for aerospace and transportation, fitting specialty metals/advanced materials for aerospace end markets.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -10798,7 +10820,7 @@
           "reason": "Bread Financial provides private-label and co-branded credit cards and consumer financing, partnering with retailers - classic consumer credit institution similar to banking/financial services rather than pure fintech software.",
           "added_at": "2026-11-18",
           "last_reviewed_at": "2026-11-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10841,7 +10863,7 @@
           "reason": "Boise Cascade manufactures engineered wood products and distributes building materials, distinct from construction machinery or engineering services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -10863,7 +10885,7 @@
           "reason": "Homebuilding products company selling plumbing, outdoor and security products for residential construction and renovation markets.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -11028,7 +11050,7 @@
           "reason": "Owens Corning manufactures roofing, insulation, and door building products for residential/commercial construction.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -11137,7 +11159,7 @@
           "reason": "Brink's provides secure logistics for cash and valuables, a distinct business model from generic freight/trucking logistics.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         }
@@ -12130,7 +12152,7 @@
           "reason": "Methanex produces and supplies methanol and ammonia, industrial chemical commodities, best matching Specialty Chemicals given no dedicated methanol/commodity chemicals narrative.",
           "added_at": "2026-11-07",
           "last_reviewed_at": "2026-11-07",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12152,7 +12174,7 @@
           "reason": "Sensient manufactures natural/synthetic colors, flavors and specialty ingredients for food, beverage, cosmetics and pharma - fits specialty chemicals as it produces performance chemical ingredients for diverse end markets.",
           "added_at": "2026-11-19",
           "last_reviewed_at": "2026-11-19",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12217,7 +12239,7 @@
           "reason": "Natural gas transportation and midstream utility company distributing energy infrastructure services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -12283,7 +12305,7 @@
           "reason": "CEMIG is a Brazilian utility engaged in generation, transmission, distribution of electricity and gas, matching utilities narrative directly.",
           "added_at": "2026-11-07",
           "last_reviewed_at": "2026-11-07",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12425,7 +12447,7 @@
           "reason": "Liberty Capital/GCI Group provides data, mobile, voice, and managed services to residential and business customers - core cable/broadband/telecom service provider model, consistent with SIC 4813 telephone communications and the described broadband/voice/managed services bundle.",
           "added_at": "2026-08-19",
           "last_reviewed_at": "2026-08-19",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12458,7 +12480,7 @@
           "reason": "Liberty Global is a holding company owning cable/broadband and mobile telecom operators across Europe.",
           "added_at": "2026-10-20",
           "last_reviewed_at": "2026-10-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12469,7 +12491,7 @@
           "reason": "Same underlying business as LBTYA - European cable and telecom operator.",
           "added_at": "2026-10-20",
           "last_reviewed_at": "2026-10-20",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12848,7 +12870,7 @@
           "reason": "Perdoceo Education operates for-profit online and campus-based postsecondary education institutions, aligning with education content/services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -13109,7 +13131,7 @@
           "reason": "Lionsgate Studios is a motion picture and television production studio aligned with STARZ streaming platform, fitting the media & entertainment conglomerate narrative.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13153,7 +13175,7 @@
           "reason": "People Inc is a media and publishing business operating a portfolio of well-known magazine/lifestyle brands, generating revenue from content and advertising.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -13411,7 +13433,7 @@
           "reason": "Manufactures corrugated and consumer packaging products (paperboard boxes/cartons), not a metal packaging company.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -13422,7 +13444,7 @@
           "reason": "Graphic Packaging manufactures paperboard consumer packaging products - directly matches the Packaging/Paperboard Manufacturing narrative definition.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -13595,7 +13617,7 @@
           "reason": "HF Sinclair operates seven refineries with crude oil throughput and produces renewable diesel - directly matches the petroleum_refining narrative definition despite pipeline SIC code.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13661,7 +13683,7 @@
           "reason": "Marathon Petroleum operates 13 refineries converting crude oil into fuels, directly matching the petroleum refining narrative, with midstream operations as secondary.",
           "added_at": "2026-10-06",
           "last_reviewed_at": "2026-10-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13769,7 +13791,7 @@
           "reason": "Edgewell makes personal care products (shaving, sun/skin care, feminine care) sold under brands - closely aligned with beauty/cosmetics products branded CPG model even though broader than pure cosmetics.",
           "added_at": "2026-08-15",
           "last_reviewed_at": "2026-08-15",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13791,7 +13813,7 @@
           "reason": "Estee Lauder is a global manufacturer and marketer of prestige skincare, makeup, fragrance and haircare brands.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -13920,7 +13942,7 @@
           "reason": "UniFirst provides uniform rental, cleaning, and workplace supply services directly matching this narrative.",
           "added_at": "2026-11-14",
           "last_reviewed_at": "2026-11-14",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -14337,7 +14359,7 @@
           "reason": "CarMax sells, finances and services used and new cars through a large network of retail dealership stores - core business matches auto dealership group narrative well.",
           "added_at": "2026-09-30",
           "last_reviewed_at": "2026-09-30",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14424,7 +14446,7 @@
           "reason": "Matador Resources is an independent E&P company focused on oil and natural gas shale plays in the US.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14512,7 +14534,7 @@
           "reason": "Baytex Energy is an independent oil and gas exploration and production company operating in Canada and the US.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14556,7 +14578,7 @@
           "reason": "Murphy Oil is a classic independent E&P company with onshore and offshore crude oil and natural gas operations.",
           "added_at": "2026-11-07",
           "last_reviewed_at": "2026-11-07",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14567,7 +14589,7 @@
           "reason": "Northern Oil & Gas is an independent E&P company focused on non-operated crude oil and natural gas interests.",
           "added_at": "2026-11-07",
           "last_reviewed_at": "2026-11-07",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14600,7 +14622,7 @@
           "reason": "California Resources is an independent E&P company operating oil and gas fields in California, directly matching this narrative.",
           "added_at": "2026-11-24",
           "last_reviewed_at": "2026-11-24",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -14887,7 +14909,7 @@
           "reason": "Acushnet designs/manufactures golf products across balls, clubs, shoes and apparel, a distinct sporting goods niche not matching general apparel retail.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15089,7 +15111,7 @@
           "reason": "ICON is a global CRO offering outsourced clinical development services, distinct from life sciences tools/consumables but closely related in the life sciences services space.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15291,7 +15313,7 @@
           "reason": "NAPCO manufactures physical security/alarm/surveillance hardware and related communication services - distinct from cybersecurity software; no existing catalog entry captures physical security hardware manufacturing.",
           "added_at": "2026-08-31",
           "last_reviewed_at": "2026-08-31",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15356,7 +15378,7 @@
           "reason": "UL Solutions is a global leader in product testing, inspection and certification services (TIC) across industrial and consumer segments - direct match to testing_inspection_certification_services category.",
           "added_at": "2026-11-18",
           "last_reviewed_at": "2026-11-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -15388,7 +15410,7 @@
           "reason": "Wheaton Precious Metals is a precious metal streaming company generating revenue from streamed gold, silver and palladium production, directly matching the metals royalty & streaming narrative.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -15568,7 +15590,7 @@
           "reason": "Mattel manufactures and markets toys and games for children/families, a distinct consumer products category not represented in catalog.",
           "added_at": "2026-10-10",
           "last_reviewed_at": "2026-10-10",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -15653,7 +15675,7 @@
           "reason": "International Seaways owns/operates a fleet of crude oil and petroleum product tankers (ULCC, VLCC, Suezmax, Aframax, Panamax) - same economic model as newly defined crude_oil_tanker_shipping narrative used for ECO/DHT/NAT/TEN.",
           "added_at": "2026-10-19",
           "last_reviewed_at": "2026-10-19",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15675,7 +15697,7 @@
           "reason": "Tsakos Energy Navigation operates a fleet of crude oil and petroleum product tankers providing international seaborne transportation - matches the crude_oil_tanker_shipping narrative used for other tanker companies (DHT, ECO, NAT, INSW).",
           "added_at": "2026-10-19",
           "last_reviewed_at": "2026-10-19",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15697,7 +15719,7 @@
           "reason": "Frontline owns and operates VLCC, Suezmax, LR2 and Aframax tankers for international seaborne crude oil transportation - direct match to crude oil tanker shipping narrative.",
           "added_at": "2026-10-21",
           "last_reviewed_at": "2026-10-21",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15708,7 +15730,7 @@
           "reason": "Teekay Tankers operates a fleet of medium-sized oil tankers providing seaborne transportation of crude oil, directly matching the Crude Oil Tanker Shipping narrative.",
           "added_at": "2026-10-29",
           "last_reviewed_at": "2026-10-29",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15804,7 +15826,7 @@
           "reason": "Alexandria is a specialized urban office/lab REIT focused on life science and tech tenants, distinct from hotel or general REIT categories in the catalog.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -16271,7 +16293,7 @@
           "reason": "Steel Dynamics is a domestic steel producer and metal recycler, producing hot rolled, cold rolled, and painted sheet steel products, and operates metals recycling and steel fabrication segments - this is a direct, unambiguous match to the Steel Production / Metals Recycling narrative definition.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -16303,7 +16325,7 @@
           "reason": "Timken designs and manufactures engineered bearings (ball, tapered roller, plain, housed bearings) and industrial motion products including power transmission and lubrication systems, serving industrial and agricultural end markets - this is a precise match to the Industrial Bearings / Motion Technology narrative.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -16377,7 +16399,7 @@
           "reason": "United States Lime & Minerals manufactures lime and limestone products (quicklime, hydrated lime, lime slurry, PLS) supplying construction, industrial (paper, glass), and other end markets - an exact match to the Lime / Limestone Production narrative.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
