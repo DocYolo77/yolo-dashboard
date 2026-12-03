@@ -1,5 +1,5 @@
 """Daily release validation and failure preservation; no live API requests."""
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -106,16 +106,21 @@ class DailyRunTests(unittest.TestCase):
     def test_success_switches_once_and_retry_skips_fetching(self):
         version=self.manifest['eod_version']
         audit={'as_of_date':DAY,'eod_version':version,'files':{'data.json':'sha256'}}
+        started_wall=datetime.now(timezone.utc)
         with patch.object(daily,'run_screeners') as build, patch.object(daily,'refresh_context',return_value={}) as context, \
                 patch.object(daily,'build_overview',return_value={}), patch.object(daily,'validate_exports',return_value=audit):
             first=daily.run(self.store,now=NOW)
             second=daily.run(self.store,now=NOW)
             self.assertEqual(build.call_count,1);self.assertEqual(context.call_count,1)
+        finished_wall=datetime.now(timezone.utc)
         self.assertEqual(first['status'],'built');self.assertEqual(second['status'],'already_current')
         receipt=read(Path(first['directory'])/'receipt.json')
         self.assertFalse(receipt['deployment_performed'])
         self.assertEqual(receipt['started_at'],NOW.isoformat())
-        self.assertGreaterEqual(datetime.fromisoformat(receipt['completed_at']),NOW)
+        # Completion is wall-clock time, independent of the simulated session clock.
+        completed=datetime.fromisoformat(receipt['completed_at'])
+        self.assertLessEqual(started_wall,completed)
+        self.assertLessEqual(completed,finished_wall)
         self.assertEqual(read(self.store/'daily-latest.json')['files'],audit['files'])
 
     def test_checksum_failure_does_not_fetch_or_replace_release(self):
