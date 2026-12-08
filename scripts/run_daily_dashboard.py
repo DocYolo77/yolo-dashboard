@@ -22,7 +22,7 @@ from scripts.build_fixed_screeners import read, write_output
 from scripts.build_market_overview import build as build_overview, validate_active_breadth
 from scripts.refresh_market_context import refresh as refresh_context
 from scripts.etf_market_regime import CONFIG as REGIME_CONFIG
-from scripts.build_martin_screeners import run as run_martin, METHOD as MARTIN_METHOD, qualifies
+from scripts.build_martin_screeners import run as run_martin, METHOD as MARTIN_METHOD, PRESETS as MARTIN_PRESETS, qualifies
 
 
 EXPORTS=('market_overview','market_diagnostics','etf_monitor','etf_narratives','fixed_screeners','nasdaq_breadth','martin_screeners')
@@ -81,8 +81,9 @@ def validate_exports(directory, expected):
         raise ValueError('Unknown Martin screener methodology')
     martin_rows={r['symbol']:r for r in martin['rows']}
     if len(martin_rows)!=len(martin['rows']):raise ValueError('Duplicate Martin ticker')
+    if set(martin['presets'])!=set(MARTIN_PRESETS):raise ValueError('Unexpected Martin screener presets')
     included=set()
-    for preset in ('premarket','leader','potent'):
+    for preset in MARTIN_PRESETS:
         group=martin['presets'][preset];symbols=group['symbols']
         expected_symbols={s for s,r in martin_rows.items() if qualifies(r,preset)}
         if group['count']!=len(symbols) or len(symbols)!=len(set(symbols)) or set(symbols)!=expected_symbols:

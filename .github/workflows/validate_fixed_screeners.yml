@@ -18,7 +18,6 @@ on:
       - 'assets/stock-screener.*'
       - 'assets/martin-screen-results.mjs'
       - 'scripts/build_martin_screeners.py'
-      - 'scripts/refresh_martin_premarket.py'
       - 'tests/*martin*'
       - 'data/martin_*.json'
       - 'assets/brand.css'

@@ -1,6 +1,6 @@
 # Tägliche Datenaktualisierung und Release-Abnahme
 
-Stand: 02.12.2026. Ziel ist ein separater Cloud-Worker mit privatem,
+Stand: 08.12.2026. Ziel ist ein separater Cloud-Worker mit privatem,
 dauerhaftem Datenspeicher. Der lokale PC muss dafür nicht eingeschaltet sein.
 Der Worker ist noch nicht bereitgestellt; es wurden weder kostenpflichtige
 Ressourcen angelegt noch GitHub-Anmeldedaten verwendet.
@@ -67,7 +67,8 @@ passt deshalb nicht zum vollständigen Datenlauf:
 3. Den vorhandenen Store bei gestoppten Schreibern vollständig und verschlüsselt
    auf den privaten Datenträger übertragen. Dazu gehören die SQLite-Historie,
    `latest.json`, referenzierte Snapshots, Nasdaq-Historie und Mitgliedslisten,
-   ETF-Bestände sowie weitere vorhandene Quelldateien. Nicht nur die öffentlichen
+   ETF-Bestände, den Stammdaten-Cache `martin-reference.json` für die beiden
+   Martin-Luk-Screener sowie weitere vorhandene Quelldateien. Nicht nur die öffentlichen
    JSON-Dateien kopieren. Der Worker macht absichtlich keinen neuen Erstimport.
    Dateiprüfsummen des übertragenen Stores vergleichen und eine getrennte
    Sicherung behalten. Sicherung und Restore müssen vor dem Release erprobt sein.
@@ -98,9 +99,10 @@ globalen Kontext neu. Es erzwingt keinen erneuten Massive-Import derselben Sitzu
 
 ## Freigabeprüfung und Fehlerverhalten
 
-Jedes Paket hat sechs US-EOD-Exporte derselben Revision und desselben Handelstags:
+Jedes Paket hat sieben US-EOD-Exporte derselben Revision und desselben Handelstags:
 `market_overview`, `market_diagnostics`, `etf_monitor`, `etf_narratives`,
-`fixed_screeners`, `nasdaq_breadth`. Zusätzlich enthält es `snapshot.json` und
+`fixed_screeners`, `nasdaq_breadth`, `martin_screeners`. Der letzte Export
+enthält ausschließlich Leader und Potent. Zusätzlich enthält es `snapshot.json` und
 die tatsächlich benötigten Screener-Hover-Charts.
 
 Die Prüfung verlangt übereinstimmende QQQ-Schlusskurse in Chart, Benchmark,
@@ -148,19 +150,30 @@ müssen folgende Punkte nachweislich erledigt sein:
   Version möglich. Frontend und Datenschema müssen zusammenpassen.
 - Aktueller bereiter US-Handelstag vorhanden; letzte Prüfung von Navigation,
   Desktop, Mobilansicht, Hover-Charts und Ladefehlern bestanden.
+- Leere Kontextkarten vor der Community-Freigabe anbinden oder bewusst ausblenden:
+  CSI 300 liefert derzeit keine Yahoo-Historie, Fear & Greed und Put/Call sind
+  im aktiven Kontext-Builder noch nicht angeschlossen.
 - Nutzungs- und Weitergaberechte der Datenquellen für die Community-Veröffentlichung
   bestätigt. API-Zugriff allein belegt diese Rechte nicht.
 
-Am 02.12.2026 liegt lokal noch der geprüfte US-Stand vom **27.11.2026** vor.
-Er ist konsistent, aber kein aktueller täglicher Online-Betrieb. Die neue
-Offline-Prüfung lässt sich ohne API-Aufruf ausführen:
+Massive erläutert ausdrücklich, dass persönliche Abonnements die Anzeige von
+Kursen und Charts für andere Nutzer nicht abdecken. Für die geplante
+Community-Seite ist der passende Business-/Weitergabevertrag zu bestätigen;
+der vorhandene Tarif wurde nicht über eine gespeicherte Anmeldung geprüft.
+Quelle: [Massive: Weitergabe von Marktdaten](https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data).
+
+Am 08.12.2026 liegt lokal der geprüfte US-Stand vom **07.12.2026** vor.
+Leader und Potent laufen ausschließlich auf Schlusskursdaten. Der aktuelle
+Export verwendet `martin-massive-v2` und `etf-market-regime-v5`; alte Pakete
+werden wegen der Methodenprüfung nicht für neue Tagesläufe wiederverwendet.
+Die Offline-Prüfung lässt sich ohne API-Aufruf ausführen:
 
 ```bash
-python -m scripts.run_daily_dashboard --validate-only data --expected-session 2026-11-27
+python -m scripts.run_daily_dashboard --validate-only data --expected-session 2026-12-07
 ```
 
-Erwarteter aktueller Befund: QQQ 650,99 USD, 100/100 ETF-Kurse, 254 eindeutige
-Screener-Treffer. CSI 300 (`000300.SS`) fehlt im globalen Kontext und wird
+Erwarteter aktueller Befund: QQQ 644,16 USD, 100/100 ETF-Kurse, 233 eindeutige
+YOLO-Treffer, 386 Leader und 163 Potent. CSI 300 (`000300.SS`) fehlt im globalen Kontext und wird
 explizit als nicht verfügbar geführt. LYTE hat noch nicht genügend Historie für
 den vollständigen Themen-RS-Score. Diese Einschränkungen werden nicht mit
 ersatzweise alten Kursen oder erfundenen Scores verdeckt.

@@ -13,8 +13,8 @@ import sqlite3
 from scripts import build_eod_snapshot as eod
 from scripts.build_fixed_screeners import read, write_output, export_hover_charts
 
-METHOD = 'martin-massive-v1'
-PRESETS = ('premarket', 'leader', 'potent')
+METHOD = 'martin-massive-v2'
+PRESETS = ('leader', 'potent')
 
 
 def finite(value):
@@ -62,8 +62,6 @@ def qualifies(row, preset, *, require_cap=True):
     if preset == 'leader':
         return above('avg_volume_10d',500_000) and above('turnover_week_usd',300_000_000)
     common=above('turnover_day_usd',50_000_000) and above('volatility_1w_pct',3.5)
-    if preset == 'premarket':
-        return common and above('avg_volume_10d',500_000)
     if preset != 'potent':
         raise ValueError('Unknown Martin screener')
     return (common and finite(row.get('ema50')) and row['close'] > row['ema50']
@@ -164,7 +162,7 @@ def build(store, prepared=None):
         row['matched_presets']=[p for p in PRESETS if qualifies(row,p)]
         if row['matched_presets']: rows.append(row)
     presets={}
-    for preset,key in [('leader','performance_1m_pct'),('potent','change_pct'),('premarket','volatility_1w_pct')]:
+    for preset,key in [('leader','performance_1m_pct'),('potent','change_pct')]:
         hits=sorted((r for r in rows if preset in r['matched_presets']),
                     key=lambda r:(not finite(r.get(key)),-r[key] if finite(r.get(key)) else 0,r['symbol']))
         presets[preset]={'count':len(hits),'symbols':[r['symbol'] for r in hits]}
@@ -172,8 +170,7 @@ def build(store, prepared=None):
                     'source':'Massive','universe_size':population,'candidate_count':len(candidates),
                     'missing_reference_count':len(missing),'unreported_cap_count':len(unreported),
                     'status':'partial' if missing else 'ready','industry_scope':'all',
-                    'market_cap_method':'dated Massive market cap scaled by split-adjusted close; reference <=45 calendar days',
-                    'premarket_basis':'previous completed EOD; separate dated early-trading snapshot required'},
+                    'market_cap_method':'dated Massive market cap scaled by split-adjusted close; reference <=45 calendar days'},
             'presets':presets,'rows':rows}
 
 

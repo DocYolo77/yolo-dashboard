@@ -1,5 +1,5 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261129b';
-import {installMartinScreeners} from './martin-screen-results.mjs?v=20261208b';
+import {installMartinScreeners} from './martin-screen-results.mjs?v=20261208c';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -49,7 +49,7 @@ if(typeof document!=='undefined'){
     const martin=location.hash==='#martin-luk';
     $('yoloScreenerPanel').hidden=martin;$('martinLukScreenerPanel').hidden=!martin;
     $('screenerTitle').textContent=martin?'Martin Luk Screener':'Stock Screener';
-    $('screenerIntro').textContent=martin?'Premarket, Leader und Potent · eigene Vorauswahl aus Massive-Kursdaten.':'Vier Zeitfenster mit gemeinsamer Vorfilterung. Alle Treffer auch in einer Liste ohne Dopplungen.';
+    $('screenerIntro').textContent=martin?'Leader und Potent · eigene Vorauswahl aus Massive-Schlusskursdaten.':'Vier Zeitfenster mit gemeinsamer Vorfilterung. Alle Treffer auch in einer Liste ohne Dopplungen.';
     $('screenerDate').textContent=martin?martinDateLabel:dateLabel;
     document.title=(martin?'Martin Luk Screener':'Stock Screener')+' · YOLO Dashboard 2.0';
     document.querySelectorAll('[data-screener-source]').forEach(button=>{

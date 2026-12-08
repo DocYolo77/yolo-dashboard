@@ -252,9 +252,9 @@ export const sections = [
     "intro": "Vier feste Vorauswahlen für 1W, 1M, 3M und 6M sowie eine kombinierte, nach Ticker bereinigte Liste. Die Ergebnisse sind Schlusskurs-Screenings.",
     "items": [
       [
-        "Martin Luk Screener: Premarket, Leader und Potent",
-        "Der separate Bereich berechnet Leader, Potent und eine Premarket-Vorauswahl aus der Massive-Kurshistorie. Suche, EMA-Nähefilter, Charts, Ticker-Kopie und CSV funktionieren wie beim YOLO-Screener. Die Filter werden unabhängig von den YOLO-Regeln angewendet.",
-        "Leader wird nach Monatsperformance sortiert, Potent nach Tagesveränderung. Premarket ergänzt die Vorfilterung des letzten US-Handelstags um separat datierte, verzögerte Vorbörsenbewegungen. Die genaue ursprüngliche Branchenauswahl für Potent ist nicht veröffentlicht; hier gelten alle Branchen. Fehlende Marktkapitalisierungen werden ausgeschlossen und ausgewiesen."
+        "Martin Luk Screener: Leader und Potent",
+        "Der separate Bereich berechnet Leader und Potent aus der Massive-Kurshistorie des letzten abgeschlossenen US-Handelstags. Suche, EMA-Nähefilter, Charts, Ticker-Kopie und CSV funktionieren wie beim YOLO-Screener. Die Filter werden unabhängig von den YOLO-Regeln angewendet.",
+        "Leader wird nach Monatsperformance sortiert, Potent nach Tagesveränderung. Die genaue ursprüngliche Branchenauswahl für Potent ist nicht veröffentlicht; hier gelten alle Branchen. Fehlende Marktkapitalisierungen werden ausgeschlossen und ausgewiesen."
       ],
       [
         "Gemeinsame Pflichtfilter",

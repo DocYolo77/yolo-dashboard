@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Stock Screener · YOLO Dashboard 2.0</title><link rel="stylesheet" href="assets/market-overview.css?v=20261129b"><link rel="stylesheet" href="assets/stock-screener.css?v=20261208b"><link rel="stylesheet" href="assets/brand.css?v=20261129b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Stock Screener · YOLO Dashboard 2.0</title><link rel="stylesheet" href="assets/market-overview.css?v=20261129b"><link rel="stylesheet" href="assets/stock-screener.css?v=20261208c"><link rel="stylesheet" href="assets/brand.css?v=20261129b"></head>
 <body>
 <header class="topbar"><a class="brand" href="market-overview.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 24V17M9 24V10M15 24V5M21 24V2"/></svg>YOLO Dashboard 2.0</a><nav aria-label="Hauptnavigation"><a href="market-overview.html">01 Überblick</a><a href="dashboard-details.html#momentum-regime">02 Momentum Regime</a><a href="marktbreite.html">03 Marktbreite</a><a href="dashboard-details.html#narratives">04 Relative Stärke</a><a class="active" aria-current="page" href="stock-screener.html">05 Screener</a><a href="dashboard-details.html#trade-calculator">06 Traderechner</a><a href="dashboard-details.html#reviews-training">07 Reviews & Training</a><a href="dashboard-details.html#track-records">08 Track Records</a><a href="dashboard-details.html#important-posts">09 Wichtige Posts</a><a href="faq-tutorial.html">10 FAQ / Tutorial</a></nav><div class="data-status" id="screenerDate" role="status">Daten werden geladen…</div></header>
 <main>
@@ -22,7 +22,7 @@
 <section id="martinLukScreenerPanel" class="screener-source-panel" aria-label="Martin Luk Screener" hidden>
 <div class="notice" id="martinError" role="alert" hidden></div>
 <div class="preset-tabs martin-tabs" role="group" aria-label="Martin Luk Screener auswählen">
-<button data-martin-preset="premarket" aria-pressed="false">Premarket <span>—</span></button><button data-martin-preset="leader" aria-pressed="true" class="selected">Leader <span>—</span></button><button data-martin-preset="potent" aria-pressed="false">Potent <span>—</span></button>
+<button data-martin-preset="leader" aria-pressed="true" class="selected">Leader <span>—</span></button><button data-martin-preset="potent" aria-pressed="false">Potent <span>—</span></button>
 </div>
 <section class="card rules-card"><h2>Vorfilterung</h2><div class="rule-chips" id="martinRules"></div></section>
 <section class="card result-card" style="margin-top:16px" aria-label="Martin Luk Ergebnisliste">
@@ -31,6 +31,6 @@
 <div class="table-scroll" id="martinScroll"><table class="screener-table"><thead id="martinHead"></thead><tbody id="martinRows"></tbody></table></div>
 <p class="table-footnote" id="martinStatus" role="status"></p>
 </section>
-<details class="card methodology"><summary>Filter und Berechnung</summary><div id="martinMethod"></div><p>Vorfilterung auf dem letzten abgeschlossenen US-Handelstag. Vorbörsenbewegungen werden separat und mit Verzögerung von Massive abgerufen. Bei Potent verwenden wir alle Branchen, da die ursprüngliche Auswahl nicht veröffentlicht ist. Marktkapitalisierung: letzte Massive-Stammdaten, an die splitbereinigte Kursentwicklung angepasst.</p><p>Filter nach <a href="https://martinluk.com/screeners/" target="_blank" rel="noopener noreferrer">martinluk.com ↗</a>, einer unabhängigen Fanseite mit Stream-Belegen.</p></details>
+<details class="card methodology"><summary>Filter und Berechnung</summary><div id="martinMethod"></div><p>Vorfilterung auf dem letzten abgeschlossenen US-Handelstag. Bei Potent verwenden wir alle Branchen, da die ursprüngliche Auswahl nicht veröffentlicht ist. Marktkapitalisierung: letzte Massive-Stammdaten, an die splitbereinigte Kursentwicklung angepasst.</p><p>Filter nach <a href="https://martinluk.com/screeners/" target="_blank" rel="noopener noreferrer">martinluk.com ↗</a>, einer unabhängigen Fanseite mit Stream-Belegen.</p></details>
 </section>
-</main><aside id="martinChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Martin Luk Ticker Kurschart" hidden></aside><aside id="tickerChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Ticker Kurschart" hidden></aside><script type="module" src="assets/stock-screener.mjs?v=20261208b"></script></body></html>
+</main><aside id="martinChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Martin Luk Ticker Kurschart" hidden></aside><aside id="tickerChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Ticker Kurschart" hidden></aside><script type="module" src="assets/stock-screener.mjs?v=20261208c"></script></body></html>

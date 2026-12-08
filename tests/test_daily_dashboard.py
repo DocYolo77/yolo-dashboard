@@ -83,6 +83,11 @@ class ValidationTests(unittest.TestCase):
         path.unlink()
         with self.assertRaises(FileNotFoundError):daily.validate_exports(self.data,DAY)
 
+    def test_extra_martin_screen_is_rejected(self):
+        self.change('martin_screeners',lambda d:d['presets'].update(intraday={'count':0,'symbols':[]}))
+        with self.assertRaisesRegex(ValueError,'Unexpected Martin screener presets'):
+            daily.validate_exports(self.data,DAY)
+
 
 class DailyRunTests(unittest.TestCase):
     def setUp(self):
@@ -161,6 +166,18 @@ class DailyRunTests(unittest.TestCase):
         before=pointer.read_bytes()
         with patch.object(daily,'run_screeners',side_effect=ValueError('new model build started')) as build:
             with self.assertRaisesRegex(ValueError,'new model build started'):daily.run(self.store,now=NOW)
+            build.assert_called_once()
+        self.assertEqual(pointer.read_bytes(),before)
+
+    def test_martin_schema_change_rebuilds_the_same_eod_release(self):
+        pointer=self.store/'daily-latest.json'
+        write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],
+                              'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id'],
+                              'martin_methodology_id':'martin-massive-v1','directory':'daily-releases/older',
+                              'files':{}})
+        before=pointer.read_bytes()
+        with patch.object(daily,'run_screeners',side_effect=ValueError('EOD schema rebuild started')) as build:
+            with self.assertRaisesRegex(ValueError,'EOD schema rebuild started'):daily.run(self.store,now=NOW)
             build.assert_called_once()
         self.assertEqual(pointer.read_bytes(),before)
 

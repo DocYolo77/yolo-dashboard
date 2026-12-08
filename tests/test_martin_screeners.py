@@ -1,11 +1,10 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.build_martin_screeners import metrics, qualifies, cap_for, build, refresh_reference
+from scripts.build_martin_screeners import metrics, qualifies, cap_for, build, refresh_reference, PRESETS, METHOD
 from scripts.build_fixed_screeners import write_output
-from scripts.refresh_martin_premarket import build as premarket
 
 
 class MartinRulesTests(unittest.TestCase):
@@ -16,11 +15,11 @@ class MartinRulesTests(unittest.TestCase):
                 'change_from_open_pct':-.51,'change_pct':-1,'_closes':{'2026-12-07':100}}
 
     def test_strict_boundaries_and_negative_moves(self):
-        for preset in ('premarket','leader','potent'):self.assertTrue(qualifies(self.row(),preset))
-        for key,boundary,presets in [('market_cap_usd',100_000_000,('premarket','leader','potent')),
-                ('avg_volume_10d',500_000,('premarket','leader')),
-                ('turnover_day_usd',50_000_000,('premarket','potent')),
-                ('volatility_1w_pct',3.5,('premarket','potent')),
+        for preset in ('leader','potent'):self.assertTrue(qualifies(self.row(),preset))
+        for key,boundary,presets in [('market_cap_usd',100_000_000,('leader','potent')),
+                ('avg_volume_10d',500_000,('leader',)),
+                ('turnover_day_usd',50_000_000,('potent',)),
+                ('volatility_1w_pct',3.5,('potent',)),
                 ('turnover_week_usd',300_000_000,('leader',)),
                 ('change_from_open_pct',-.5,('potent',)),('ema50',100,('potent',))]:
             for preset in presets:
@@ -63,6 +62,19 @@ class MartinRulesTests(unittest.TestCase):
             self.assertEqual(result['meta']['status'],'ready')
             self.assertNotIn('_closes',result['rows'][0])
 
+    def test_only_the_two_eod_screens_can_produce_results(self):
+        self.assertEqual(PRESETS,('leader','potent'))
+        with TemporaryDirectory() as folder:
+            store=Path(folder)
+            write_output(store/'martin-reference.json',{'records':{'ABC':{'as_of_date':'2026-12-07','market_cap':200_000_000}}})
+            # Liquid and volatile alone is insufficient: this stock fails both
+            # the weekly Leader turnover and the Potent trend conditions.
+            row={**self.row(),'turnover_week_usd':100_000_000,'ema50':101}
+            result=build(store,({'as_of_date':'2026-12-07','version':'revision'},[row],5000))
+            self.assertEqual(result['rows'],[])
+            self.assertEqual(set(result['presets']),{'leader','potent'})
+            self.assertEqual(result['meta']['methodology_id'],METHOD)
+
     def test_reference_cache_is_reused_and_refresh_budget_is_bounded(self):
         class Client:
             calls=[]
@@ -81,39 +93,6 @@ class MartinRulesTests(unittest.TestCase):
             self.assertEqual(client.calls,['/v3/reference/tickers/B'])
             self.assertNotIn('C',records)
             self.assertEqual(records['B']['as_of_date'],'2026-12-08')
-
-
-class PremarketTests(unittest.TestCase):
-    def setUp(self):
-        self.now=datetime(2026,12,8,15,0,tzinfo=timezone.utc)
-        self.screen={'meta':{'as_of_date':'2026-12-07','eod_version':'revision'},
-                     'presets':{'premarket':{'symbols':['ABC']}},'rows':[{'symbol':'ABC','close':100}]}
-        self.snapshot={'ticker':'ABC','session':{'previous_close':100,'early_trading_change':0,
-                       'early_trading_change_percent':0,'last_updated':int(self.now.timestamp()*1e9)},
-                       'last_trade':{'timeframe':'DELAYED'}}
-
-    def test_zero_is_valid_and_regular_change_is_never_used(self):
-        self.snapshot['session']['change_percent']=42
-        result=premarket(self.screen,[self.snapshot],self.now)
-        self.assertEqual(result['rows'][0]['premarket_change_pct'],0)
-        self.assertEqual(result['meta']['phase'],'completed')
-        self.assertEqual(result['rows'][0]['premarket_price'],100)
-        del self.snapshot['session']['early_trading_change']
-        self.assertEqual(premarket(self.screen,[self.snapshot],self.now)['rows'],[])
-
-    def test_stale_basis_stale_snapshot_and_split_mismatch_are_excluded(self):
-        self.screen['meta']['as_of_date']='2026-12-02'
-        self.assertEqual(premarket(self.screen,[self.snapshot],self.now)['rows'],[])
-        self.screen['meta']['as_of_date']='2026-12-07'
-        self.snapshot['session']['previous_close']=50
-        result=premarket(self.screen,[self.snapshot],self.now)
-        self.assertEqual(result['rows'],[]);self.assertEqual(result['meta']['previous_close_mismatches'],1)
-        self.snapshot['session']['previous_close']=100
-        self.snapshot['session']['last_updated']-=24*3600*10**9
-        self.assertEqual(premarket(self.screen,[self.snapshot],self.now)['rows'],[])
-
-    def test_duplicate_rows_are_rejected(self):
-        with self.assertRaisesRegex(ValueError,'Duplicate'):premarket(self.screen,[self.snapshot,self.snapshot],self.now)
 
 
 if __name__=='__main__':unittest.main()
