@@ -1,5 +1,5 @@
 {
-  "methodology_id": "etf-market-regime-v4",
+  "methodology_id": "etf-market-regime-v5",
   "final_weights": {
     "breadth": 0.4,
     "momentum": 0.3,
@@ -17,12 +17,13 @@
     "1m",
     "3m"
   ],
-  "coverage": "all_configured_etfs_required",
-  "note": "The explicitly pinned 45-theme baseline is retained for breadth and the relative-SPY theme environment; eight market/style ETFs supply momentum. Display-universe additions do not silently recalibrate this model. VIX is context only.",
+  "coverage": "all_eligible_etfs_required",
+  "note": "All 52 primary theme ETFs supply breadth and the relative-SPY environment; eight market/style ETFs supply momentum. New funds enter each environment horizon after its own full history is available. Missing returns of seasoned funds block the score. VIX is context only.",
   "calibration": {
-    "status": "retrospective_evaluated_baseline_retained",
-    "report": "data/score_calibration.json",
-    "as_of_date": "2026-11-19",
+    "status": "expanded_basket_not_retrospectively_evaluated",
+    "reference_report": "data/score_calibration.json",
+    "reference_methodology_id": "etf-market-regime-v4",
+    "reference_theme_count": 45,
     "weights_changed": false,
     "thresholds_changed": false,
     "predictive_validity_established": false
@@ -72,6 +73,14 @@
     "MOO",
     "WOOD",
     "VNQ",
-    "IDGT"
-  ]
+    "IDGT",
+    "MSOS",
+    "DRNZ",
+    "GNOM",
+    "DRAM",
+    "LYTE",
+    "QTUM",
+    "REMX"
+  ],
+  "theme_selection": "all_configured_themes"
 }

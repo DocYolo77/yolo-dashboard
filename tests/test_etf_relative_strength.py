@@ -99,7 +99,9 @@ class RelativeStrengthTests(unittest.TestCase):
                 products[symbol]={'close':prices[-1],'returns_pct':{h:round(100*(prices[-1]/prices[-n-1]-1),6) for h,n in {'1m':21,'3m':63,'6m':126}.items()}}
             monitor={'meta':{'as_of_date':self.days[-1],'eod_version':version,'selection_id':load_universe()['selection_id']},'products':products}
             result=build(store,monitor)
-            self.assertEqual(result['environment']['ready_themes'],45)
+            self.assertEqual(result['environment']['ready_themes'],51)
+            self.assertEqual(result['environment']['total_themes'],52)
+            self.assertEqual([result['environment']['coverage_by_horizon'][h]['ready_themes'] for h in ('1m','3m','6m')],[52,52,51])
             self.assertIsNotNone(result['environment']['score'])
             for g in result['groups']:
                 self.assertEqual(g['members'],[])

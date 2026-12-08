@@ -29,6 +29,16 @@ class ValidationTests(unittest.TestCase):
             preset['count']=len(preset['symbols'])
         screen['union']={'count':len(symbols),'symbols':symbols}
         write_output(self.data/'fixed_screeners.json',screen)
+        martin=read(self.data/'martin_screeners.json')
+        martin['rows']=martin['rows'][:2]
+        kept={r['symbol'] for r in martin['rows']}
+        for preset in martin['presets'].values():
+            preset['symbols']=[s for s in preset['symbols'] if s in kept]
+            preset['count']=len(preset['symbols'])
+        write_output(self.data/'martin_screeners.json',martin)
+        for symbol in kept:
+            relative=Path('screener_charts')/screen['meta']['eod_version']/(symbol+'.json')
+            write_output(self.data/relative,read(ROOT/'data'/relative))
         self.version=screen['meta']['eod_version']
         self.symbol=symbols[0]
         for symbol in symbols:
@@ -95,7 +105,7 @@ class DailyRunTests(unittest.TestCase):
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':'2000-01-03','directory':'keep previous release'})
         before=pointer.read_bytes()
-        with patch.object(daily,'run_screeners'), patch.object(daily,'refresh_context',return_value={}), \
+        with patch.object(daily,'run_screeners'), patch.object(daily,'run_martin'), patch.object(daily,'refresh_context',return_value={}), \
                 patch.object(daily,'build_overview',return_value={}), \
                 patch.object(daily,'validate_exports',side_effect=ValueError('mixed sessions')):
             with self.assertRaisesRegex(ValueError,'mixed sessions'):daily.run(self.store,now=NOW)
@@ -105,9 +115,10 @@ class DailyRunTests(unittest.TestCase):
 
     def test_success_switches_once_and_retry_skips_fetching(self):
         version=self.manifest['eod_version']
-        audit={'as_of_date':DAY,'eod_version':version,'files':{'data.json':'sha256'}}
+        audit={'as_of_date':DAY,'eod_version':version,'files':{'data.json':'sha256'},
+               'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id']}
         started_wall=datetime.now(timezone.utc)
-        with patch.object(daily,'run_screeners') as build, patch.object(daily,'refresh_context',return_value={}) as context, \
+        with patch.object(daily,'run_screeners') as build, patch.object(daily,'run_martin'), patch.object(daily,'refresh_context',return_value={}) as context, \
                 patch.object(daily,'build_overview',return_value={}), patch.object(daily,'validate_exports',return_value=audit):
             first=daily.run(self.store,now=NOW)
             second=daily.run(self.store,now=NOW)
@@ -127,6 +138,7 @@ class DailyRunTests(unittest.TestCase):
         release=self.store/'daily-releases'/'previous';release.mkdir(parents=True)
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],
+                              'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id'],
                               'directory':'daily-releases/previous','files':{'data.json':'expected'}})
         before=pointer.read_bytes()
         with patch.object(daily,'validate_exports',return_value={'files':{'data.json':'changed'}}), \
@@ -140,6 +152,17 @@ class DailyRunTests(unittest.TestCase):
         with patch.object(daily,'run_screeners') as build:
             with self.assertRaisesRegex(ValueError,'no cold import'):daily.run(self.store,now=NOW)
             build.assert_not_called()
+
+    def test_model_change_rebuilds_an_existing_eod_release(self):
+        pointer=self.store/'daily-latest.json'
+        write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],
+                              'regime_methodology_id':'etf-market-regime-v4','directory':'daily-releases/older',
+                              'files':{}})
+        before=pointer.read_bytes()
+        with patch.object(daily,'run_screeners',side_effect=ValueError('new model build started')) as build:
+            with self.assertRaisesRegex(ValueError,'new model build started'):daily.run(self.store,now=NOW)
+            build.assert_called_once()
+        self.assertEqual(pointer.read_bytes(),before)
 
 
 if __name__=='__main__':unittest.main()

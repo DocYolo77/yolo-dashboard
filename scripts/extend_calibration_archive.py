@@ -33,9 +33,15 @@ def extend(store,manifest):
         return {'status':'already_current','as_of_date':day}
     record=json.loads((store/'snapshots'/manifest['version']/'splits.json').read_text())
     if record.get('complete') is not True or record['end']!=day:raise ValueError('Missing complete corporate actions for archive extension')
+    state=json.loads(marker.read_text()) if marker.is_file() else {}
+    prior_events=state.get('corporate_actions')
+    if prior_events is None and state.get('eod_version'):
+        prior_file=store/'snapshots'/state['eod_version']/'splits.json'
+        if prior_file.is_file():prior_events=json.loads(prior_file.read_text())['events']
     staging=root/('.update-'+manifest['version']);staging.mkdir(exist_ok=True)
     prepared=[]
     already_adjusted=[]
+    revised_actions=[]
     with closing(sqlite3.connect((store/'market_history.sqlite3').as_uri()+'?mode=ro',uri=True)) as db:
         db.execute('BEGIN')
         calendar=[r[0] for r in db.execute('SELECT session FROM sessions ORDER BY session')]
@@ -52,10 +58,22 @@ def extend(store,manifest):
             if raw[-1][0]<last:continue
             unmodified=previous.copy()
             new_events=[(execution,ratio) for execution,ratio in events if last<execution<=day]
+            if prior_events is not None:
+                # Vendor corrections can add or revise an action BEFORE the
+                # archive's last session. Rebase only the documented delta;
+                # the OHLC overlap check below still has to verify that basis.
+                import math
+                old={d:math.prod(r for x,r in prior_events.get(symbol,[]) if x==d)
+                     for d,_ in prior_events.get(symbol,[]) if record['start']<=d<=last}
+                new={d:math.prod(r for x,r in events if x==d)
+                     for d,_ in events if record['start']<=d<=last}
+                deltas=[(d,new.get(d,1)/old.get(d,1)) for d in old.keys()|new.keys()
+                        if not math.isclose(new.get(d,1),old.get(d,1),rel_tol=1e-12)]
+                if deltas:revised_actions.append(symbol)
+                new_events+=deltas
             for execution,ratio in new_events:
-                if last<execution<=day:
-                    previous.loc[previous.index<execution,['o','h','l','c']]*=ratio
-                    previous.loc[previous.index<execution,'v']/=ratio
+                previous.loc[previous.index<execution,['o','h','l','c']]*=ratio
+                previous.loc[previous.index<execution,'v']/=ratio
             rows=[]
             for row in raw:
                 session,o,h,l,c,v,_=adjust(row,events)
@@ -84,5 +102,6 @@ def extend(store,manifest):
             prepared.append((target,path))
     for source,target in prepared:source.replace(target)
     marker.write_text(json.dumps({'as_of_date':day,'eod_version':manifest['version'],
-                                 'previously_adjusted_splits':already_adjusted})+'\n')
-    return {'status':'extended','as_of_date':day,'updated_series':len(prepared),'previously_adjusted_splits':already_adjusted}
+                                 'previously_adjusted_splits':already_adjusted,
+                                 'revised_actions':revised_actions,'corporate_actions':record['events']})+'\n')
+    return {'status':'extended','as_of_date':day,'updated_series':len(prepared),'previously_adjusted_splits':already_adjusted,'revised_actions':revised_actions}

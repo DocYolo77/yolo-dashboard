@@ -16,6 +16,11 @@ on:
       - 'tests/market_diagnostics.test.mjs'
       - 'stock-screener.html'
       - 'assets/stock-screener.*'
+      - 'assets/martin-screen-results.mjs'
+      - 'scripts/build_martin_screeners.py'
+      - 'scripts/refresh_martin_premarket.py'
+      - 'tests/*martin*'
+      - 'data/martin_*.json'
       - 'assets/brand.css'
       - 'assets/etf-monitor.mjs'
       - 'assets/momentum-map.mjs'
@@ -81,4 +86,4 @@ jobs:
           node-version: '22'
       - run: pip install -r requirements-eod.txt pytest
       - run: python -m pytest tests/test_market_diagnostics.py tests/test_momentum_followthrough.py tests/test_archive_extension.py tests/test_market_history.py tests/test_nasdaq_membership.py tests/test_market_calibration.py tests/test_nasdaq_breadth.py tests/test_etf_market_regime.py tests/test_etf_relative_strength.py tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
-      - run: node --test tests/market_diagnostics.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/fixed_screeners.test.mjs tests/ticker_hover_chart.test.mjs tests/dashboard_sections.test.mjs tests/etf_monitor.test.mjs tests/momentum_map.test.mjs
+      - run: node --test tests/market_diagnostics.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/fixed_screeners.test.mjs tests/martin_screeners.test.mjs tests/ticker_hover_chart.test.mjs tests/dashboard_sections.test.mjs tests/etf_monitor.test.mjs tests/momentum_map.test.mjs

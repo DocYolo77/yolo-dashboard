@@ -1,0 +1,36 @@
+name: Martin Luk Premarket
+
+on:
+  schedule:
+    - cron: '18 9 * * 1-5'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: martin-private-premarket
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: [self-hosted, linux, yolo-eod]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-daily.txt
+      - name: Fetch dated early-trading changes into the private store
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          EOD_STORE: ${{ vars.YOLO_EOD_STORE }}
+        shell: bash
+        run: |
+          test -n "$EOD_STORE" || { echo 'Set YOLO_EOD_STORE to the seeded private persistent store.'; exit 1; }
+          python -m scripts.refresh_martin_premarket --store "$EOD_STORE"
+      # No repository write, merge, website publication or deployment.

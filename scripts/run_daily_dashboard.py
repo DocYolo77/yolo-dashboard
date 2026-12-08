@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -20,9 +21,11 @@ from scripts.run_nightly_screeners import run as run_screeners
 from scripts.build_fixed_screeners import read, write_output
 from scripts.build_market_overview import build as build_overview, validate_active_breadth
 from scripts.refresh_market_context import refresh as refresh_context
+from scripts.etf_market_regime import CONFIG as REGIME_CONFIG
+from scripts.build_martin_screeners import run as run_martin, METHOD as MARTIN_METHOD, qualifies
 
 
-EXPORTS=('market_overview','market_diagnostics','etf_monitor','etf_narratives','fixed_screeners','nasdaq_breadth')
+EXPORTS=('market_overview','market_diagnostics','etf_monitor','etf_narratives','fixed_screeners','nasdaq_breadth','martin_screeners')
 
 
 def validate_exports(directory, expected):
@@ -73,6 +76,27 @@ def validate_exports(directory, expected):
                 or any(chart['bars'][-1][k]!=row[field] for k,field in
                        (('c','close'),('ema10','ema10'),('ema20','ema20'),('sma50','sma50')))):
             raise ValueError('Hover chart differs from result: '+symbol)
+    martin=payloads['martin_screeners']
+    if martin['meta'].get('methodology_id')!=MARTIN_METHOD:
+        raise ValueError('Unknown Martin screener methodology')
+    martin_rows={r['symbol']:r for r in martin['rows']}
+    if len(martin_rows)!=len(martin['rows']):raise ValueError('Duplicate Martin ticker')
+    included=set()
+    for preset in ('premarket','leader','potent'):
+        group=martin['presets'][preset];symbols=group['symbols']
+        expected_symbols={s for s,r in martin_rows.items() if qualifies(r,preset)}
+        if group['count']!=len(symbols) or len(symbols)!=len(set(symbols)) or set(symbols)!=expected_symbols:
+            raise ValueError('Inconsistent Martin screener preset: '+preset)
+        included.update(symbols)
+    if included!=set(martin_rows):raise ValueError('Unmatched Martin rows')
+    for symbol,row in martin_rows.items():
+        if not eod.SYMBOL.fullmatch(symbol):raise ValueError('Unsafe Martin ticker')
+        chart=read(directory/'screener_charts'/version/(symbol+'.json'))
+        if (row['as_of_date']!=expected or chart['as_of_date']!=expected or chart['eod_version']!=version
+                or chart['symbol']!=symbol or chart['bars'][-1]['date']!=expected
+                or any(chart['bars'][-1][k]!=row[field] for k,field in
+                       (('c','close'),('ema10','ema10'),('ema20','ema20'),('sma50','sma50')))):
+            raise ValueError('Martin chart differs from result: '+symbol)
     context=read(directory/'snapshot.json')
     json.dumps(context,allow_nan=False)
     if overview['meta']['snapshot_updated_at']!=context['meta']['updated_at']:
@@ -84,7 +108,8 @@ def validate_exports(directory, expected):
         raise ValueError('Global market context unavailable')
     files={p.relative_to(directory).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
            for p in directory.rglob('*.json')}
-    return {'as_of_date':expected,'eod_version':version,'qqq_close':last['c'],
+    return {'as_of_date':expected,'eod_version':version,'regime_methodology_id':overview['regime']['methodology_id'],
+            'martin_methodology_id':MARTIN_METHOD,'martin_counts':{k:v['count'] for k,v in martin['presets'].items()},'qqq_close':last['c'],
             'screener_counts':{k:v['count'] for k,v in screen['presets'].items()},
             'unique_hits':len(union),'etf_quotes':monitor['meta']['quotes_available'],
             'context_warnings':context.get('meta',{}).get('failures',[]),'files':files}
@@ -108,7 +133,9 @@ def run(store, now=None, force=False):
             lock.execute('BEGIN IMMEDIATE')
             current=read(pointer) if pointer.is_file() else None
             manifest=read(store/'latest.json')
-            if not force and current and current['as_of_date']==target and current['eod_version']==manifest['version']:
+            if (not force and current and current['as_of_date']==target and current['eod_version']==manifest['version']
+                    and current.get('regime_methodology_id')==read(REGIME_CONFIG)['methodology_id']
+                    and current.get('martin_methodology_id')==MARTIN_METHOD):
                 previous=(store/current['directory']).resolve()
                 if previous.parent!=release_root:raise ValueError('Invalid daily export pointer')
                 audit=validate_exports(previous/'data',target)
@@ -118,6 +145,8 @@ def run(store, now=None, force=False):
             data.mkdir(parents=True)
             try:
                 run_screeners(store,data/'fixed_screeners.json',now=now,etf_output=data/'etf_monitor.json',nasdaq_output=data/'nasdaq_breadth.json',refresh_holdings=True)
+                client=eod.Massive(os.environ['MASSIVE_API_KEY'],12.1) if os.environ.get('MASSIVE_API_KEY') else None
+                run_martin(store,data/'martin_screeners.json',client=client)
                 write_output(data/'snapshot.json',refresh_context(now.astimezone(timezone.utc).date().isoformat()))
                 write_output(data/'market_overview.json',build_overview(data,store))
                 audit=validate_exports(data,target)

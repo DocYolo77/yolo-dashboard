@@ -92,8 +92,8 @@ export const sections = [
     "items": [
       [
         "Regime-Score: 40 % Breadth, 30 % Momentum, 30 % Narratives",
-        "Der Gesamtwert liegt zwischen 0 und 100. Breadth misst bei 45 Themen-ETFs den Anteil über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Momentum ist der Mittelwert der Anteile von acht Markt-ETFs mit positiver Rendite über 1W, 1M und 3M. Narratives misst den Anteil der 45 Themen-ETFs, die SPY über 1M, 3M und 6M schlagen, mit 40/30/30 Gewichtung. Der Gesamtwert ist 40 % Breadth + 30 % Momentum + 30 % Narratives.",
-        "Beispiel: 50,9 × 0,4 + 37,5 × 0,3 + 46,4 × 0,3 = 45,5 Punkte, gerundet. Jeder ETF zählt innerhalb seiner Komponente gleich viel. VIX wird separat angezeigt."
+        "Der Gesamtwert liegt zwischen 0 und 100. Breadth misst bei allen 52 Themen-ETFs den Anteil über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Momentum ist der Mittelwert der Anteile von acht Markt-ETFs mit positiver Rendite über 1W, 1M und 3M. Narratives misst den Anteil der 52 Themen-ETFs, die SPY über 1M, 3M und 6M schlagen, mit 40/30/30 Gewichtung. Der Gesamtwert ist 40 % Breadth + 30 % Momentum + 30 % Narratives.",
+        "Beispiel: 50,9 × 0,4 + 37,5 × 0,3 + 46,4 × 0,3 = 45,5 Punkte, gerundet. Jeder ETF zählt innerhalb seiner Komponente gleich viel. Neue ETFs zählen in jedem Zeitraum, sobald genügend eigene Kurse vorliegen: LYTE bereits über 1M und 3M, über 6M erst nach 127 Sitzungen. Die Abdeckung wird je Zeitraum angezeigt; fehlende Kurse eines ausreichend alten ETFs blockieren den Score. VIX wird separat angezeigt."
       ],
       [
         "Score-Stufen: Strong Offensive bis Risk Off",
@@ -251,6 +251,11 @@ export const sections = [
     "title": "7 · Screener: jede Spalte und jeder Filter",
     "intro": "Vier feste Vorauswahlen für 1W, 1M, 3M und 6M sowie eine kombinierte, nach Ticker bereinigte Liste. Die Ergebnisse sind Schlusskurs-Screenings.",
     "items": [
+      [
+        "Martin Luk Screener: Premarket, Leader und Potent",
+        "Der separate Bereich berechnet Leader, Potent und eine Premarket-Vorauswahl aus der Massive-Kurshistorie. Suche, EMA-Nähefilter, Charts, Ticker-Kopie und CSV funktionieren wie beim YOLO-Screener. Die Filter werden unabhängig von den YOLO-Regeln angewendet.",
+        "Leader wird nach Monatsperformance sortiert, Potent nach Tagesveränderung. Premarket ergänzt die Vorfilterung des letzten US-Handelstags um separat datierte, verzögerte Vorbörsenbewegungen. Die genaue ursprüngliche Branchenauswahl für Potent ist nicht veröffentlicht; hier gelten alle Branchen. Fehlende Marktkapitalisierungen werden ausgeschlossen und ausgewiesen."
+      ],
       [
         "Gemeinsame Pflichtfilter",
         "Close > SMA50 UND Close > SMA200. Durchschnittlicher Tagesumsatz 20T ≥ 10 Mio. USD. ADR20 > 4 %. 50-SMA (D) - ATR ext. < 5. Alle Bedingungen müssen erfüllt sein.",

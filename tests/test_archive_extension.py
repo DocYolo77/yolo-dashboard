@@ -10,6 +10,46 @@ from scripts.calibrate_market_history import read_series
 
 
 class ArchiveExtensionTests(unittest.TestCase):
+    def test_late_reported_split_rebases_older_history_only_with_matching_overlap(self):
+        import pandas as pd
+        for corrupt in (False,True):
+            with self.subTest(corrupt=corrupt), TemporaryDirectory() as directory:
+                store=Path(directory);prices=store/'calibration/prices';prices.mkdir(parents=True)
+                days=pd.bdate_range('2026-11-02',periods=15).strftime('%Y-%m-%d').tolist()
+                for symbol in ('SPY','A'):
+                    rows=[]
+                    for d in days[:-1]:
+                        c=100 if symbol=='SPY' or d<days[7] else 50
+                        rows.append({'o':c,'h':c*1.02,'l':c*.98,'c':c,'v':1000,
+                                     't':int(pd.Timestamp(d,tz='America/New_York').timestamp()*1000)})
+                    pd.DataFrame(rows).to_csv(prices/(symbol+'.csv'),index=False)
+                old=store/'snapshots/old';old.mkdir(parents=True)
+                (old/'splits.json').write_text(json.dumps({'events':{}}))
+                (store/'calibration/archive-state.json').write_text(json.dumps({'eod_version':'old'}))
+                revision=store/'snapshots/new';revision.mkdir()
+                (revision/'splits.json').write_text(json.dumps({'complete':True,'start':days[1],'end':days[-1],'events':{'A':[[days[7],.5]]}}))
+                with closing(sqlite3.connect(store/'market_history.sqlite3')) as db:
+                    db.execute('CREATE TABLE sessions(session TEXT)')
+                    db.executemany('INSERT INTO sessions VALUES (?)',[(d,) for d in days[1:]])
+                    db.execute('CREATE TABLE bars(symbol TEXT,session TEXT,o REAL,h REAL,l REAL,c REAL,v REAL,vw REAL)')
+                    for symbol in ('SPY','A'):
+                        for d in days[1:]:
+                            c=100 if symbol=='SPY' or d<days[7] else 50
+                            db.execute('INSERT INTO bars VALUES (?,?,?,?,?,?,?,?)',(symbol,d,c,c*1.02,c*.98,c,1000,None))
+                    db.commit()
+                if corrupt:
+                    frame=pd.read_csv(prices/'A.csv');frame.loc[1,'c']-=1;frame.to_csv(prices/'A.csv',index=False)
+                    before=(prices/'A.csv').read_bytes()
+                    with self.assertRaisesRegex(ValueError,'Inconsistent historical'):
+                        extend(store,{'version':'new','as_of_date':days[-1]})
+                    self.assertEqual((prices/'A.csv').read_bytes(),before)
+                else:
+                    result=extend(store,{'version':'new','as_of_date':days[-1]})
+                    self.assertEqual(result['revised_actions'],['A'])
+                    self.assertEqual(read_series(prices/'A.csv').c.tolist(),[50]*15)
+                    self.assertEqual(read_series(prices/'A.csv').v.iloc[0],2000)
+                    self.assertEqual(extend(store,{'version':'new','as_of_date':days[-1]})['status'],'already_current')
+
     def test_adjusted_download_with_future_split_is_not_adjusted_twice(self):
         for corrupt in (False, True):
             with self.subTest(corrupt=corrupt), TemporaryDirectory() as directory:

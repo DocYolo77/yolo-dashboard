@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Stock Screener · YOLO Dashboard 2.0</title><link rel="stylesheet" href="assets/market-overview.css?v=20261129b"><link rel="stylesheet" href="assets/stock-screener.css?v=20261129b"><link rel="stylesheet" href="assets/brand.css?v=20261129b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Stock Screener · YOLO Dashboard 2.0</title><link rel="stylesheet" href="assets/market-overview.css?v=20261129b"><link rel="stylesheet" href="assets/stock-screener.css?v=20261208b"><link rel="stylesheet" href="assets/brand.css?v=20261129b"></head>
 <body>
 <header class="topbar"><a class="brand" href="market-overview.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 24V17M9 24V10M15 24V5M21 24V2"/></svg>YOLO Dashboard 2.0</a><nav aria-label="Hauptnavigation"><a href="market-overview.html">01 Überblick</a><a href="dashboard-details.html#momentum-regime">02 Momentum Regime</a><a href="marktbreite.html">03 Marktbreite</a><a href="dashboard-details.html#narratives">04 Relative Stärke</a><a class="active" aria-current="page" href="stock-screener.html">05 Screener</a><a href="dashboard-details.html#trade-calculator">06 Traderechner</a><a href="dashboard-details.html#reviews-training">07 Reviews & Training</a><a href="dashboard-details.html#track-records">08 Track Records</a><a href="dashboard-details.html#important-posts">09 Wichtige Posts</a><a href="faq-tutorial.html">10 FAQ / Tutorial</a></nav><div class="data-status" id="screenerDate" role="status">Daten werden geladen…</div></header>
 <main>
-<div class="page-heading"><h1>Stock Screener</h1><p>Vier Zeitfenster mit gemeinsamer Vorfilterung. Alle Treffer auch in einer Liste ohne Dopplungen.</p></div>
+<div class="page-heading"><h1 id="screenerTitle">Stock Screener</h1><p id="screenerIntro">Vier Zeitfenster mit gemeinsamer Vorfilterung. Alle Treffer auch in einer Liste ohne Dopplungen.</p></div>
+<div class="screener-sources" role="group" aria-label="Screener-Bereich"><button type="button" data-screener-source="yolo" aria-controls="yoloScreenerPanel" aria-pressed="true" class="selected">YOLO Screener</button><button type="button" data-screener-source="martin-luk" aria-controls="martinLukScreenerPanel" aria-pressed="false">Martin Luk Screener</button></div>
+<section id="yoloScreenerPanel" class="screener-source-panel" aria-label="YOLO Screener">
 <div class="notice" id="screenerError" role="alert" hidden></div>
 <section class="card rules-card" aria-label="Gemeinsame Screener-Regeln"><h2>Vorfilterung</h2><div class="rule-chips"><span>Kurs &gt; SMA50 und SMA200</span><span>Ø Tagesumsatz ≥ 10 Mio. USD</span><span>ADR20 &gt; 4 %</span><span>RS-Rang &gt; 85</span><span>Stärker als SPY</span><span>50-SMA-Extension &lt; 5 ATR</span></div></section>
 <div class="preset-tabs" role="group" aria-label="Screener auswählen" id="presetTabs">
@@ -16,6 +18,19 @@
 <div class="table-scroll"><table class="screener-table"><thead><tr><th>Ticker / Unternehmen</th><th><button data-sort="close">Kurs USD</button></th><th><button data-sort="adtv20_usd">Ø Umsatz 20T</button></th><th><button data-sort="adr20">ADR20</button></th><th><button data-sort="rank">RS-Rang</button></th><th><button data-sort="outperformance">vs. SPY</button></th><th><button data-sort="ema10_distance_pct">Abstand EMA10</button></th><th><button data-sort="ema20_distance_pct">Abstand EMA20</button></th><th><button data-sort="atr_extension">50-SMA (D) - ATR ext.</button></th><th>Treffer in</th></tr></thead><tbody id="screenerRows"></tbody></table></div>
 <p class="table-footnote" id="rankExplanation">In „Alle kombiniert“ werden der höchste qualifizierende RS-Rang und der zugehörige SPY-Vergleich angezeigt.</p>
 </section>
-
-
-</main><aside id="tickerChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Ticker Kurschart" hidden></aside><script type="module" src="assets/stock-screener.mjs?v=20261129b"></script></body></html>
+</section>
+<section id="martinLukScreenerPanel" class="screener-source-panel" aria-label="Martin Luk Screener" hidden>
+<div class="notice" id="martinError" role="alert" hidden></div>
+<div class="preset-tabs martin-tabs" role="group" aria-label="Martin Luk Screener auswählen">
+<button data-martin-preset="premarket" aria-pressed="false">Premarket <span>—</span></button><button data-martin-preset="leader" aria-pressed="true" class="selected">Leader <span>—</span></button><button data-martin-preset="potent" aria-pressed="false">Potent <span>—</span></button>
+</div>
+<section class="card rules-card"><h2>Vorfilterung</h2><div class="rule-chips" id="martinRules"></div></section>
+<section class="card result-card" style="margin-top:16px" aria-label="Martin Luk Ergebnisliste">
+<div class="filter-bar"><label class="checkbox-label"><input type="checkbox" id="martinNearEma"> Nur EMA-Nähe (±4 %)</label><label class="search-label"><span class="visually-hidden">Martin Luk Ticker oder Name suchen</span><input type="search" id="martinSearch" placeholder="Ticker oder Name suchen"></label><button id="martinCopy" disabled>Ticker kopieren</button><button id="martinCsv" disabled>CSV exportieren</button></div>
+<div class="results-meta"><span id="martinCount" role="status">Ergebnisse werden geladen…</span><span id="martinDate"></span></div>
+<div class="table-scroll" id="martinScroll"><table class="screener-table"><thead id="martinHead"></thead><tbody id="martinRows"></tbody></table></div>
+<p class="table-footnote" id="martinStatus" role="status"></p>
+</section>
+<details class="card methodology"><summary>Filter und Berechnung</summary><div id="martinMethod"></div><p>Vorfilterung auf dem letzten abgeschlossenen US-Handelstag. Vorbörsenbewegungen werden separat und mit Verzögerung von Massive abgerufen. Bei Potent verwenden wir alle Branchen, da die ursprüngliche Auswahl nicht veröffentlicht ist. Marktkapitalisierung: letzte Massive-Stammdaten, an die splitbereinigte Kursentwicklung angepasst.</p><p>Filter nach <a href="https://martinluk.com/screeners/" target="_blank" rel="noopener noreferrer">martinluk.com ↗</a>, einer unabhängigen Fanseite mit Stream-Belegen.</p></details>
+</section>
+</main><aside id="martinChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Martin Luk Ticker Kurschart" hidden></aside><aside id="tickerChartPopover" class="ticker-chart-popover" role="dialog" aria-label="Ticker Kurschart" hidden></aside><script type="module" src="assets/stock-screener.mjs?v=20261208b"></script></body></html>

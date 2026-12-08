@@ -96,9 +96,9 @@ def build(store,monitor=None):
     try:metrics=member_metrics(revision,screener['rows'],day,needed)
     except (OSError,ValueError,KeyError,TypeError):metrics={}
     if __package__:
-        from .etf_relative_strength import rotation,spy_environment
+        from .etf_relative_strength import rotation
     else:
-        from etf_relative_strength import rotation,spy_environment
+        from etf_relative_strength import rotation
     calendar=[b['date'] for b in read(revision/'charts/SPY.json')['bars']]
     if not calendar or calendar[-1]!=day:raise ValueError('Stale RS calendar')
     histories={};latest={}
@@ -115,7 +115,7 @@ def build(store,monitor=None):
         if not math.isclose(prices[day],monitor['products'][symbol]['close'],rel_tol=1e-9,abs_tol=1e-8):raise ValueError('RS chart/quote mismatch')
         histories[symbol]=prices
         latest[symbol]=bars[-1]
-    assessments={};theme_returns={}
+    assessments={}
     for category in config['ranked_categories']:
         cohort=[g for g in groups if g['category']==category]
         results,returns=rotation(cohort,histories,calendar,config['etf_strength_weights'],config['momentum_lookback_sessions'])
@@ -130,7 +130,6 @@ def build(store,monitor=None):
                     exported=monitor['products'][g['primary']]['returns_pct'].get(h)
                     if not finite(exported) or not math.isclose(value,exported,abs_tol=1e-5):raise ValueError('RS/monitor return mismatch')
         assessments.update(results)
-        if category=='theme':theme_returns=returns
     output=[]
     for group in groups:
         g={**group,'members':[],'holdings':None,'assessment':None}
@@ -162,13 +161,11 @@ def build(store,monitor=None):
             g['assessment']=assessments.get(g['id'])
         output.append(g)
     if __package__:
-        from .etf_market_regime import build_inputs,CONFIG as REGIME_CONFIG
+        from .etf_market_regime import build_inputs,build_environment,CONFIG as REGIME_CONFIG
     else:
-        from etf_market_regime import build_inputs,CONFIG as REGIME_CONFIG
+        from etf_market_regime import build_inputs,build_environment,CONFIG as REGIME_CONFIG
     regime_config=read(REGIME_CONFIG)
-    regime_themes=[g for g in themes if g['primary'] in regime_config['theme_symbols']]
-    if len(regime_themes)!=len(regime_config['theme_symbols']):raise ValueError('Pinned regime themes are missing from the display universe')
-    environment=spy_environment(regime_themes,theme_returns,monitor['products']['SPY']['returns_pct'],config['etf_strength_weights'],config['methodology_id'])
+    environment=build_environment(groups,monitor['products'],calendar,config['etf_strength_weights'],regime_config)
     regime_inputs=build_inputs(groups,monitor['products'],latest)
     scoring_coverage={'total_themes':len(themes),
                       'ready_themes':sum(assessments[g['id']]['rs_score'] is not None for g in themes),
@@ -185,7 +182,8 @@ def apply_regime(regime,narratives,config):
     """Replace the old 30% contribution; never silently redistribute missing weight."""
     inputs=narratives.get('regime_inputs',{})
     result={'components':{'breadth':inputs.get('breadth',{'score':None}),'momentum':inputs.get('momentum',{'score':None}),'narrative_environment':narratives['environment']},
-            'methodology_id':inputs.get('methodology_id','etf-market-regime-v4'),'prev_score':None,'score_delta':None,
+            'methodology_id':inputs.get('methodology_id','etf-market-regime-v5'),'prev_score':None,'score_delta':None,
+            'calibration':inputs.get('calibration',{}),
             'vix':regime.get('vix'),'basis':f"{inputs.get('breadth',{}).get('total_etfs',0)}_theme_etfs_and_{inputs.get('momentum',{}).get('total_etfs',0)}_market_etfs",'legacy_stock_selection_used':False}
     weights=inputs.get('weights',config['market_regime_v1']['final_weights'])
     values={key:result['components'].get(key,{}).get('score') for key in weights}

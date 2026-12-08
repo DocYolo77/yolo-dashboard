@@ -1,4 +1,5 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261129b';
+import {installMartinScreeners} from './martin-screen-results.mjs?v=20261208b';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -41,7 +42,26 @@ if(typeof document!=='undefined'){
   const $=id=>document.getElementById(id);
   let data, visible=[],state={preset:'union',nearOnly:false,emaMode:'either',query:'',sort:'rank',descending:true};
   const hover=installTickerHover({container:$('screenerRows'),popover:$('tickerChartPopover'),getMeta:()=>data?.meta});
-  document.querySelector('.table-scroll').addEventListener('scroll',hover.hide);
+  let dateLabel='Daten werden geladen…';
+  let martinDateLabel='Daten werden geladen…';
+  const martinResults=installMartinScreeners({onDate:label=>{martinDateLabel=label;if(location.hash==='#martin-luk')$('screenerDate').textContent=label;}});
+  function activateSource(){
+    const martin=location.hash==='#martin-luk';
+    $('yoloScreenerPanel').hidden=martin;$('martinLukScreenerPanel').hidden=!martin;
+    $('screenerTitle').textContent=martin?'Martin Luk Screener':'Stock Screener';
+    $('screenerIntro').textContent=martin?'Premarket, Leader und Potent · eigene Vorauswahl aus Massive-Kursdaten.':'Vier Zeitfenster mit gemeinsamer Vorfilterung. Alle Treffer auch in einer Liste ohne Dopplungen.';
+    $('screenerDate').textContent=martin?martinDateLabel:dateLabel;
+    document.title=(martin?'Martin Luk Screener':'Stock Screener')+' · YOLO Dashboard 2.0';
+    document.querySelectorAll('[data-screener-source]').forEach(button=>{
+      const active=button.dataset.screenerSource===(martin?'martin-luk':'yolo');
+      button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));
+    });
+    hover.hide();
+    martinResults.hide();
+  }
+  document.querySelectorAll('[data-screener-source]').forEach(button=>button.addEventListener('click',()=>{location.hash=button.dataset.screenerSource;activateSource();}));
+  window.addEventListener('hashchange',activateSource);activateSource();
+  document.querySelector('.result-card .table-scroll').addEventListener('scroll',hover.hide);
   function render(){
     hover.hide();
     if(!data)return;
@@ -76,11 +96,12 @@ if(typeof document!=='undefined'){
   fetch('data/fixed_screeners.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Data unavailable');return r.json();}).then(payload=>{
     if(!payload.meta?.eod_version||!payload.meta?.as_of_date||!payload.union||!payload.presets||!Array.isArray(payload.rows))throw new Error('Invalid payload');
     data=payload;
-    $('screenerDate').textContent=`Daten: ${new Date(data.meta.as_of_date+'T12:00:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})} · EOD`;
+    dateLabel=`Daten: ${new Date(data.meta.as_of_date+'T12:00:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})} · EOD`;
+    activateSource();
     document.querySelectorAll('[data-preset]').forEach(b=>{const p=b.dataset.preset==='union'?data.union:data.presets[b.dataset.preset];b.querySelector('span').textContent=p?.count??'—';});
     render();
   }).catch(()=>{
-    $('screenerDate').textContent='Daten nicht verfügbar';$('screenerError').hidden=false;$('screenerError').textContent='Die Ergebnislisten konnten nicht geladen werden.';
+    dateLabel='Daten nicht verfügbar';activateSource();$('screenerError').hidden=false;$('screenerError').textContent='Die Ergebnislisten konnten nicht geladen werden.';
     $('resultCount').textContent='Keine Daten geladen';$('copyTickers').disabled=true;$('exportCsv').disabled=true;
   });
 }

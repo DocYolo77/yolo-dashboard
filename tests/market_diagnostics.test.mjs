@@ -48,6 +48,12 @@ test('missing or invalid scores do not become zero, a regime state or a full bar
   assert.match(regimeScore(r),/>0,0</);assert.match(regimeScore(r),/is-risk-off/);assert.match(regimeScore(r),/width:0%/);
 });
 
+test('regime shows the complete theme basket and real coverage of each horizon',()=>{
+  const html=regimeScore(data.regime);
+  assert.match(html,/52 Themen-ETFs · 8 Markt-ETFs/);
+  assert.match(html,/1M 52\/52 · 3M 52\/52 · 6M 51\/52/);
+});
+
 test('score delta is shown only with a valid previous score and source labels are escaped',()=>{
   const r=structuredClone(data.regime);r.prev_score=40;r.score_delta=5.5;r.vix.zone='<img src=x>';
   assert.match(regimeScore(r),/\+5,5 vs\. Vortag/);

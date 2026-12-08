@@ -1,7 +1,8 @@
 import json
+from datetime import date,timedelta
 from pathlib import Path
 import unittest
-from scripts.etf_market_regime import build_inputs
+from scripts.etf_market_regime import build_inputs,build_environment
 from scripts.build_etf_narratives import apply_regime
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,14 +33,18 @@ class EtfRegimeTests(unittest.TestCase):
         self.products['M']['returns_pct']['1m']=None
         self.assertIsNone(build_inputs(self.groups,self.products,self.latest,self.config)['momentum']['score'])
 
-    def test_display_additions_do_not_silently_change_pinned_regime_baseline(self):
+    def test_configured_regime_cannot_omit_a_display_theme(self):
         config={**self.config,'theme_symbols':['A','B']}
         before=build_inputs(self.groups,self.products,self.latest,config)
         extra={'primary':'NEW','category':'theme'}
         latest={**self.latest,'NEW':{'c':1000,'ema10':1,'ema20':1,'sma50':1}}
+        with self.assertRaisesRegex(ValueError,'every configured theme'):
+            build_inputs([*self.groups,extra],self.products,latest,config)
+        config['theme_symbols'].append('NEW')
         after=build_inputs([*self.groups,extra],self.products,latest,config)
-        self.assertEqual(before,after)
-        self.assertEqual(after['breadth']['total_etfs'],2)
+        self.assertEqual(before['breadth']['score'],50)
+        self.assertEqual(after['breadth']['total_etfs'],3)
+        self.assertEqual(after['breadth']['score'],66.7)
 
     def test_historical_stock_scores_and_selection_size_cannot_affect_new_regime(self):
         inputs=build_inputs(self.groups,self.products,self.latest,self.config)
@@ -53,8 +58,10 @@ class EtfRegimeTests(unittest.TestCase):
     def test_checked_in_export_has_no_old_stock_selection_and_health_formula_is_preserved(self):
         d=json.loads((ROOT/'data/market_overview.json').read_text(encoding='utf8'))
         r=d['regime'];self.assertFalse(r['legacy_stock_selection_used'])
-        self.assertEqual(r['methodology_id'],'etf-market-regime-v4')
-        self.assertEqual(r['components']['breadth']['total_etfs'],45)
+        self.assertEqual(r['methodology_id'],'etf-market-regime-v5')
+        self.assertEqual(r['components']['breadth']['total_etfs'],52)
+        groups=json.loads((ROOT/'config/etf_universe.json').read_text(encoding='utf-8'))['groups']
+        self.assertEqual(set(r['components']['breadth']['symbols']),{g['primary'] for g in groups if g['category']=='theme'})
         self.assertEqual(r['components']['momentum']['total_etfs'],8)
         self.assertNotIn('eligible_universe_size',r);self.assertNotIn('universe_size',d['breadth'])
         self.assertEqual(d['breadth']['basis'],'nasdaq_100')
@@ -63,5 +70,56 @@ class EtfRegimeTests(unittest.TestCase):
             self.assertNotIn('rs_3m',row)
         h=d['health'];weights=d['methodology']['qqq_health']['final_weights']
         self.assertEqual(h['score'],round(sum(weights[k]*h['components'][k] for k in weights),1))
+
+class CompleteThemeEnvironmentTests(unittest.TestCase):
+    def setUp(self):
+        self.config=json.loads((ROOT/'config/market_regime_etf.json').read_text(encoding='utf-8'))
+        self.config['theme_symbols']=['A','B','NEW']
+        self.calendar=[(date(2026,1,1)+timedelta(days=i)).isoformat() for i in range(160)]
+        self.groups=[{'primary':'A','category':'theme'},{'primary':'B','category':'theme'},
+                     {'primary':'NEW','category':'theme','inception_date':self.calendar[-83]}]
+        self.products={'A':{'returns_pct':{'1m':6,'3m':3,'6m':-2}},
+                       'B':{'returns_pct':{'1m':0,'3m':-1,'6m':3}},
+                       'NEW':{'returns_pct':{'1m':5,'3m':-2,'6m':None}},
+                       'SPY':{'returns_pct':{'1m':0,'3m':0,'6m':0}}}
+        self.weights={'1m':.4,'3m':.3,'6m':.3}
+
+    def build(self):return build_environment(self.groups,self.products,self.calendar,self.weights,self.config)
+
+    def test_new_theme_contributes_to_available_horizons_without_fake_six_month_return(self):
+        result=self.build()
+        self.assertEqual(result['total_themes'],3)
+        self.assertEqual(result['ready_themes'],2)
+        self.assertEqual(result['score'],51.7)
+        self.assertEqual([result['coverage_by_horizon'][h]['ready_themes'] for h in self.weights],[3,3,2])
+        self.assertEqual(result['coverage_by_horizon']['6m']['pending_history'],['NEW'])
+        self.assertEqual(result['outperformance_spy_pct']['6m'],50)
+
+    def test_missing_seasoned_return_blocks_score_instead_of_shrinking_denominator(self):
+        self.products['B']['returns_pct']['6m']=None
+        result=self.build()
+        self.assertIsNone(result['score']);self.assertIsNone(result['outperformance_spy_pct']['6m'])
+        self.assertEqual(result['coverage_by_horizon']['6m']['missing_returns'],['B'])
+
+    def test_eligibility_boundary_requires_own_real_return(self):
+        self.groups[-1]['inception_date']=self.calendar[-127]
+        self.assertIsNone(self.build()['score'])
+        self.products['NEW']['returns_pct']['6m']=10
+        result=self.build()
+        self.assertEqual(result['ready_themes'],3)
+        self.assertEqual(result['coverage_by_horizon']['6m']['pending_history'],[])
+        self.assertAlmostEqual(result['outperformance_spy_pct']['6m'],200/3)
+
+    def test_missing_benchmark_does_not_redistribute_horizon_weight(self):
+        self.products['SPY']['returns_pct']['1m']=None
+        self.assertIsNone(self.build()['score'])
+
+    def test_configured_basket_matches_every_theme_once(self):
+        cfg=json.loads((ROOT/'config/market_regime_etf.json').read_text(encoding='utf-8'))
+        groups=json.loads((ROOT/'config/etf_universe.json').read_text(encoding='utf-8'))['groups']
+        expected={g['primary'] for g in groups if g['category']=='theme'}
+        self.assertEqual(len(cfg['theme_symbols']),52)
+        self.assertEqual(set(cfg['theme_symbols']),expected)
+        self.assertFalse(cfg['calibration']['predictive_validity_established'])
 
 if __name__=='__main__':unittest.main()

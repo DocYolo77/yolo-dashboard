@@ -1,1 +1,435 @@
-{"futures":[{"price":7409.25,"d1_pct":-0.07,"w1_pct":2.97,"hi52w_pct":-5.9,"ytd_pct":7.37,"hist_5d":[7308.25,7351.0,7415.25,7414.75,7409.25],"symbol":"ES=F","name":"ES (S&P 500)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":27518.25,"d1_pct":0.38,"w1_pct":5.43,"hi52w_pct":-12.59,"ytd_pct":8.4,"hist_5d":[26765.0,27100.5,27563.25,27415.0,27518.25],"symbol":"NQ=F","name":"NQ (Nasdaq 100)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":51096.0,"d1_pct":-0.46,"w1_pct":1.73,"hi52w_pct":-6.24,"ytd_pct":5.1,"hist_5d":[50821.0,50851.0,50980.0,51331.0,51096.0],"symbol":"YM=F","name":"YM (Dow Jones)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":2782.3,"d1_pct":-0.11,"w1_pct":2.82,"hi52w_pct":-9.52,"ytd_pct":10.3,"hist_5d":[2754.4,2753.4,2771.1,2785.5,2782.3],"symbol":"RTY=F","name":"RTY (Russell 2000)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true}],"europe":[{"price":25875.4,"d1_pct":0.29,"w1_pct":2.62,"hi52w_pct":-3.35,"ytd_pct":5.44,"hist_5d":[25441.24,25373.68,25558.8,25801.24,25875.4],"symbol":"^GDAXI","name":"🇩🇪 DAX 40","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":8367.25,"d1_pct":0.1,"w1_pct":3.19,"hi52w_pct":-4.11,"ytd_pct":2.1,"hist_5d":[8156.09,8150.11,8217.69,8359.09,8367.25],"symbol":"^FCHI","name":"🇫🇷 CAC 40","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":10959.32,"d1_pct":0.32,"w1_pct":3.3,"hi52w_pct":0.0,"ytd_pct":10.13,"hist_5d":[10698.8,10695.2,10785.4,10924.1,10959.32],"symbol":"^FTSE","name":"🇬🇧 FTSE 100","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":6229.89,"d1_pct":0.31,"w1_pct":3.58,"hi52w_pct":-4.9,"ytd_pct":5.17,"hist_5d":[6089.2,6092.09,6137.36,6210.59,6229.89],"symbol":"^STOXX50E","name":"🇪🇺 Euro Stoxx 50","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true}],"global":[{"price":61609.9,"d1_pct":1.61,"w1_pct":7.15,"hi52w_pct":-14.86,"ytd_pct":18.86,"hist_5d":[58711.11,60070.75,60355.85,60632.73,61609.9],"symbol":"^N225","name":"🇯🇵 Nikkei 225","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":22536.62,"d1_pct":-0.56,"w1_pct":1.39,"hi52w_pct":-19.42,"ytd_pct":-14.43,"hist_5d":[22694.77,22902.43,22800.89,22663.35,22536.62],"symbol":"^HSI","name":"🇭🇰 Hang Seng","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"symbol":"000300.SS","name":"🇨🇳 CSI 300","price":null,"as_of_date":null,"status":"unavailable","source":"Yahoo Finance"},{"price":9121.6,"d1_pct":0.61,"w1_pct":4.08,"hi52w_pct":-1.62,"ytd_pct":4.51,"hist_5d":[8833.6,8929.0,8998.2,9066.1,9121.6],"symbol":"^AXJO","name":"🇦🇺 ASX 200","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true}],"crypto":[{"price":56170.81,"d1_pct":-4.58,"w1_pct":-5.31,"hi52w_pct":-42.05,"ytd_pct":-36.7,"hist_5d":[59959.48,59535.66,59621.58,58867.99,56170.81],"symbol":"BTC-USD","name":"Bitcoin (BTC)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":1578.24,"d1_pct":-4.06,"w1_pct":-4.12,"hi52w_pct":-52.95,"ytd_pct":-47.4,"hist_5d":[1654.65,1663.07,1661.65,1645.02,1578.24],"symbol":"ETH-USD","name":"Ethereum (ETH)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":67.0,"d1_pct":-4.89,"w1_pct":-4.91,"hi52w_pct":-54.34,"ytd_pct":-47.14,"hist_5d":[71.34,72.47,72.41,70.44,67.0],"symbol":"SOL-USD","name":"Solana (SOL)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true}],"commodities":[{"price":3684.9,"d1_pct":0.15,"w1_pct":4.22,"hi52w_pct":-30.71,"ytd_pct":-14.89,"hist_5d":[3639.6,3665.8,3627.7,3679.5,3684.9],"symbol":"GC=F","name":"Gold (XAU)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":45.89,"d1_pct":3.74,"w1_pct":14.58,"hi52w_pct":-60.12,"ytd_pct":-34.96,"hist_5d":[43.17,42.92,42.8,44.24,45.89],"symbol":"SI=F","name":"Silber (XAG)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":86.61,"d1_pct":-0.44,"w1_pct":3.5,"hi52w_pct":-23.32,"ytd_pct":51.1,"hist_5d":[83.08,82.4,86.41,86.99,86.61],"symbol":"CL=F","name":"WTI Crude","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":92.06,"d1_pct":-3.43,"w1_pct":-2.7,"hi52w_pct":-22.21,"ytd_pct":51.54,"hist_5d":[95.44,95.66,94.79,95.33,92.06],"symbol":"BZ=F","name":"Brent Crude","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":3.49,"d1_pct":-1.6,"w1_pct":6.91,"hi52w_pct":-53.15,"ytd_pct":-3.4,"hist_5d":[3.49,3.38,3.48,3.55,3.49],"symbol":"NG=F","name":"Erdgas","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true},{"price":5.69,"d1_pct":1.83,"w1_pct":6.72,"hi52w_pct":-16.35,"ytd_pct":0.9,"hist_5d":[5.52,5.46,5.5,5.59,5.69],"symbol":"HG=F","name":"Kupfer (HG)","as_of_date":"2026-12-03","source":"Yahoo Finance","provisional":true}],"vix":[{"price":18.38,"d1_pct":-4.57,"w1_pct":-35.03,"hi52w_pct":-48.79,"ytd_pct":26.67,"hist_5d":[26.8,23.81,21.96,19.26,18.38],"symbol":"^VIX","name":"VIX","as_of_date":"2026-12-02","source":"Yahoo Finance","provisional":false,"zone":"NORMAL"}],"meta":{"updated_at":"2026-12-03T08:24:09.607539+00:00","requested_date":"2026-12-03","source":"Yahoo Finance","separate_market_timestamps":true,"failures":[{"symbol":"000300.SS","status":"unavailable","error":"ValueError"}]}}
+{
+  "futures": [
+    {
+      "price": 7231.25,
+      "d1_pct": -1.01,
+      "w1_pct": -1.63,
+      "hi52w_pct": -8.16,
+      "ytd_pct": 4.79,
+      "hist_5d": [
+        7415.25,
+        7414.75,
+        7415.5,
+        7305.0,
+        7231.25
+      ],
+      "symbol": "ES=F",
+      "name": "ES (S&P 500)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 26490.75,
+      "d1_pct": -1.66,
+      "w1_pct": -2.25,
+      "hi52w_pct": -15.86,
+      "ytd_pct": 4.35,
+      "hist_5d": [
+        27563.25,
+        27415.0,
+        27656.5,
+        26937.75,
+        26490.75
+      ],
+      "symbol": "NQ=F",
+      "name": "NQ (Nasdaq 100)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 50481.0,
+      "d1_pct": -0.65,
+      "w1_pct": -0.73,
+      "hi52w_pct": -7.36,
+      "ytd_pct": 3.84,
+      "hist_5d": [
+        50980.0,
+        51331.0,
+        51238.0,
+        50809.0,
+        50481.0
+      ],
+      "symbol": "YM=F",
+      "name": "YM (Dow Jones)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 2729.1,
+      "d1_pct": -1.6,
+      "w1_pct": -0.88,
+      "hi52w_pct": -11.25,
+      "ytd_pct": 8.19,
+      "hist_5d": [
+        2771.1,
+        2785.5,
+        2782.6,
+        2773.5,
+        2729.1
+      ],
+      "symbol": "RTY=F",
+      "name": "RTY (Russell 2000)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    }
+  ],
+  "europe": [
+    {
+      "price": 25799.36,
+      "d1_pct": -0.45,
+      "w1_pct": 1.68,
+      "hi52w_pct": -3.63,
+      "ytd_pct": 5.13,
+      "hist_5d": [
+        25558.8,
+        25801.24,
+        25812.68,
+        25917.05,
+        25799.36
+      ],
+      "symbol": "^GDAXI",
+      "name": "🇩🇪 DAX 40",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 8346.75,
+      "d1_pct": -0.01,
+      "w1_pct": 2.41,
+      "hi52w_pct": -4.35,
+      "ytd_pct": 1.85,
+      "hist_5d": [
+        8217.69,
+        8359.09,
+        8365.59,
+        8347.4,
+        8346.75
+      ],
+      "symbol": "^FCHI",
+      "name": "🇫🇷 CAC 40",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 10976.9,
+      "d1_pct": 0.01,
+      "w1_pct": 2.63,
+      "hi52w_pct": 0.0,
+      "ytd_pct": 10.31,
+      "hist_5d": [
+        10785.4,
+        10924.1,
+        10926.5,
+        10976.3,
+        10976.9
+      ],
+      "symbol": "^FTSE",
+      "name": "🇬🇧 FTSE 100",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 6188.39,
+      "d1_pct": -0.21,
+      "w1_pct": 1.58,
+      "hi52w_pct": -5.54,
+      "ytd_pct": 4.47,
+      "hist_5d": [
+        6137.36,
+        6210.59,
+        6221.01,
+        6201.54,
+        6188.39
+      ],
+      "symbol": "^STOXX50E",
+      "name": "🇪🇺 Euro Stoxx 50",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    }
+  ],
+  "global": [
+    {
+      "price": 59623.36,
+      "d1_pct": -0.54,
+      "w1_pct": -0.74,
+      "hi52w_pct": -17.61,
+      "ytd_pct": 15.03,
+      "hist_5d": [
+        60355.85,
+        60632.73,
+        61609.9,
+        59944.73,
+        59623.36
+      ],
+      "symbol": "^N225",
+      "name": "🇯🇵 Nikkei 225",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 22351.86,
+      "d1_pct": 0.36,
+      "w1_pct": -2.4,
+      "hi52w_pct": -20.08,
+      "ytd_pct": -15.14,
+      "hist_5d": [
+        22800.89,
+        22663.35,
+        22536.62,
+        22272.52,
+        22351.86
+      ],
+      "symbol": "^HSI",
+      "name": "🇭🇰 Hang Seng",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "symbol": "000300.SS",
+      "name": "🇨🇳 CSI 300",
+      "price": null,
+      "as_of_date": null,
+      "status": "unavailable",
+      "source": "Yahoo Finance"
+    },
+    {
+      "price": 9142.1,
+      "d1_pct": -0.22,
+      "w1_pct": 2.39,
+      "hi52w_pct": -1.4,
+      "ytd_pct": 4.75,
+      "hist_5d": [
+        8998.2,
+        9066.1,
+        9121.6,
+        9161.9,
+        9142.1
+      ],
+      "symbol": "^AXJO",
+      "name": "🇦🇺 ASX 200",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    }
+  ],
+  "crypto": [
+    {
+      "price": 47403.43,
+      "d1_pct": 2.14,
+      "w1_pct": -19.48,
+      "hi52w_pct": -51.09,
+      "ytd_pct": -46.58,
+      "hist_5d": [
+        52760.89,
+        45358.29,
+        43018.34,
+        46408.95,
+        47403.43
+      ],
+      "symbol": "BTC-USD",
+      "name": "Bitcoin (BTC)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 1442.1,
+      "d1_pct": 0.76,
+      "w1_pct": -12.34,
+      "hi52w_pct": -57.01,
+      "ytd_pct": -51.94,
+      "hist_5d": [
+        1610.95,
+        1412.35,
+        1327.89,
+        1431.27,
+        1442.1
+      ],
+      "symbol": "ETH-USD",
+      "name": "Ethereum (ETH)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 59.25,
+      "d1_pct": -3.27,
+      "w1_pct": -15.89,
+      "hi52w_pct": -59.63,
+      "ytd_pct": -53.26,
+      "hist_5d": [
+        68.79,
+        57.58,
+        56.54,
+        61.25,
+        59.25
+      ],
+      "symbol": "SOL-USD",
+      "name": "Solana (SOL)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    }
+  ],
+  "commodities": [
+    {
+      "price": 3784.8,
+      "d1_pct": 0.04,
+      "w1_pct": 3.25,
+      "hi52w_pct": -28.84,
+      "ytd_pct": -12.58,
+      "hist_5d": [
+        3627.7,
+        3679.5,
+        3770.9,
+        3783.3,
+        3784.8
+      ],
+      "symbol": "GC=F",
+      "name": "Gold (XAU)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 44.63,
+      "d1_pct": -2.3,
+      "w1_pct": 4.0,
+      "hi52w_pct": -61.21,
+      "ytd_pct": -36.74,
+      "hist_5d": [
+        42.8,
+        44.24,
+        45.93,
+        45.68,
+        44.63
+      ],
+      "symbol": "SI=F",
+      "name": "Silber (XAG)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 81.59,
+      "d1_pct": -1.88,
+      "w1_pct": -0.98,
+      "hi52w_pct": -27.76,
+      "ytd_pct": 42.34,
+      "hist_5d": [
+        86.41,
+        86.99,
+        84.36,
+        83.15,
+        81.59
+      ],
+      "symbol": "CL=F",
+      "name": "WTI Crude",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 89.89,
+      "d1_pct": -1.9,
+      "w1_pct": -6.03,
+      "hi52w_pct": -24.05,
+      "ytd_pct": 47.97,
+      "hist_5d": [
+        94.79,
+        95.33,
+        92.94,
+        91.63,
+        89.89
+      ],
+      "symbol": "BZ=F",
+      "name": "Brent Crude",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 3.48,
+      "d1_pct": -2.99,
+      "w1_pct": 2.78,
+      "hi52w_pct": -53.39,
+      "ytd_pct": -3.9,
+      "hist_5d": [
+        3.48,
+        3.55,
+        3.66,
+        3.58,
+        3.48
+      ],
+      "symbol": "NG=F",
+      "name": "Erdgas",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    },
+    {
+      "price": 5.47,
+      "d1_pct": -1.95,
+      "w1_pct": 0.13,
+      "hi52w_pct": -19.61,
+      "ytd_pct": -3.03,
+      "hist_5d": [
+        5.5,
+        5.59,
+        5.62,
+        5.58,
+        5.47
+      ],
+      "symbol": "HG=F",
+      "name": "Kupfer (HG)",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true
+    }
+  ],
+  "vix": [
+    {
+      "price": 23.26,
+      "d1_pct": 7.34,
+      "w1_pct": 5.92,
+      "hi52w_pct": -35.19,
+      "ytd_pct": 60.3,
+      "hist_5d": [
+        19.26,
+        18.38,
+        18.46,
+        21.67,
+        23.26
+      ],
+      "symbol": "^VIX",
+      "name": "VIX",
+      "as_of_date": "2026-12-07",
+      "source": "Yahoo Finance",
+      "provisional": true,
+      "zone": "ERHÖHT"
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-12-08T15:21:53.504017+00:00",
+    "requested_date": "2026-12-07",
+    "source": "Yahoo Finance",
+    "separate_market_timestamps": true,
+    "failures": [
+      {
+        "symbol": "000300.SS",
+        "status": "unavailable",
+        "error": "ValueError"
+      }
+    ]
+  }
+}

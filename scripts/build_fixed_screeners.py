@@ -151,7 +151,8 @@ def export_hover_charts(store, payload, output):
         if source.get('symbol') != symbol or source.get('as_of_date') != meta['as_of_date'] or len(bars) < 2 or bars[-1]['date'] != meta['as_of_date']:
             raise ValueError('Stale hover chart')
         for key, field in [('c','close'),('ema10','ema10'),('ema20','ema20'),('sma50','sma50')]:
-            if not math.isclose(bars[-1][key], row[field], abs_tol=1e-8, rel_tol=1e-10):
+            a,b=bars[-1][key],row[field]
+            if not (a is None and b is None) and (not finite(a) or not finite(b) or not math.isclose(a,b,abs_tol=1e-8,rel_tol=1e-10)):
                 raise ValueError('Hover chart differs from screener')
         exported.append((symbol, {'symbol':symbol, 'as_of_date':meta['as_of_date'],
                                   'eod_version':meta['eod_version'],

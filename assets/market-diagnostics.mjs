@@ -23,10 +23,14 @@ export function regimeScore(regime){
     const score=regime?.components?.[key]?.score,valid=scoreValue(score);
     return `<div class="regime-score-component"><span>${label}</span><div class="regime-score-track" ${valid?`role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`:''}>${valid?`<i style="width:${score}%"></i>`:''}</div><b>${fmt(valid?score:null)}</b></div>`;
   }).join('');
+  const breadthCount=regime?.components?.breadth?.total_etfs,marketCount=regime?.components?.momentum?.total_etfs;
+  const coverage=regime?.components?.narrative_environment?.coverage_by_horizon;
+  const basis=Number.isInteger(breadthCount)&&breadthCount>0&&Number.isInteger(marketCount)&&marketCount>0?
+    `<p class="metric-description">${breadthCount} Themen-ETFs · ${marketCount} Markt-ETFs${coverage?`<br>Vergleich mit SPY: ${['1m','3m','6m'].map(h=>{const c=coverage[h];return c&&Number.isInteger(c.ready_themes)&&Number.isInteger(c.total_themes)&&c.ready_themes>=0&&c.ready_themes<=c.total_themes?`${h.toUpperCase()} ${c.ready_themes}/${c.total_themes}`:`${h.toUpperCase()} —`;}).join(' · ')}`:''}</p>`:'';
   const vix=regime?.vix,hasVix=typeof vix?.price==='number'&&Number.isFinite(vix.price)&&vix.price>0;
   const tactic=ready?regimeTactics[regime.state]:null;
   const tactics=tactic?`<section class="regime-tactics" aria-label="Taktisches Vorgehen"><h3>Empfohlenes Vorgehen</h3><div class="regime-tactic-current"><strong>${escape(tactic[0])}</strong><span>${escape(tactic[1])}</span></div><h3>Taktisches Vorgehen</h3><dl class="regime-tactic-rows">${Object.entries(regimeTactics).map(([key,[label,description]])=>`<div${key===regime.state?' class="is-current" aria-current="true"':''}><dt>${escape(label)}</dt><dd>${escape(description)}</dd></div>`).join('')}</dl></section>`:'';
-  return `<article class="card regime-score-card" aria-label="Regime-Score"><h2>Regime-Score</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}${tactics}</article>`;
+  return `<article class="card regime-score-card" aria-label="Regime-Score"><h2>Regime-Score</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${basis}${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}${tactics}</article>`;
 }
 
 export function momentumRegimePanels(d){
