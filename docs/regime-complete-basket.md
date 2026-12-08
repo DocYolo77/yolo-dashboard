@@ -14,8 +14,8 @@ EMA20 und SMA50 mit 40/35/25. Der SPY-Vergleich gewichtet 1M/3M/6M mit
 
 Jeder ausreichend lange beobachtete ETF zählt gleich. Der bekannte Fondsstart
 bestimmt die Teilnahme je Vergleichszeitraum: 1M braucht 22, 3M 64 und 6M
-127 gültige Sitzungen. LYTE hat im vorhandenen Stand vom 02.12.2026 erst
-83 Sitzungen. Es ist deshalb vollständig in der Themenbreite sowie im 1M-
+127 gültige Sitzungen. LYTE hat im aktuellen Stand vom 07.12.2026 erst
+86 Sitzungen. Es ist deshalb vollständig in der Themenbreite sowie im 1M-
 und 3M-SPY-Vergleich enthalten. Im 6M-Vergleich nehmen 51 von 52 ETFs teil.
 Diese Abdeckung erscheint unter dem Regime-Score und wird im FAQ erklärt.
 Der eigenständige 1M/3M/6M-Themen-RS-Rang von LYTE bleibt bis zur nötigen
@@ -34,10 +34,12 @@ als historischer Vergleich erhalten und nicht als Kalibrierung des neuen
 eine Prognosewirkung wird nicht behauptet. Ein Vorher/Nachher-Delta über den
 Methodikwechsel wird nicht als tägliche Marktbewegung angezeigt.
 
-Die vorhandene EOD-Version wird offline neu ausgewertet. Kurse, Screener,
-QQQ-Health-Formel und US-Handelstag werden dadurch nicht aktualisiert.
-Das private vollständige Exportpaket und die lokale Vorschau erhalten dieselben
-neuen Themen-/Regime-Exporte. Bei identischem Handelstag erkennt der Tageslauf
+Für den abschließenden Stand wurde die Massive-Kurshistorie auf den 07.12.2026
+fortgeschrieben und mit dem vollständigen Korb neu ausgewertet. QQQ-Chart,
+QQQ Health, Screener und ETF-Scores verwenden dieselbe EOD-Version; die
+QQQ-Health-Formel bleibt unverändert. Der Regime-Score beträgt 36,4.
+Das private vollständige Exportpaket und die lokale Vorschau enthalten dieselben
+geprüften Daten. Bei identischem Handelstag erkennt der Tageslauf
 eine geänderte Regime-Methodik und verwendet kein altes Score-Paket weiter.
 Die Abnahme über fünf echte automatische Handelssitzungen bleibt offen.
 

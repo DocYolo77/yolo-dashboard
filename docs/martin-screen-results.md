@@ -63,3 +63,15 @@ bounded daily operation, like the existing private price store.
 Search, the optional EMA10/20 ±4% checkbox, sorting, ticker copy, CSV, and hover
 charts work independently in both screener panels. Exported CSV includes the
 EOD date and a separate premarket timestamp where applicable.
+
+## Verified local data, 8 December 2026
+
+The 7 December Massive EOD revision covers 5,536 CS/ADR rows. Its cheap Martin
+filters select 745 reference candidates; all 745 have dated Ticker Overview cap
+records, with no missing reference or unreported-cap exclusions. The final cap
+and technical rules yield 386 Leader hits, 163 Potent hits and 485 Premarket
+candidates. A separately captured 8 December early-session snapshot supplies
+482 of the 485 candidates; three have no usable early-session observation.
+The retained early-session values are explicitly labeled delayed and completed.
+All three lists and matching charts were checked in the local browser. The
+complete Python suite passes 624 tests plus 56 subtests; 219 Node tests pass.
