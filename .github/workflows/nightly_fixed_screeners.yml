@@ -1,6 +1,12 @@
 name: Daily Dashboard EOD
 
 on:
+  # One-off review run without installing this workflow on the default branch.
+  # The repository switch is enabled only for the authorized test push.
+  push:
+    branches: [phase-3/fixed-screeners]
+    paths:
+      - '.github/workflows/nightly_fixed_screeners.yml'
   schedule:
     - cron: '43 20 * * 1-5'
       timezone: America/New_York
@@ -24,7 +30,7 @@ concurrency:
 jobs:
   update:
     # Scheduling stays off until the seed is uploaded and explicitly enabled.
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.YOLO_V2_EOD_ENABLED == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.YOLO_V2_EOD_ENABLED == 'true') || (github.event_name == 'push' && vars.YOLO_V2_REVIEW_EOD_ENABLED == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

@@ -58,6 +58,13 @@ als getrennte Sicherung. [GitHub erklärt die Sichtbarkeit hier.](https://docs.g
 
 ## Probelauf und täglicher Betrieb
 
+Vor der Installation auf dem Standardbranch kann der Review-Probelauf auch
+durch den Push der geänderten `nightly_fixed_screeners.yml` auf
+`phase-3/fixed-screeners` starten. Dafür muss vorübergehend
+`YOLO_V2_REVIEW_EOD_ENABLED=true` gesetzt sein. Diesen Schalter nach dem Start
+wieder entfernen. Der Review-Lauf verändert keinen produktiven Datenstand und
+veröffentlicht keine Website. Ein dauerhafter Zeitplan ist dadurch nicht aktiv.
+
 1. Sobald die geprüfte Workflow-Definition auf GitHub verfügbar ist:
    **Actions → Daily Dashboard EOD → Run workflow**.
 2. Für den ersten Test **Publish ausgeschaltet lassen**. Ein Review-Branch darf
