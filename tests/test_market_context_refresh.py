@@ -6,6 +6,34 @@ from scripts.refresh_market_context import refresh
 
 
 class ContextRefreshTests(TestCase):
+    def test_vix_uses_closed_us_session_while_crypto_keeps_current_day(self):
+        csv='DATE,CLOSE\n12/07/2026,23.26\n12/08/2026,21.83\n12/09/2026,99.00\n'
+        def ticker(symbol):
+            return SimpleNamespace(history=lambda **kwargs:pd.DataFrame({'Close':[100.,110.]},index=pd.to_datetime(['2026-12-08','2026-12-09'],utc=True)))
+        response=SimpleNamespace(text=csv,raise_for_status=lambda:None)
+        with patch('scripts.refresh_market_context.TICKERS',{'vix':{'^VIX':'VIX'},'crypto':{'BTC-USD':'Bitcoin'}}), \
+             patch('scripts.refresh_market_context.requests.get',return_value=response), \
+             patch('scripts.refresh_market_context.yf.Ticker',side_effect=ticker):
+            result=refresh('2026-12-09',us_session='2026-12-08')
+        self.assertEqual(result['vix'][0]['price'],21.83)
+        self.assertEqual(result['vix'][0]['as_of_date'],'2026-12-08')
+        self.assertEqual(result['vix'][0]['source'],'Cboe')
+        self.assertFalse(result['vix'][0]['provisional'])
+        self.assertEqual(result['crypto'][0]['as_of_date'],'2026-12-09')
+
+    def test_yahoo_vix_fallback_is_also_bounded_by_us_session(self):
+        calls=[]
+        def history(**kwargs):
+            calls.append(kwargs)
+            return pd.DataFrame({'Close':[23.26,21.83,99.]},index=pd.to_datetime(['2026-12-07','2026-12-08','2026-12-09'],utc=True))
+        with patch('scripts.refresh_market_context.TICKERS',{'vix':{'^VIX':'VIX'}}), \
+             patch('scripts.refresh_market_context.vix_history',side_effect=ValueError('not ready')), \
+             patch('scripts.refresh_market_context.yf.Ticker',return_value=SimpleNamespace(history=history)):
+            result=refresh('2026-12-09',us_session='2026-12-08')
+        self.assertEqual(calls[0]['end'],'2026-12-09')
+        self.assertEqual(result['vix'][0]['price'],21.83)
+        self.assertEqual(result['vix'][0]['as_of_date'],'2026-12-08')
+
     def test_each_market_keeps_its_session_date_and_failures_have_no_stale_price(self):
         def ticker(symbol):
             def history(**kwargs):

@@ -28,6 +28,15 @@ from scripts.build_martin_screeners import run as run_martin, METHOD as MARTIN_M
 EXPORTS=('market_overview','market_diagnostics','etf_monitor','etf_narratives','fixed_screeners','nasdaq_breadth','martin_screeners')
 
 
+def validate_context(context, expected):
+    json.dumps(context,allow_nan=False)
+    vix=context.get('vix') or [{}]
+    if vix[0].get('as_of_date')!=expected or not isinstance(vix[0].get('price'),(int,float)) or vix[0]['price']<=0:
+        raise ValueError('VIX context is missing or stale')
+    if not any(row.get('price') is not None for key in ('futures','europe','global','crypto','commodities') for row in context.get(key,[])):
+        raise ValueError('Global market context unavailable')
+
+
 def validate_exports(directory, expected):
     directory=Path(directory)
     if date.fromisoformat(expected).isoformat()!=expected:
@@ -99,14 +108,9 @@ def validate_exports(directory, expected):
                        (('c','close'),('ema10','ema10'),('ema20','ema20'),('sma50','sma50')))):
             raise ValueError('Martin chart differs from result: '+symbol)
     context=read(directory/'snapshot.json')
-    json.dumps(context,allow_nan=False)
+    validate_context(context,expected)
     if overview['meta']['snapshot_updated_at']!=context['meta']['updated_at']:
         raise ValueError('Overview has stale market context')
-    vix=context.get('vix') or [{}]
-    if vix[0].get('as_of_date')!=expected or not isinstance(vix[0].get('price'),(int,float)) or vix[0]['price']<=0:
-        raise ValueError('VIX context is missing or stale')
-    if not any(row.get('price') is not None for key in ('futures','europe','global','crypto','commodities') for row in context.get(key,[])):
-        raise ValueError('Global market context unavailable')
     files={p.relative_to(directory).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
            for p in directory.rglob('*.json')}
     return {'as_of_date':expected,'eod_version':version,'regime_methodology_id':overview['regime']['methodology_id'],
@@ -145,10 +149,12 @@ def run(store, now=None, force=False):
             stage=staging_root/uuid4().hex;data=stage/'data'
             data.mkdir(parents=True)
             try:
+                context=refresh_context(now.astimezone(timezone.utc).date().isoformat(),us_session=target)
+                validate_context(context,target)
+                write_output(data/'snapshot.json',context)
                 run_screeners(store,data/'fixed_screeners.json',now=now,etf_output=data/'etf_monitor.json',nasdaq_output=data/'nasdaq_breadth.json',refresh_holdings=True)
                 client=eod.Massive(os.environ['MASSIVE_API_KEY'],12.1) if os.environ.get('MASSIVE_API_KEY') else None
                 run_martin(store,data/'martin_screeners.json',client=client)
-                write_output(data/'snapshot.json',refresh_context(now.astimezone(timezone.utc).date().isoformat()))
                 write_output(data/'market_overview.json',build_overview(data,store))
                 audit=validate_exports(data,target)
                 receipt={**audit,'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),

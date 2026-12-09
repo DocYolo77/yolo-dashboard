@@ -91,6 +91,8 @@ class ValidationTests(unittest.TestCase):
 
 class DailyRunTests(unittest.TestCase):
     def setUp(self):
+        context_patch=patch.object(daily,'refresh_context',return_value=read(ROOT/'data/snapshot.json'))
+        self.context=context_patch.start();self.addCleanup(context_patch.stop)
         temp=TemporaryDirectory();self.addCleanup(temp.cleanup)
         self.store=Path(temp.name)/'private';self.store.mkdir()
         (self.store/'market_history.sqlite3').touch()
@@ -110,7 +112,7 @@ class DailyRunTests(unittest.TestCase):
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':'2000-01-03','directory':'keep previous release'})
         before=pointer.read_bytes()
-        with patch.object(daily,'run_screeners'), patch.object(daily,'run_martin'), patch.object(daily,'refresh_context',return_value={}), \
+        with patch.object(daily,'run_screeners'), patch.object(daily,'run_martin'), \
                 patch.object(daily,'build_overview',return_value={}), \
                 patch.object(daily,'validate_exports',side_effect=ValueError('mixed sessions')):
             with self.assertRaisesRegex(ValueError,'mixed sessions'):daily.run(self.store,now=NOW)
@@ -123,11 +125,12 @@ class DailyRunTests(unittest.TestCase):
         audit={'as_of_date':DAY,'eod_version':version,'files':{'data.json':'sha256'},
                'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id']}
         started_wall=datetime.now(timezone.utc)
-        with patch.object(daily,'run_screeners') as build, patch.object(daily,'run_martin'), patch.object(daily,'refresh_context',return_value={}) as context, \
+        with patch.object(daily,'run_screeners') as build, patch.object(daily,'run_martin'), \
                 patch.object(daily,'build_overview',return_value={}), patch.object(daily,'validate_exports',return_value=audit):
             first=daily.run(self.store,now=NOW)
             second=daily.run(self.store,now=NOW)
-            self.assertEqual(build.call_count,1);self.assertEqual(context.call_count,1)
+            self.assertEqual(build.call_count,1);self.assertEqual(self.context.call_count,1)
+            self.assertEqual(self.context.call_args.kwargs['us_session'],DAY)
         finished_wall=datetime.now(timezone.utc)
         self.assertEqual(first['status'],'built');self.assertEqual(second['status'],'already_current')
         receipt=read(Path(first['directory'])/'receipt.json')
@@ -138,6 +141,13 @@ class DailyRunTests(unittest.TestCase):
         self.assertLessEqual(started_wall,completed)
         self.assertLessEqual(completed,finished_wall)
         self.assertEqual(read(self.store/'daily-latest.json')['files'],audit['files'])
+
+    def test_bad_context_stops_before_paid_market_requests(self):
+        self.context.return_value={'vix':[{'as_of_date':'2000-01-03','price':20}]}
+        with patch.object(daily,'run_screeners') as build:
+            with self.assertRaisesRegex(ValueError,'VIX context'):
+                daily.run(self.store,now=NOW)
+            build.assert_not_called()
 
     def test_checksum_failure_does_not_fetch_or_replace_release(self):
         release=self.store/'daily-releases'/'previous';release.mkdir(parents=True)

@@ -5,9 +5,10 @@ GitHub Actions führt die vorbereitete V2-Pipeline auf `ubuntu-latest` aus.
 Der private Arbeitsbestand wird vor jedem Lauf aus einem unveröffentlichten
 Release-Entwurf geladen und danach mit einer Rückfallversion gesichert. Ein
 eigener Cloud-Server und ein eingeschalteter lokaler PC sind dafür nicht nötig.
-Die Änderungen sind lokal vorbereitet; weder Zeitplan noch Veröffentlichung
-wurden auf GitHub aktiviert. Es wurden keine kostenpflichtigen Ressourcen
-angelegt oder gespeicherten GitHub-Anmeldedaten verwendet.
+Der Review-Branch und Draft-PR #7 sind online, der Startbestand ist privat
+hochgeladen. Produktiver Zeitplan und Veröffentlichung bleiben ausgeschaltet.
+Es wurden keine kostenpflichtigen Ressourcen angelegt. Die vorhandene
+GitHub-Anmeldung wurde nach ausdrücklicher Freigabe verwendet.
 
 Das Repository-Secret `MASSIVE_API_KEY` ist laut Projektinhaber bereits vorhanden.
 Der vorbereitete V2-Workflow referenziert genau dieses Secret; es muss nicht neu
@@ -153,6 +154,11 @@ Die Prüfung verlangt übereinstimmende QQQ-Schlusskurse in Chart, Benchmark,
 Health und Diagnose; passende Nasdaq-Abdeckung; vollständige aktuelle ETF-Kurse;
 korrekte, eindeutige Screener-Trefferlisten sowie passende Kurse und gleitende
 Durchschnitte in den Hover-Charts. VIX muss zum US-Handelstag vorliegen.
+Sein Schlusswert kommt bevorzugt aus der offiziellen Cboe-Tageshistorie;
+der Yahoo-Ersatz wird ebenfalls auf diesen US-Tag begrenzt. Kontext und VIX
+werden vor den längeren Aktienabrufen geprüft. Internationale Kurse behalten
+ihre eigenen Zeitstempel.
+Quelle: [Cboe: tägliche VIX-Schlusswerte](https://www.cboe.com/tradable-products/vix/vix-historical-data/).
 Globale Märkte und Krypto behalten ihre eigenen Marktzeitstempel. Ein komplett
 fehlender globaler Kontext blockiert die Freigabe. Einzelne fehlende globale
 Produkte werden als Warnung festgehalten und bleiben als nicht verfügbar markiert.

@@ -1,7 +1,9 @@
 # V2 auf GitHub starten
 
-Stand: 09.12.2026. Lokal vorbereitet; kein Upload, Push, Merge oder Deployment
-wurde durchgeführt. Die gespeicherte GitHub-Anmeldung wurde nicht benutzt.
+Stand: 09.12.2026. Der [Review-Branch und Draft-PR #7](https://github.com/DocYolo77/yolo-dashboard/pull/7)
+sind online; der geprüfte Startbestand ist als unveröffentlichter Speicher-Entwurf
+hochgeladen. Die vorhandene GitHub-Anmeldung wurde nach ausdrücklicher Freigabe
+verwendet. Kein Merge nach `main`, kein Deployment und kein produktiver Zeitplan.
 
 ## Vorbereitet
 
@@ -35,10 +37,16 @@ Am 09.12.2026 lokal geprüft:
   weiterhin die davon getrennten 460 Sitzungen des gesamten Aktienmarktes.
 - Website-Paket mit 667 freigegebenen JSON-Dateien erzeugt; private Dateien
   und unbekannte zusätzliche Exporte werden nicht übernommen.
-- Vollständige Python-Suite: 640 Tests und 68 Untertests bestanden.
+- Vollständige Python-Suite: 643 Tests und 68 Untertests bestanden.
 - Keine Netzabrufe, GitHub-Anmeldung, Veröffentlichung oder Remote-Änderung
   für diese lokale Abnahme. Tatsächlicher Upload/Restore auf GitHub, Laufzeit
   des täglichen Online-Jobs und fünf echte Betriebssitzungen bleiben offen.
+
+Der Online-Test bestätigte bereits Restore und Zugriff mit dem Repository-Secret.
+Die VIX-Tagesbindung wurde dabei nachgeschärft: Der offizielle Cboe-Schlusswert
+wird auf den US-Handelstag begrenzt, auch wenn internationale Märkte schon Daten
+vom Folgetag liefern. VIX und globaler Kontext werden vor den längeren
+Aktienabrufen geprüft. Ein neuer vollständiger Online-Probelauf folgt.
 
 Nach Code-Review:
 
