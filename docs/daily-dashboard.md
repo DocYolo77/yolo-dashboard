@@ -112,8 +112,12 @@ passt deshalb nicht zum vollständigen Datenlauf:
 Die kurze Klickanleitung einschließlich des vorbereiteten Startarchivs steht in
 [github-actions-setup.md](github-actions-setup.md).
 
-1. Nach Code-Review die Workflow-Definition verfügbar machen. Der aktuelle
-   Entwicklungsbranch wurde nicht gepusht oder gemergt.
+1. Review-Branch und Startbestand sind auf GitHub vorhanden, ein vollständiger
+   Online-Lauf ist grün; Details und Zahlen siehe Klickanleitung.
+   Vor einer später freigegebenen Übernahme auf `main` die alte branchbasierte
+   Pages-Veröffentlichung auf die Actions-Quelle umstellen. Den V2-Publish-Schalter
+   dabei ausgeschaltet lassen. Sonst könnte der Merge selbst V2 veröffentlichen.
+   Weder diese Hosting-Umstellung noch ein Merge wurde durchgeführt.
 2. Unter Releases einen **Entwurf** mit dem Tag `yolo-private-eod-state`
    anlegen. Das vorbereitete Archiv und seine gleichnamige JSON-Prüfdatei
    anhängen, danach **Save draft**. Niemals **Publish release** auswählen.
@@ -126,9 +130,8 @@ Die kurze Klickanleitung einschließlich des vorbereiteten Startarchivs steht in
    müssen auch online geprüft werden; die lokalen Tests ersetzen das nicht.
 5. Erst danach `YOLO_V2_EOD_ENABLED=true` setzen. Den Veröffentlichungs-Schalter
    ausgeschaltet lassen, während die fünf echten Handelssitzungen abgenommen werden.
-6. Nach Release-Freigabe in Settings → Pages die Quelle **GitHub Actions** wählen
-   und `YOLO_V2_PUBLISH_ENABLED=true` setzen. Dies ersetzt später den alten
-   branchbasierten Pages-Ablauf. Ein manueller Lauf veröffentlicht nur mit
+6. Nach Release-Freigabe bei bereits umgestellter Actions-Quelle
+   `YOLO_V2_PUBLISH_ENABLED=true` setzen. Ein manueller Lauf veröffentlicht nur mit
    zusätzlich ausgewähltem `publish`.
 
 Der Job installiert Python 3.11 und `requirements-daily.txt`. Ein manueller
