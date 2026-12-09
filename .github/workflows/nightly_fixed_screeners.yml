@@ -8,6 +8,11 @@ on:
     - cron: '43 0 * * 2-6'
       timezone: America/New_York
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified website after release approval'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,29 +23,63 @@ concurrency:
 
 jobs:
   update:
-    # Dedicated cloud runner; the seeded private disk survives job restarts.
-    runs-on: [self-hosted, linux, yolo-eod]
+    # Scheduling stays off until the seed is uploaded and explicitly enabled.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.YOLO_V2_EOD_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # Read/write assets of the reserved UNPUBLISHED state draft.
+    outputs:
+      site_ready: ${{ steps.site.outputs.ready }}
     env:
-      EOD_STORE: ${{ vars.YOLO_EOD_STORE }}
+      EOD_STORE: ${{ runner.temp }}/private-eod
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check persistent store configuration
-        shell: bash
-        run: |
-          test -n "$EOD_STORE" || { echo 'Set YOLO_EOD_STORE to the seeded private persistent store.'; exit 1; }
-          test -f "$EOD_STORE/latest.json" && test -f "$EOD_STORE/market_history.sqlite3" || { echo 'Seed the existing private EOD store first. No cold import will run.'; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install daily-builder dependencies
         run: python -m pip install -r requirements-daily.txt
+      - name: Restore private working set and validate it
+        id: restore
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.github_eod_state restore --store "$EOD_STORE"
       - name: Build and validate complete daily dashboard
+        id: build
         env:
           MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
         run: python -m scripts.run_daily_dashboard --store "$EOD_STORE"
+      # Preserve a completed raw ingest even when a later export/context fetch fails.
+      # Review branches can read/test the seed but never advance production state.
+      - name: Save private working set with a verified fallback
+        id: save
+        if: ${{ always() && steps.restore.outcome == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.github_eod_state save --store "$EOD_STORE"
+      - name: Assemble verified static website for review
+        id: site
+        if: ${{ success() && steps.build.outcome == 'success' }}
+        run: |
+          python -m scripts.prepare_dashboard_site --store "$EOD_STORE" --output "$RUNNER_TEMP/dashboard-site"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Store public review package
+        if: ${{ success() && steps.site.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dashboard-site
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - name: Prepare Pages artifact only after release approval
+        if: ${{ success() && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/dashboard-site
       - name: Record job result
         if: always()
         shell: bash
@@ -48,6 +87,21 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           echo "### Daily Dashboard EOD: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
-          echo 'A successful build prepares a validated private data package. This workflow does not deploy the website.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Only the validated static package can be published. Private history remains in the unpublished EOD state draft.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Scheduling requires YOLO_V2_EOD_ENABLED=true. Publication separately requires YOLO_V2_PUBLISH_ENABLED=true.' >> "$GITHUB_STEP_SUMMARY"
           echo 'On validation failure the previous daily export pointer is retained.' >> "$GITHUB_STEP_SUMMARY"
-      # Website publication remains a separate release step. No push or deploy.
+
+  publish:
+    needs: update
+    if: ${{ needs.update.outputs.site_ready == 'true' && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish approved complete website
+        id: deployment
+        uses: actions/deploy-pages@v4

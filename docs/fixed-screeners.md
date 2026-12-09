@@ -56,35 +56,22 @@ Die Ergebnisdatei wird atomar ersetzt. Mit Stand 19.11.2026:
 
 Im Projekt existiert bereits ein älterer geplanter Refresh-Workflow. Der
 neue `nightly_fixed_screeners.yml` nutzt stattdessen den Phase-1-SQLite-Store
-und den neuen Offline-Screener. Zeitfenster ist 20:43 New York, mit UTC-
-Terminen für beide DST-Lagen. GitHub kann Ausführungen verzögern; die zweite
+und den neuen Offline-Screener. Zeitfenster ist 20:43 in der Zeitzone New York.
+GitHub kann Ausführungen verzögern; die zweite
 Ausführung ist bei gleicher Snapshot-Version idempotent.
 
-Für einen dauerhaft privaten Store ist ein **online verfügbarer Linux-Runner**
-mit den Labels `self-hosted`, `linux`, `yolo-eod` vorgesehen. Er braucht:
+Seit 09.12.2026 ist ein normaler GitHub-Runner (`ubuntu-latest`) vorbereitet.
+Der bestehende private Phase-1-Bestand wird aus dem unveröffentlichten
+Speicher-Entwurf geladen und mit einer geprüften Rückfallversion wieder gesichert.
+Ein eigener Server und `YOLO_EOD_STORE` sind nicht mehr nötig. Das vorhandene
+`MASSIVE_API_KEY` wird weiterverwendet; `GITHUB_TOKEN` liefert der Job selbst.
+Ohne gültigen Startbestand bricht der Job ab, statt erneut 460 Tage abzurufen.
 
-- den bereits aufgebauten Phase-1-Store auf privatem dauerhaftem Speicher;
-- Repository-Variable `YOLO_EOD_STORE` mit dem absoluten Pfad auf diesem Runner;
-- Repository-Secret `MASSIVE_API_KEY` mit Zugriff im vorgesehenen EOD-Slot.
-
-Der Workflow übernimmt den Code des Default-Branches und führt keine PR-
-Änderungen auf dem privaten Runner aus. GitHub-hosted Runner bieten allein
-keinen dauerhaften SQLite-Speicher; ein Cache wird nicht als Datensicherung
-ausgegeben. Der Job bricht ohne vorhandenen Store ab statt erneut 460 Tage
-abzurufen. Es erfolgen nur warme Aktualisierung, Datenprüfung und privater
-Export. Ein vollständig separater Backup-Plan bleibt für den Betrieb nötig.
-
-`--keep-versions 2` im geplanten Job hält aktuelle Version plus Rückfallversion
-und löscht nur ältere, eindeutig benannte generierte Snapshot-Verzeichnisse
-unter demselben privaten Store. Die rohe SQLite-Historie und Review-Eingaben
-bleiben erhalten. Lokal wird diese Bereinigung nicht ohne das explizite Flag
-aufgerufen. Retention ist kein Ersatz für eine Datenbanksicherung.
-
-**Aktivierung ausstehend:** Ein Runner wurde nicht eingerichtet und der
-Workflow nicht auf `main` übernommen. GitHub-Schedules werden nur vom
-Default-Branch gestartet. Kein Merge, kein Deployment, kein öffentlicher
-Upload der Datenbank. Community-Veröffentlichung und Datenlizenz bleiben
-separate Entscheidungen.
+**Aktivierung ausstehend:** Startarchiv hochladen, Code-Review und gehosteten
+Probelauf durchführen. Zeitplan und Pages-Veröffentlichung bleiben getrennt
+gesperrt. Kein Push, Merge oder Deployment wurde vorgenommen.
+Siehe [GitHub-Einrichtung](github-actions-setup.md) und
+[vollständiger Tagesablauf](daily-dashboard.md).
 
 ## Vorgemerkter nächster Umbau
 

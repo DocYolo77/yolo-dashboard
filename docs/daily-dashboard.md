@@ -1,12 +1,13 @@
 # Tägliche Datenaktualisierung und Release-Abnahme
 
 Stand: 09.12.2026. Das bestehende Repository kann V1.0 durch V2.0 ersetzen;
-GitHub Actions kann die täglichen Berechnungen weiterhin ausführen. Die bisher
-vorbereitete Variante nutzt einen separaten Runner mit privatem Datenträger.
-Alternativ ist ein normaler GitHub-gehosteter Runner mit separat angebundenem
-privatem Speicher möglich. Beide Wege benötigen keinen eingeschalteten lokalen
-PC. Es wurden weder kostenpflichtige Ressourcen angelegt noch gespeicherte
-GitHub-Anmeldedaten verwendet.
+GitHub Actions führt die vorbereitete V2-Pipeline auf `ubuntu-latest` aus.
+Der private Arbeitsbestand wird vor jedem Lauf aus einem unveröffentlichten
+Release-Entwurf geladen und danach mit einer Rückfallversion gesichert. Ein
+eigener Cloud-Server und ein eingeschalteter lokaler PC sind dafür nicht nötig.
+Die Änderungen sind lokal vorbereitet; weder Zeitplan noch Veröffentlichung
+wurden auf GitHub aktiviert. Es wurden keine kostenpflichtigen Ressourcen
+angelegt oder gespeicherten GitHub-Anmeldedaten verwendet.
 
 Das Repository-Secret `MASSIVE_API_KEY` ist laut Projektinhaber bereits vorhanden.
 Der vorbereitete V2-Workflow referenziert genau dieses Secret; es muss nicht neu
@@ -20,7 +21,7 @@ ausgelegt, mit Wiederherstellung und Sicherung eines alten Preis-Caches. Er ist
 auf dem Entwicklungsbranch deaktiviert, damit er keine alten Klassifikationen
 oder Datenexporte mehr erzeugt.
 
-Für den neuen GitHub-gehosteten Ablauf braucht es folgende Umstellung:
+Der neue GitHub-gehostete Ablauf ist implementiert:
 
 1. Einen vollständigen, privaten V2-Datenbestand vor dem Job laden, einschließlich
    SQLite, Kalibrierungshistorie, Beständen, Stammdaten und gültigen Zeigern.
@@ -29,35 +30,50 @@ Für den neuen GitHub-gehosteten Ablauf braucht es folgende Umstellung:
    gültigen Stand auf die neue Revision umstellen.
 4. Ausschließlich das geprüfte öffentliche Paket an das Website-Hosting übergeben.
 
-GitHub-gehostete Jobs starten auf einer frischen Maschine. Deshalb genügt es
-nicht, nur `runs-on` zu ändern. Die bisherige V2-Workflow-Datei erwartet noch
-einen vorhandenen Store auf einem Self-hosted Runner; Laden/Sichern des externen
-Stores und die Website-Übergabe sind noch nicht angebunden. Ein Actions-Cache
-kann beschleunigen, ersetzt aber keine dauerhafte Datenhaltung: Cache-Einträge
-können auslaufen oder verdrängt werden. Speicherziel, Zugangsdaten, Seed-Upload
-und Rückfallversion müssen für den gehosteten Betrieb noch eingerichtet werden.
+`scripts/eod_checkpoint.py` erstellt und prüft das portable Archiv.
+`scripts/github_eod_state.py` lädt und sichert es mit dem automatisch vom Job
+bereitgestellten `GITHUB_TOKEN`. Es wird kein zusätzlicher persönlicher Token
+benötigt. `scripts/prepare_dashboard_site.py` übernimmt ausschließlich die acht
+freigegebenen JSON-Exporte und die tatsächlich referenzierten Hover-Charts in
+ein statisches Website-Paket. Private Historie, Quelldaten, Python-Skripte und
+Git-Metadaten kommen nicht in dieses Paket.
+
+Als Speicher dient ausschließlich der Entwurf mit dem reservierten Tag
+`yolo-private-eod-state`. Der Zugriff wird abgebrochen, wenn dieser Entwurf
+veröffentlicht wurde. Entwürfe sind für Personen mit Schreibzugriff sichtbar,
+auch wenn das Repository selbst öffentlich ist. Dies ist eine Zugriffssperre,
+keine Verschlüsselung: Den Speicher-Entwurf niemals veröffentlichen. Die lokale
+Originalhistorie bleibt als getrennte Sicherung erhalten. Ein Actions-Cache
+wird für die Rohdaten nicht verwendet.
 
 Quellen: [GitHub: Runner auswählen](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job),
 [GitHub: Cache-Lebensdauer](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
+[GitHub: Sichtbarkeit von Release-Entwürfen](https://docs.github.com/en/rest/releases/releases#list-releases).
 
 ## Ablauf
 
 ```text
 GitHub Actions (Zeitplan)
-  → separater Linux-Worker mit dauerhaftem privatem EOD-Store
+  → normaler GitHub-Linux-Runner
+  → privaten Datenstand aus unveröffentlichtem Speicher-Entwurf wiederherstellen
   → fehlende US-Handelstage und Korrekturfenster von Massive laden
   → Nasdaq-Marktbreite, ETF-Stärke, Regime, QQQ Health und Screener berechnen
   → globale Markttabellen und VIX aktualisieren
   → gemeinsames Datenpaket einschließlich Hover-Charts prüfen
   → daily-latest.json atomar auf das geprüfte Paket umstellen
-  → anschließend: gesonderte Übergabe an das Website-Hosting
+  → Arbeitsbestand samt gültigem Tagespaket privat sichern, Rückfallversion behalten
+  → statisches Website-Paket für Review erzeugen
+  → nach separater Freigabe: vollständiges Paket an GitHub Pages übergeben
 ```
 
-Die letzte Zeile ist noch nicht angeschlossen. Der aktuelle Workflow bereitet
-private, geprüfte Datenpakete vor. Er veröffentlicht keine Website und schreibt
-keine Daten ins Repository. Netlify oder GitHub Pages können später die fertige
-statische Seite mit den kompakten JSON-Dateien bereitstellen. Die mehrjährige
-private Kurshistorie und der Massive-Key gehören nicht in die Website.
+Die letzte Zeile ist vorbereitet, bleibt aber standardmäßig gesperrt.
+`YOLO_V2_EOD_ENABLED=true` aktiviert den täglichen Datenjob.
+`YOLO_V2_PUBLISH_ENABLED=true` erlaubt separat die Pages-Veröffentlichung vom
+Standardbranch; manuelle Läufe benötigen zusätzlich `publish=true`.
+Review-Branches können die Historie testen, verändern aber den produktiven
+Speicher nicht und dürfen nicht veröffentlichen. Der Workflow schreibt keine
+Daten-Commits nach `main`. Die mehrjährige private Historie und der API-Key
+gehören nicht in die Website.
 
 ## Zeitplan und Wiederholung
 
@@ -90,43 +106,35 @@ Eine Netlify Scheduled Function hat ein Ausführungslimit von 30 Sekunden und
 passt deshalb nicht zum vollständigen Datenlauf:
 [Netlify: Scheduled Functions](https://docs.netlify.com/build/functions/scheduled-functions/).
 
-## Einmalige Einrichtung des Cloud-Workers
+## Einmalige Einrichtung auf GitHub
 
-1. Einen separaten Linux-Worker mit dauerhaftem privatem Datenträger bereitstellen.
-   Anbieter, Tarif und Kosten sind noch festzulegen. Speicherbedarf anhand des
-   vorhandenen Stores, Sicherungen und zusätzlicher Tagespakete bemessen; die
-   Zeitbegrenzung des Jobs von 45 Minuten ist keine gemessene Laufzeitprognose.
-2. Einen eigenen Betriebssystembenutzer ohne Administratorrechte für den
-   GitHub-Actions-Dienst verwenden. Den Worker ausschließlich für den Datenjob
-   einsetzen; keine fremden Pull-Request-Jobs darauf ausführen lassen.
-3. Den vorhandenen Store bei gestoppten Schreibern vollständig und verschlüsselt
-   auf den privaten Datenträger übertragen. Dazu gehören die SQLite-Historie,
-   `latest.json`, referenzierte Snapshots, Nasdaq-Historie und Mitgliedslisten,
-   ETF-Bestände, den Stammdaten-Cache `martin-reference.json` für die beiden
-   Martin-Luk-Screener sowie weitere vorhandene Quelldateien. Nicht nur die öffentlichen
-   JSON-Dateien kopieren. Der Worker macht absichtlich keinen neuen Erstimport.
-   Dateiprüfsummen des übertragenen Stores vergleichen und eine getrennte
-   Sicherung behalten. Sicherung und Restore müssen vor dem Release erprobt sein.
-4. Den Worker in den GitHub-Repository-Einstellungen als Self-hosted Runner
-   registrieren, Labels `self-hosted`, `linux`, `yolo-eod`. Registrierungscode nur
-   für die einmalige Registrierung verwenden. Dienststart und Wiederanlauf nach
-   einem Neustart prüfen. Details:
-   [GitHub: Self-hosted Runner hinzufügen](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners).
-5. Repository-Variable `YOLO_EOD_STORE` auf den absoluten Store-Pfad setzen,
-   beispielsweise `/srv/yolo/private-eod`. Er muss außerhalb des Git-Checkouts
-   liegen. Zugriff auf den Datenträger nur für den Dienstbenutzer gewähren.
-6. Das bereits vorhandene Repository-Secret `MASSIVE_API_KEY` weiterverwenden.
-   Den Zugriff mit einem vollständigen V2-Lauf prüfen. Den Wert weder in eine
-   Workflow-Datei noch in Chat, öffentliche Artefakte oder Konsolenausgaben kopieren.
-7. Mit der freigegebenen Workflow-Definition zuerst einen manuellen Lauf des
-   Review-Branches prüfen. Anschließend den Zeitplan und Actions-Fehlerbenachrichtigungen
-   im GitHub-Konto prüfen. Dieses Dokument richtet den Worker nicht selbst ein.
+Die kurze Klickanleitung einschließlich des vorbereiteten Startarchivs steht in
+[github-actions-setup.md](github-actions-setup.md).
+
+1. Nach Code-Review die Workflow-Definition verfügbar machen. Der aktuelle
+   Entwicklungsbranch wurde nicht gepusht oder gemergt.
+2. Unter Releases einen **Entwurf** mit dem Tag `yolo-private-eod-state`
+   anlegen. Das vorbereitete Archiv und seine gleichnamige JSON-Prüfdatei
+   anhängen, danach **Save draft**. Niemals **Publish release** auswählen.
+3. Das vorhandene Secret `MASSIVE_API_KEY` weiterverwenden. Der Job bekommt
+   zusätzlich seinen kurzlebigen `GITHUB_TOKEN` automatisch; kein weiterer
+   persönlicher Zugangsschlüssel und keine Variable `YOLO_EOD_STORE` sind nötig.
+4. Einen manuellen Lauf ohne Veröffentlichung prüfen. Das öffentliche
+   Review-Paket liegt danach bei den Actions-Artefakten. Fallback nach einem
+   abgebrochenen bzw. fehlerhaften Lauf und Wiederherstellung vom GitHub-Speicher
+   müssen auch online geprüft werden; die lokalen Tests ersetzen das nicht.
+5. Erst danach `YOLO_V2_EOD_ENABLED=true` setzen. Den Veröffentlichungs-Schalter
+   ausgeschaltet lassen, während die fünf echten Handelssitzungen abgenommen werden.
+6. Nach Release-Freigabe in Settings → Pages die Quelle **GitHub Actions** wählen
+   und `YOLO_V2_PUBLISH_ENABLED=true` setzen. Dies ersetzt später den alten
+   branchbasierten Pages-Ablauf. Ein manueller Lauf veröffentlicht nur mit
+   zusätzlich ausgewähltem `publish`.
 
 Der Job installiert Python 3.11 und `requirements-daily.txt`. Ein manueller
 Aufruf vom Repository-Verzeichnis des Workers ist:
 
 ```bash
-python -m scripts.run_daily_dashboard --store /srv/yolo/private-eod
+python -m scripts.run_daily_dashboard --store /tmp/private-eod
 ```
 
 Der Key muss dafür bereits sicher in der Prozessumgebung verfügbar sein.
@@ -161,19 +169,36 @@ SHA-256-Prüfsummen der JSON-Dateien. Der Job schreibt einen kompakten Status in
 die Actions-Zusammenfassung. Eine Prüfung der Wiederverwendung erkennt auch
 nachträgliche Veränderungen eines bereits freigegebenen Pakets.
 
-Tagespakete werden momentan nicht automatisch gelöscht. Vor dem Dauerbetrieb
-sind Speicherüberwachung und Aufbewahrung festzulegen. Ein Archivieren älterer
-Pakete muss den aktuellen Zeiger, eine Rückfallversion und die Abnahmeprotokolle
-erhalten. Die Rohhistorie gehört in eine gesonderte Datensicherung; mehrere
-Tagesexporte auf derselben Festplatte ersetzen keine Sicherung.
+Der portable Arbeitsbestand enthält SQLite, aktuelle und vorherige Snapshots
+und Tagespakete, Kalibrierungspreise und historische Mitgliederlisten,
+ETF-Bestände, Screener-Kohorten und den Stammdaten-Cache. Alte Test-Captures,
+Zwischenstände und Berichte bleiben lokal. SQLite wird über die Backup-API
+unter den beiden bestehenden Job-Sperren kopiert. Restore prüft Archiv- und
+Dateiprüfsummen, Datenbank, Zeiger und Exporte, bevor das Zielverzeichnis sichtbar
+wird. Symlinks und Pfade außerhalb des Bestands sind verboten.
+
+Der GitHub-Speicher behält den aktuellen sowie den zuletzt erfolgreich
+wiederhergestellten Stand. Ein neues Archiv wird zuerst vollständig hochgeladen
+und geprüft; erst die zuletzt hochgeladene Prüfdatei macht es gültig. Ein
+abgebrochener Upload verdrängt keinen alten Stand. Beschädigte Generationen
+werden beim Laden übersprungen. Der Job kann einen bereits vollständigen
+Rohdatenimport auch nach einem späteren Exportfehler sichern. Bei Verlust aller
+Stände bricht er ab; er startet keinen unbeaufsichtigten Erstimport.
+
+Einzelne Release-Dateien müssen kleiner als 2 GiB sein; das Packen prüft dieses
+Limit. Der jetzt vorbereitete komprimierte Bestand ist etwa 367 MB groß.
+GitHub-API-Zugriff, Upload/Download-Laufzeiten und tatsächliche Actions-Nutzung
+sind noch online zu messen. Die Job-Grenze von 45 Minuten ist keine gemessene
+Laufzeitprognose. Lokale Rohhistorie und Seed-Datei weiterhin getrennt aufbewahren.
+Quelle: [GitHub: Release-Dateien](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
 ## Release-Abnahme
 
 Das Dashboard ist aktuell ein lokaler Release-Kandidat. Für die Community-Freigabe
 müssen folgende Punkte nachweislich erledigt sein:
 
-- Cloud-Worker eingerichtet, vorhandener Store übertragen, Sicherung und Restore
-  geprüft, Secret und Zeitplan aktiv.
+- Startbestand als unveröffentlichten Entwurf übertragen, gehosteten Datenjob
+  einschließlich Sicherung und Restore online geprüft, Secret und Zeitplan aktiv.
 - Fünf aufeinanderfolgende echte Handelssitzungen durch den täglichen Job
   verarbeitet. Für jede Sitzung ein Protokoll und geprüfte Charts, Scores,
   Abdeckung und Datenstände; nachträglich eingelesene Testdaten zählen nicht als

@@ -1,0 +1,57 @@
+"""Assemble a reviewable static website from a validated daily release only."""
+import argparse
+from pathlib import Path
+import re
+import shutil
+
+from scripts.build_fixed_screeners import read, write_output
+from scripts.eod_checkpoint import ROOT, inside
+from scripts.run_daily_dashboard import validate_exports, EXPORTS
+
+
+def prepare(store, output):
+    store, output = Path(store).resolve(), Path(output).resolve()
+    if output.exists() or output.is_relative_to(ROOT) or output.is_relative_to(store):
+        raise ValueError('Site package requires a new directory outside the checkout and store')
+    pointer = read(store / 'daily-latest.json')
+    release = inside(store, pointer['directory'] + '/receipt.json').parent
+    if release.parent != store / 'daily-releases':
+        raise ValueError('Invalid daily export pointer')
+    audit = validate_exports(release / 'data', pointer['as_of_date'])
+    if audit['files'] != pointer['files'] or audit['eod_version'] != pointer['eod_version']:
+        raise ValueError('Site export checksum mismatch')
+    public = {name + '.json' for name in (*EXPORTS, 'snapshot')}
+    version = audit['eod_version']
+    for name in ('fixed_screeners', 'martin_screeners'):
+        for row in read(release / 'data' / (name + '.json'))['rows']:
+            if not re.fullmatch(r'[A-Z0-9][A-Z0-9.-]*', row['symbol']):
+                raise ValueError('Unsafe public chart symbol')
+            public.add(f"screener_charts/{version}/{row['symbol']}.json")
+    if set(audit['files']) != public:
+        raise ValueError('Unexpected files in the public daily package')
+    output.mkdir(parents=True)
+    for path in ROOT.glob('*.html'):
+        shutil.copyfile(path, output / path.name)
+    shutil.copytree(ROOT / 'assets', output / 'assets')
+    for name in audit['files']:
+        source = (release / 'data' / name).resolve()
+        target = (output / 'data' / name).resolve()
+        if not source.is_relative_to(release / 'data') or not target.is_relative_to(output / 'data') or source.is_symlink():
+            raise ValueError('Unsafe public export path')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    (output / '.nojekyll').touch()
+    write_output(output / 'release.json', {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version']})
+    return {'as_of_date': audit['as_of_date'], 'data_files': len(audit['files'])}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--store', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    print(prepare(args.store, args.output))
+
+
+if __name__ == '__main__':
+    main()

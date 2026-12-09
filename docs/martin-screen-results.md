@@ -44,11 +44,13 @@ receipt carries `martin_methodology_id`; an older daily package without this
 component cannot pass the same-session cache check.
 
 `.github/workflows/nightly_fixed_screeners.yml` builds both EOD lists on
-the separately provisioned `yolo-eod` cloud runner. It has read-only repository
-permissions and performs no push, merge, or deployment. Local workflow files do
-not activate that runner or the publication step. The initial reference cache
-must be seeded before normal bounded daily operation, like the existing private
-price store.
+a standard GitHub-hosted Linux runner. The private working set, including the
+reference cache, is restored from an unpublished state draft. The job token has
+contents-write permission for its assets; the job never pushes data commits.
+State save keeps the verified fallback. Scheduling and Pages publication have
+separate activation switches, both inactive until approved. Local preparation
+does not upload the initial state, activate the job, or deploy the website.
+See [setup](github-actions-setup.md).
 
 Search, the optional EMA10/20 ±4% checkbox, sorting, ticker copy, CSV, and hover
 charts work independently in both screener panels. Exported CSV includes the
