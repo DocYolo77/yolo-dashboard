@@ -37,12 +37,12 @@ jobs:
       contents: write # Read/write assets of the reserved UNPUBLISHED state draft.
     outputs:
       site_ready: ${{ steps.site.outputs.ready }}
-    env:
-      EOD_STORE: ${{ runner.temp }}/private-eod
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Set private working directory
+        run: echo "EOD_STORE=$RUNNER_TEMP/private-eod" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
