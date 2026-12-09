@@ -1,12 +1,16 @@
 # Tägliche Datenaktualisierung und Release-Abnahme
 
-Stand: 08.12.2026. Das bestehende Repository kann V1.0 durch V2.0 ersetzen;
+Stand: 09.12.2026. Das bestehende Repository kann V1.0 durch V2.0 ersetzen;
 GitHub Actions kann die täglichen Berechnungen weiterhin ausführen. Die bisher
 vorbereitete Variante nutzt einen separaten Runner mit privatem Datenträger.
 Alternativ ist ein normaler GitHub-gehosteter Runner mit separat angebundenem
 privatem Speicher möglich. Beide Wege benötigen keinen eingeschalteten lokalen
 PC. Es wurden weder kostenpflichtige Ressourcen angelegt noch gespeicherte
 GitHub-Anmeldedaten verwendet.
+
+Das Repository-Secret `MASSIVE_API_KEY` ist laut Projektinhaber bereits vorhanden.
+Der vorbereitete V2-Workflow referenziert genau dieses Secret; es muss nicht neu
+angelegt oder erneut übermittelt werden. Der Secret-Wert wurde nicht ausgelesen.
 
 ## Bestehendes V1.0-Repository weiterverwenden
 
@@ -111,7 +115,8 @@ passt deshalb nicht zum vollständigen Datenlauf:
 5. Repository-Variable `YOLO_EOD_STORE` auf den absoluten Store-Pfad setzen,
    beispielsweise `/srv/yolo/private-eod`. Er muss außerhalb des Git-Checkouts
    liegen. Zugriff auf den Datenträger nur für den Dienstbenutzer gewähren.
-6. Repository-Secret `MASSIVE_API_KEY` sicher hinterlegen. Den Wert weder in eine
+6. Das bereits vorhandene Repository-Secret `MASSIVE_API_KEY` weiterverwenden.
+   Den Zugriff mit einem vollständigen V2-Lauf prüfen. Den Wert weder in eine
    Workflow-Datei noch in Chat, öffentliche Artefakte oder Konsolenausgaben kopieren.
 7. Mit der freigegebenen Workflow-Definition zuerst einen manuellen Lauf des
    Review-Branches prüfen. Anschließend den Zeitplan und Actions-Fehlerbenachrichtigungen
