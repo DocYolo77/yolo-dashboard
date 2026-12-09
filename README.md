@@ -7,6 +7,10 @@ Aktueller lokaler Review-Stand: [Scores, Marktbreite und Verfolgung der Screener
 GitHub Actions mit einem unveröffentlichten Datenarchiv und Rückfallversion.
 Zeitplan und Veröffentlichung sind noch nicht aktiviert.
 
+[Feste GitHub-Adresse und tägliche Veröffentlichung](docs/github-pages-operation.md):
+Berechnung, private Sicherung, Pages-Upload und anschließende Kontrolle des
+öffentlichen Datenstands sind im V2-Workflow vorbereitet.
+
 Die folgende ursprüngliche V1-Anleitung beschreibt nicht die V2-Einrichtung.
 
 ## Kosten: €0

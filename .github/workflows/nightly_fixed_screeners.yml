@@ -38,6 +38,8 @@ jobs:
       contents: write # Read/write assets of the reserved UNPUBLISHED state draft.
     outputs:
       site_ready: ${{ steps.site.outputs.ready }}
+      as_of_date: ${{ steps.site.outputs.as_of_date }}
+      eod_version: ${{ steps.site.outputs.eod_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,9 +72,7 @@ jobs:
       - name: Assemble verified static website for review
         id: site
         if: ${{ success() && steps.build.outcome == 'success' }}
-        run: |
-          python -m scripts.prepare_dashboard_site --store "$EOD_STORE" --output "$RUNNER_TEMP/dashboard-site"
-          echo 'ready=true' >> "$GITHUB_OUTPUT"
+        run: python -m scripts.prepare_dashboard_site --store "$EOD_STORE" --output "$RUNNER_TEMP/dashboard-site" --github-output "$GITHUB_OUTPUT"
       - name: Store public review package
         if: ${{ success() && steps.site.outputs.ready == 'true' }}
         uses: actions/upload-artifact@v4
@@ -102,13 +102,27 @@ jobs:
     needs: update
     if: ${{ needs.update.outputs.site_ready == 'true' && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Publish approved complete website
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the fixed public address serves the new EOD release
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SESSION: ${{ needs.update.outputs.as_of_date }}
+          EXPECTED_VERSION: ${{ needs.update.outputs.eod_version }}
+        run: python -m scripts.verify_published_dashboard --url "$PAGES_URL" --expected-session "$EXPECTED_SESSION" --expected-version "$EXPECTED_VERSION"

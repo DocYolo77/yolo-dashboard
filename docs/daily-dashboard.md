@@ -1,5 +1,10 @@
 # Tägliche Datenaktualisierung und Release-Abnahme
 
+Für die feste öffentliche GitHub-Adresse gilt der
+[vorbereitete GitHub-Pages-Betrieb](github-pages-operation.md). Die derzeitige
+ChatGPT-Sites-Vorschau ist ein separater Snapshot und wird durch diesen
+GitHub-Workflow nicht aktualisiert.
+
 Stand: 09.12.2026. Das bestehende Repository kann V1.0 durch V2.0 ersetzen;
 GitHub Actions führt die vorbereitete V2-Pipeline auf `ubuntu-latest` aus.
 Der private Arbeitsbestand wird vor jedem Lauf aus einem unveröffentlichten
@@ -162,6 +167,10 @@ der Yahoo-Ersatz wird ebenfalls auf diesen US-Tag begrenzt. Kontext und VIX
 werden vor den längeren Aktienabrufen geprüft. Internationale Kurse behalten
 ihre eigenen Zeitstempel.
 Quelle: [Cboe: tägliche VIX-Schlusswerte](https://www.cboe.com/tradable-products/vix/vix-historical-data/).
+Nach einem später freigegebenen Pages-Deployment prüft
+`verify_published_dashboard.py` die feste öffentliche Adresse anonym auf
+denselben Handelstag, dieselbe Datenrevision und den QQQ-Abgleich. Ein alter
+Website-Stand wird nicht als erfolgreicher neuer Datenlauf bestätigt.
 Globale Märkte und Krypto behalten ihre eigenen Marktzeitstempel. Ein komplett
 fehlender globaler Kontext blockiert die Freigabe. Einzelne fehlende globale
 Produkte werden als Warnung festgehalten und bleiben als nicht verfügbar markiert.

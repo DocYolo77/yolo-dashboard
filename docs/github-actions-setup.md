@@ -1,5 +1,10 @@
 # V2 auf GitHub starten
 
+Ziel für den Dauerbetrieb ist die feste Adresse
+**https://docyolo77.github.io/yolo-dashboard/**. Sie zeigt aktuell noch V1.
+Die separate öffentliche V2-Vorschau liegt bei ChatGPT Sites und ist bislang
+ein Snapshot. [Ablauf und Umstellung auf GitHub Pages](github-pages-operation.md).
+
 Stand: 09.12.2026. Der [Review-Branch und Draft-PR #7](https://github.com/DocYolo77/yolo-dashboard/pull/7)
 sind online; der geprüfte Startbestand ist als unveröffentlichter Speicher-Entwurf
 hochgeladen. Die vorhandene GitHub-Anmeldung wurde nach ausdrücklicher Freigabe
@@ -37,7 +42,8 @@ Am 09.12.2026 lokal geprüft:
   weiterhin die davon getrennten 460 Sitzungen des gesamten Aktienmarktes.
 - Website-Paket mit 667 freigegebenen JSON-Dateien erzeugt; private Dateien
   und unbekannte zusätzliche Exporte werden nicht übernommen.
-- Vollständige Python-Suite: 643 Tests und 68 Untertests bestanden.
+- Vollständige aktuelle Python-Suite: 650 Tests und 74 Untertests bestanden,
+  einschließlich der Kontrolle des späteren GitHub-Pages-Datenstands.
 - Diese lokale Abnahme enthält keine Netzabrufe oder Remote-Änderungen.
   Das anschließende Online-Ergebnis ist unten gesondert dokumentiert.
 

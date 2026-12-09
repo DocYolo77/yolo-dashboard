@@ -181,6 +181,12 @@ class SiteTests(unittest.TestCase):
             (data / 'must-not-copy.txt').write_text('PRIVATE')
             output = root / 'site'; result = site.prepare(store, output)
             self.assertEqual(result['as_of_date'], day)
+            actions_output = root / 'github-output'
+            site.write_actions_outputs(actions_output, result)
+            outputs = dict(line.split('=',1) for line in actions_output.read_text().splitlines())
+            self.assertEqual(outputs['as_of_date'],read(output/'release.json')['as_of_date'])
+            self.assertEqual(outputs['eod_version'],read(output/'release.json')['eod_version'])
+            self.assertEqual(outputs['ready'],'true')
             self.assertTrue((output / 'index.html').is_file())
             self.assertTrue((output / 'assets/stock-screener.mjs').is_file())
             self.assertEqual(set(audit['files']), {p.relative_to(output / 'data').as_posix() for p in (output / 'data').rglob('*') if p.is_file()})

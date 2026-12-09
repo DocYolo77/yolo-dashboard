@@ -42,15 +42,24 @@ def prepare(store, output):
         shutil.copyfile(source, target)
     (output / '.nojekyll').touch()
     write_output(output / 'release.json', {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version']})
-    return {'as_of_date': audit['as_of_date'], 'data_files': len(audit['files'])}
+    return {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version'], 'data_files': len(audit['files'])}
+
+
+def write_actions_outputs(path, result):
+    with Path(path).open('a', encoding='utf8') as handle:
+        handle.write('ready=true\nas_of_date=' + result['as_of_date'] + '\neod_version=' + result['eod_version'] + '\n')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--store', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--github-output', type=Path, help='Append the validated release identifiers to GITHUB_OUTPUT')
     args = parser.parse_args()
-    print(prepare(args.store, args.output))
+    result = prepare(args.store, args.output)
+    if args.github_output:
+        write_actions_outputs(args.github_output, result)
+    print(result)
 
 
 if __name__ == '__main__':
