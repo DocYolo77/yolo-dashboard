@@ -1,0 +1,101 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {mapPoints,mapMarkup,axisDomain,quadrant,direction} from '../assets/momentum-map.mjs';
+const monitor=JSON.parse(fs.readFileSync(new URL('../data/etf_monitor.json',import.meta.url)));
+const narratives=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
+const data={...monitor,narrative_groups:Object.fromEntries(narratives.groups.map(g=>[g.id,g]))};
+const groups=data.groups.filter(g=>g.category==='theme');
+
+test('combined map includes all 91 primary groups without duplicating comparison ETFs',()=>{
+  const points=mapPoints(data,data.groups);
+  assert.equal(points.length,91);
+  assert.equal(new Set(points.map(p=>p.symbol)).size,91);
+  assert.ok(points.some(p=>p.symbol==='QQQ'));
+  assert.ok(points.some(p=>p.symbol==='IBIT'));
+  assert.ok(points.some(p=>p.symbol==='EWG'));
+  assert.equal(points.find(p=>p.symbol==='IBIT').direction,'unknown');
+});
+
+test('all 52 real themes have exactly one point and use SPY outperformance in percentage points',()=>{
+  const points=mapPoints(data,groups);assert.equal(points.length,52);assert.equal(new Set(points.map(p=>p.id)).size,52);
+  const hack=points.find(p=>p.symbol==='HACK');
+  assert.equal(hack.x,data.products.HACK.outperformance_spy_pp['1m']);
+  assert.equal(hack.y,data.products.HACK.outperformance_spy_pp['3m']);
+  const momentum=narratives.groups.find(g=>g.primary==='HACK').assessment.momentum_places;
+  assert.equal(hack.direction,momentum>0?'rising':momentum<0?'falling':'steady');assert.equal(hack.momentum,momentum);
+});
+
+test('quadrants and directions include exact zero without treating missing observations as zero',()=>{
+  assert.equal(quadrant(1,1),'leading');assert.equal(quadrant(-1,1),'weakening');
+  assert.equal(quadrant(1,-1),'improving');assert.equal(quadrant(-1,-1),'lagging');assert.equal(quadrant(0,0),'leading');
+  assert.equal(direction(0),'steady');assert.equal(direction(null),'unknown');assert.equal(direction(-1),'falling');
+  const d=structuredClone(data);d.products.HACK.outperformance_spy_pp['1m']=0;
+  assert.equal(mapPoints(d,groups).find(p=>p.symbol==='HACK').x,0);
+  d.products.HACK.outperformance_spy_pp['1m']=null;
+  assert.equal(mapPoints(d,groups).length,51);
+});
+
+test('axes include zero and all observations, with nonzero domain for empty and flat sets',()=>{
+  for(const values of [[],[0,0],[1,2,3],[-30,-10],[-0.002,0.001]]){
+    const d=axisDomain(values);assert.ok(d.min<d.max);assert.ok(d.min<=0&&d.max>=0);assert.ok(d.step>0);
+    assert.ok(values.every(v=>d.min<=v&&v<=d.max));
+  }
+});
+
+test('direction filters preserve chart axes and show only matching equal-size accessible points',()=>{
+  const points=mapPoints(data,groups),all=mapMarkup(points,points),up=mapMarkup(points,points,'rising');
+  assert.equal((all.match(/data-map-id=/g)||[]).length,52);
+  assert.equal((up.match(/data-map-id=/g)||[]).length,points.filter(p=>p.direction==='rising').length);
+  assert.ok(!up.includes('map-point falling'));
+  assert.equal((all.match(/class="map-dot"[^>]*r="6"/g)||[]).length,52);
+  assert.equal((all.match(/tabindex="0" role="button"/g)||[]).length,52);
+  const zero=html=>html.match(/<line class="map-zero"[^>]+>/g);
+  assert.deepEqual(zero(all),zero(up));
+});
+
+test('sector map is separate, untrusted labels are escaped, and empty filters have explicit state',()=>{
+  assert.equal(mapPoints(data,data.groups.filter(g=>g.category==='sector')).length,11);
+  const point={...mapPoints(data,groups)[0],name:'<img src=x onerror=alert(1)>',symbol:'<script>'};
+  const html=mapMarkup([point],[point]);assert.ok(!html.includes('<img'));assert.ok(!html.includes('<script>'));
+  assert.match(html,/&lt;img/);assert.match(mapMarkup([],[]),/Keine passenden Punkte/);
+});
+
+test('arrows use actual earlier map coordinates and omit incomplete or mismatched histories',()=>{
+  const points=mapPoints(data,groups),hack=points.find(p=>p.symbol==='HACK');
+  assert.equal(hack.trail.length,6);
+  assert.equal(hack.trail[0].date,data.meta.map_comparison_date);
+  assert.equal(hack.trail.at(-1).date,data.meta.as_of_date);
+  assert.equal(hack.trail.at(-1).x,hack.x);assert.equal(hack.trail.at(-1).y,hack.y);
+  assert.notDeepEqual([hack.trail[0].x,hack.trail[0].y],[hack.x,hack.y]);
+  for(const change of [h=>h.pop(),h=>h[0].date='2099-01-01',h=>h[2].x=null,h=>h.at(-1).x+=1]){
+    const d=structuredClone(data);change(d.products.HACK.map_history);
+    const p=mapPoints(d,groups).find(p=>p.symbol==='HACK');
+    assert.equal(p.trail.length,0);assert.equal(p.x,hack.x);assert.equal(p.y,hack.y);
+  }
+});
+
+test('arrow head points toward the current bubble, origin is earlier, and static points get no fake arrow',()=>{
+  const trail=Array.from({length:6},(_,i)=>({date:`2026-11-${String(10+i).padStart(2,'0')}`,x:-10+i*4,y:-15+i*7}));
+  const p={id:'a',name:'Example',symbol:'A',x:10,y:20,direction:'rising',quadrant:'leading',score:50,momentum:1,trail};
+  const html=mapMarkup([p]);
+  assert.match(html,/map-trail-origin/);assert.match(html,/marker-end="url\(#map-arrow-rising\)"/);
+  const arrow=html.match(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" marker-end/).slice(1).map(Number);
+  const dot=html.match(/class="map-dot" cx="([^"]+)" cy="([^"]+)"/).slice(1).map(Number);
+  assert.ok(arrow[2]>arrow[0]);assert.ok(arrow[3]<arrow[1]);
+  assert.ok(Math.hypot(dot[0]-arrow[2],dot[1]-arrow[3])>=8);
+  const still={...p,trail:trail.map(t=>({...t,x:p.x,y:p.y}))};
+  assert.doesNotMatch(mapMarkup([still]),/marker-end=/);
+});
+
+test('arrows can be hidden without moving axes, and at most six movements are featured',()=>{
+  const points=mapPoints(data,data.groups),all=mapMarkup(points),off=mapMarkup(points,points,'all',null,false);
+  assert.match(all,/data-map-trails checked/);assert.doesNotMatch(off,/data-map-trails checked|marker-end=/);
+  const featured=(all.match(/class="map-trail featured"/g)||[]).length;
+  assert.equal(featured,6);
+  assert.equal((all.match(/data-map-id=/g)||[]).length,points.length);
+  const zero=html=>html.match(/<line class="map-zero"[^>]+>/g);
+  assert.deepEqual(zero(all),zero(off));
+  assert.deepEqual(zero(all),zero(mapMarkup(points,points,'rising')));
+  assert.ok(!all.includes('NaN'));assert.ok(!all.includes('undefined'));
+});

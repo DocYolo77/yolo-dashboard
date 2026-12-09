@@ -1,5 +1,18 @@
 # YOLO Dashboard — Setup-Anleitung
 
+Aktueller lokaler Review-Stand: [Scores, Marktbreite und Verfolgung der Screener-Ergebnisse](docs/score-breadth-implementation.md). [Acht ergänzte ETF-Gruppen](docs/etf-extension-20261128.md). Kein Merge nach main und kein Deployment.
+
+**V2-Tagesbetrieb:** [Einrichtung auf GitHub](docs/github-actions-setup.md) und
+[Datenablauf und Abnahme](docs/daily-dashboard.md). Der neue Job nutzt normale
+GitHub Actions mit einem unveröffentlichten Datenarchiv und Rückfallversion.
+Zeitplan und Veröffentlichung sind noch nicht aktiviert.
+
+[Feste GitHub-Adresse und tägliche Veröffentlichung](docs/github-pages-operation.md):
+Berechnung, private Sicherung, Pages-Upload und anschließende Kontrolle des
+öffentlichen Datenstands sind im V2-Workflow vorbereitet.
+
+Die folgende ursprüngliche V1-Anleitung beschreibt nicht die V2-Einrichtung.
+
 ## Kosten: €0
 
 Alles kostenlos. GitHub Pages, GitHub Actions, Yahoo Finance — alles Free Tier.

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Market Overview · YOLO Dashboard 2.0</title><link rel="stylesheet" href="assets/market-overview.css?v=20261208d"><link rel="stylesheet" href="assets/brand.css?v=20261208d"></head>
+<body>
+<header class="topbar"><a class="brand" href="market-overview.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 24V17M9 24V10M15 24V5M21 24V2"/></svg>YOLO Dashboard 2.0</a><nav aria-label="Hauptnavigation"><a class="active" aria-current="page" href="market-overview.html">01 Überblick</a><a href="dashboard-details.html#momentum-regime">02 Momentum Regime</a><a href="marktbreite.html">03 Marktbreite</a><a href="dashboard-details.html#narratives">04 Relative Stärke</a><a href="stock-screener.html">05 Screener</a><a href="dashboard-details.html#trade-calculator">06 Traderechner</a><a href="dashboard-details.html#reviews-training">07 Reviews & Training</a><a href="dashboard-details.html#track-records">08 Track Records</a><a href="dashboard-details.html#important-posts">09 Wichtige Posts</a><a href="faq-tutorial.html">10 FAQ / Tutorial</a></nav><div class="data-status" id="dataStatus" role="status">Daten werden geladen…</div><a class="icon-button" href="faq-tutorial.html" aria-label="FAQ / Tutorial">?</a></header>
+<main>
+<div class="page-heading"><h1>Market Overview</h1><p>Marktumfeld, Marktbreite und relative Stärke auf einen Blick.</p></div>
+<div class="notice" id="notice" role="status" hidden></div>
+<section class="summary-grid" aria-label="Marktkennzahlen">
+<article class="card summary"><h2><a href="dashboard-details.html#momentum-regime">Momentum Regime →</a></h2><div class="split"><div><div class="score"><strong id="momentumValue">—</strong></div><p class="small">QQQ · 1W</p></div><dl id="momentumDetails"></dl></div></article>
+<article class="card summary"><h2>Nasdaq 100 · Marktbreite</h2><div class="split"><div><div class="score"><strong id="breadthScore">—</strong></div><p class="small">Über SMA50</p></div><dl id="breadthDetails"></dl></div></article>
+<article class="card summary"><h2>US-Sektoren · Marktbreite</h2><div class="split"><div><div class="score"><strong id="sectorScore">—</strong></div><p class="small">Über SMA50</p></div><dl id="sectorDetails"></dl></div></article>
+</section>
+<section class="chart-grid" aria-label="Marktcharts">
+<article class="card price-card"><div class="chart-heading"><h2>QQQ – Daily</h2><div class="quote" id="qqqQuote">—</div><div class="ranges" role="group" aria-label="QQQ-Chart-Zeitraum"><button data-range="1M">1M</button><button data-range="3M">3M</button><button data-range="6M">6M</button><button data-range="YTD">YTD</button><button data-range="1Y" class="selected" aria-pressed="true">1Y</button></div></div><div class="legend" id="legend"></div><div class="price-chart" id="priceChart"></div><p class="chart-caption" id="priceCaption"></p></article>
+<div class="small-charts"><article class="card"><h2>Market Breadth – Nasdaq 100</h2><div class="mini-chart" id="breadthChart"></div></article><article class="card"><h2>McClellan Oscillator <span class="muted">· Nasdaq 100</span></h2><div class="mini-chart" id="mcoChart"></div></article></div>
+</section>
+<section class="bottom-grid" aria-label="Marktbreite und relative Stärke">
+<article class="card"><h2>Marktbreite</h2><div id="structure"></div></article>
+<article class="card"><h2>Führende Themen · ETF-RS</h2><p class="small">Die fünf höchsten RS-Scores unter den auswertbaren Themen-ETFs.</p><div class="table-scroll"><table><thead><tr><th>Thema</th><th>Referenz</th><th>1M</th><th>RS-Score</th><th>RS-Momentum 5T</th></tr></thead><tbody id="narratives"></tbody></table></div><p id="etfSummaryStatus" class="small"></p><a class="detail-link" href="dashboard-details.html#narratives">Alle ETF-Gruppen →</a></article>
+<article class="card"><h2>Aufholende Themen</h2><div class="table-scroll"><table><thead><tr><th>Thema</th><th>ETF</th><th>Rangaufstieg 5T</th></tr></thead><tbody id="leadership"></tbody></table></div></article>
+
+</section>
+
+</main>
+
+<script type="module" src="assets/market-overview.mjs?v=20261208d"></script>
+</body></html>

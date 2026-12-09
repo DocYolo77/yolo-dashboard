@@ -1,0 +1,90 @@
+name: Validate fixed EOD screeners
+
+on:
+  push:
+    branches: [phase-3/fixed-screeners]
+  pull_request:
+    paths:
+      - 'scripts/market_diagnostics.py'
+      - 'scripts/build_market_diagnostics.py'
+      - 'scripts/momentum_followthrough.py'
+      - 'config/market_diagnostics.json'
+      - 'assets/market-diagnostics.mjs'
+      - 'assets/market-context.mjs'
+      - 'tests/market_context.test.mjs'
+      - 'data/market_diagnostics.json'
+      - 'tests/test_market_diagnostics.py'
+      - 'tests/test_momentum_followthrough.py'
+      - 'tests/market_diagnostics.test.mjs'
+      - 'stock-screener.html'
+      - 'assets/stock-screener.*'
+      - 'assets/martin-screen-results.mjs'
+      - 'scripts/build_martin_screeners.py'
+      - 'tests/*martin*'
+      - 'data/martin_*.json'
+      - 'assets/brand.css'
+      - 'assets/etf-monitor.mjs'
+      - 'assets/momentum-map.mjs'
+      - 'tests/momentum_map.test.mjs'
+      - 'config/etf_universe.json'
+      - 'config/etf_narrative_scoring.json'
+      - 'config/market_regime_etf.json'
+      - 'scripts/etf_market_regime.py'
+      - 'scripts/*nasdaq_breadth.py'
+      - 'config/nasdaq_breadth.json'
+      - 'tests/test_nasdaq_breadth.py'
+      - 'tests/test_market_calibration.py'
+      - 'scripts/calibrate_market_scores.py'
+      - 'scripts/calibrate_market_history.py'
+      - 'scripts/nasdaq_membership.py'
+      - 'scripts/extend_calibration_archive.py'
+      - 'tests/test_market_history.py'
+      - 'tests/test_nasdaq_membership.py'
+      - 'tests/test_archive_extension.py'
+      - 'tests/test_etf_market_regime.py'
+      - 'data/etf_narratives.json'
+      - 'scripts/build_etf_narratives.py'
+      - 'scripts/etf_relative_strength.py'
+      - 'tests/test_etf_narratives.py'
+      - 'tests/test_etf_relative_strength.py'
+      - 'data/etf_monitor.json'
+      - 'scripts/etf_universe.py'
+      - 'scripts/build_etf_monitor.py'
+      - 'scripts/build_eod_snapshot.py'
+      - 'tests/*etf_monitor*'
+      - 'assets/dashboard-*'
+      - 'assets/marktbreite.mjs'
+      - 'assets/trade-calculator.mjs'
+      - 'assets/fonts/**'
+      - 'dashboard-details.html'
+      - 'marktbreite.html'
+      - 'tests/dashboard_sections.test.mjs'
+      - 'assets/ticker-hover-chart.mjs'
+      - 'tests/ticker_hover_chart.test.mjs'
+      - 'data/screener_charts/**'
+      - 'scripts/*fixed_screener*'
+      - 'scripts/run_nightly_screeners.py'
+      - 'tests/*fixed_screener*'
+      - 'data/fixed_screeners.json'
+      - '.github/workflows/*fixed_screeners.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements-eod.txt pytest
+      - run: python -m pytest tests/test_market_diagnostics.py tests/test_momentum_followthrough.py tests/test_archive_extension.py tests/test_market_history.py tests/test_nasdaq_membership.py tests/test_market_calibration.py tests/test_nasdaq_breadth.py tests/test_etf_market_regime.py tests/test_etf_relative_strength.py tests/test_etf_narratives.py tests/test_etf_monitor.py tests/test_fixed_screener_rules.py tests/test_fixed_screeners.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
+      - run: node --test tests/market_diagnostics.test.mjs tests/market_context.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/fixed_screeners.test.mjs tests/martin_screeners.test.mjs tests/ticker_hover_chart.test.mjs tests/dashboard_sections.test.mjs tests/etf_monitor.test.mjs tests/momentum_map.test.mjs

@@ -25,6 +25,8 @@ permissions:
 
 jobs:
   review:
+    # Retired: semantic legacy baskets must not overwrite ETF-defined themes.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

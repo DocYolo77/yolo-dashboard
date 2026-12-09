@@ -1,0 +1,30 @@
+{
+  "methodology_id": "etf-relative-strength-v4",
+  "calibration_status": "user_selected_weights_not_empirically_calibrated",
+  "etf_strength_weights": {
+    "1m": 0.4,
+    "3m": 0.3,
+    "6m": 0.3
+  },
+  "momentum_lookback_sessions": 5,
+  "ranked_categories": [
+    "theme",
+    "sector"
+  ],
+  "stock_rs_weights": {
+    "1m": 0.2,
+    "3m": 0.35,
+    "6m": 0.3,
+    "12m": 0.15
+  },
+  "cash_equivalent_symbols": [
+    "AGPXX",
+    "XTSLA"
+  ],
+  "maximum_holdings_age_days": 45,
+  "theme_weighting": "one_primary_etf_one_vote",
+  "membership": "primary_etf_published_holdings_only_no_legacy_taxonomy",
+  "note": "Theme RS uses only split-adjusted primary ETF price returns: 40% 1M, 30% 3M, 30% 6M percentile rank. Momentum is previous minus current composite rank position over five trading sessions, using identical peers and the same formula at both dates. Sector ETFs form a separate eleven-ETF cohort. Holdings never gate the ETF score. The regime input uses the weighted share of themes beating SPY, because averaging internal percentile ranks would be constant.",
+  "ranking_admission": "Known newly launched funds join only after 126 return sessions plus the five-session comparison window; the same admitted peers are reconstructed at both dates. Data gaps in admitted peers still suppress ranks.",
+  "momentum_medium_lookback_sessions": 20
+}

@@ -1,3 +1,4 @@
+// Historical dashboard regression fixture. Active ETF UI is covered by etf_monitor.test.mjs and browser QA.
 // Tests for the dashboard's client-side EMA-filter / ATR-extension-badge /
 // copy-visible-tickers logic. Run with: node --test tests/
 //
@@ -15,7 +16,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
+const html = readFileSync(path.join(__dirname, 'fixtures', 'legacy-dashboard.html.txt'), 'utf-8');
 
 function extractFunction(src, name) {
   const startIdx = src.indexOf(`function ${name}(`);
@@ -1786,7 +1787,7 @@ test('source tree: case-insensitive "jeff" yields ZERO hits in authored source (
   // the term it's asserting zero occurrences of elsewhere).
   const repoRoot = path.join(__dirname, '..');
   const selfPath = fileURLToPath(import.meta.url);
-  const skipDirs = new Set(['.git', 'node_modules', '.pytest_cache', '__pycache__', 'data']);
+  const skipDirs = new Set(['.git', 'node_modules', '.pytest_cache', '__pycache__', 'data', '.cache']);
   const hits = [];
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

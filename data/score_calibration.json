@@ -1,0 +1,423 @@
+{
+  "as_of_date": "2026-11-19",
+  "eod_version": "2026-11-19-35e8374a51244eadb44d78f7d8f4920a",
+  "status": "multi_year_retrospective_calibration_completed",
+  "training_years": [
+    2023,
+    2024
+  ],
+  "validation_year": 2025,
+  "subsequent_test_year": 2026,
+  "subsequent_test_is_retrospective_not_an_untouched_live_test": true,
+  "weights_changed": false,
+  "thresholds_changed": false,
+  "sessions": 1226,
+  "history_dates": [
+    "2022-01-03",
+    "2026-11-19"
+  ],
+  "membership_sources": [
+    {
+      "year": 2022,
+      "source": "https://github.com/jmccarrell/n100tickers/blob/main/src/nasdaq_100_ticker_history/n100-ticker-changes-2022.yaml",
+      "sha256": "6313b84f4d178b8d37300a18109ad4f9551268b19e2b7b4383b7a5f742e18392"
+    },
+    {
+      "year": 2023,
+      "source": "https://github.com/jmccarrell/n100tickers/blob/main/src/nasdaq_100_ticker_history/n100-ticker-changes-2023.yaml",
+      "sha256": "7d545922ec54325c9fc97eef738750d502ef4fd0bce3a58232741319febc7a3e"
+    },
+    {
+      "year": 2024,
+      "source": "https://github.com/jmccarrell/n100tickers/blob/main/src/nasdaq_100_ticker_history/n100-ticker-changes-2024.yaml",
+      "sha256": "12bec472989760c3915e32582d42772f73241f4ef0067633ff57cb22cb3ae693"
+    },
+    {
+      "year": 2025,
+      "source": "https://github.com/jmccarrell/n100tickers/blob/main/src/nasdaq_100_ticker_history/n100-ticker-changes-2025.yaml",
+      "sha256": "e20a547ed1bb5d6fde305e91560ed74aa9b74d6cadd7aee78dab8867b19366ee"
+    },
+    {
+      "year": 2026,
+      "source": "https://github.com/jmccarrell/n100tickers/blob/main/src/nasdaq_100_ticker_history/n100-ticker-changes-2026.yaml",
+      "sha256": "c64eedde2dc15ff12c98c7f5da2f15aba5ee77fe2dfdb3481e711943c5cd1934"
+    }
+  ],
+  "selected_parameters_sha256": "7feacf7e0545eea4ac14de2f3ddeb314dcf956feb4d8f380f25a17f9ff70270a",
+  "primary_target": "at_least_5pct_adverse_excursion_in_next_21_sessions",
+  "target_is_a_diagnostic_not_the_definition_of_current_market_health": true,
+  "reports": {
+    "qqq_health": {
+      "model": "qqq_health",
+      "chosen_using_training_only": {
+        "weights": {
+          "trend": 0.3,
+          "breadth": 0.35,
+          "mco": 0.15,
+          "mcsi": 0.1,
+          "high_low": 0.1
+        },
+        "cutoff": 60,
+        "weight_candidate": 1,
+        "observations": 481,
+        "downside_events": 104,
+        "warnings": 171,
+        "warnings_upper_bound": 171,
+        "uncertain_classifications": 0,
+        "true_positive": 38,
+        "false_negative": 66,
+        "true_negative": 244,
+        "false_positive": 133,
+        "balanced_accuracy": 0.5063,
+        "balanced_accuracy_upper_bound": 0.5063
+      },
+      "intervals": {
+        "training": {
+          "dates": [
+            "2023-01-03",
+            "2024-11-29"
+          ],
+          "disjoint_windows": 22,
+          "baseline": {
+            "observations": 481,
+            "downside_events": 104,
+            "warnings": 93,
+            "warnings_upper_bound": 93,
+            "uncertain_classifications": 0,
+            "true_positive": 16,
+            "false_negative": 88,
+            "true_negative": 300,
+            "false_positive": 77,
+            "balanced_accuracy": 0.4748,
+            "balanced_accuracy_upper_bound": 0.4748
+          },
+          "candidate": {
+            "observations": 481,
+            "downside_events": 104,
+            "warnings": 171,
+            "warnings_upper_bound": 171,
+            "uncertain_classifications": 0,
+            "true_positive": 38,
+            "false_negative": 66,
+            "true_negative": 244,
+            "false_positive": 133,
+            "balanced_accuracy": 0.5063,
+            "balanced_accuracy_upper_bound": 0.5063
+          }
+        },
+        "validation": {
+          "dates": [
+            "2025-01-02",
+            "2025-12-01"
+          ],
+          "disjoint_windows": 10,
+          "baseline": {
+            "observations": 229,
+            "downside_events": 62,
+            "warnings": 62,
+            "warnings_upper_bound": 62,
+            "uncertain_classifications": 0,
+            "true_positive": 32,
+            "false_negative": 30,
+            "true_negative": 137,
+            "false_positive": 30,
+            "balanced_accuracy": 0.6682,
+            "balanced_accuracy_upper_bound": 0.6682
+          },
+          "candidate": {
+            "observations": 229,
+            "downside_events": 62,
+            "warnings": 100,
+            "warnings_upper_bound": 100,
+            "uncertain_classifications": 0,
+            "true_positive": 39,
+            "false_negative": 23,
+            "true_negative": 106,
+            "false_positive": 61,
+            "balanced_accuracy": 0.6319,
+            "balanced_accuracy_upper_bound": 0.6319
+          }
+        },
+        "subsequent_test": {
+          "dates": [
+            "2026-01-02",
+            "2026-10-21"
+          ],
+          "disjoint_windows": 9,
+          "baseline": {
+            "observations": 202,
+            "downside_events": 77,
+            "warnings": 60,
+            "warnings_upper_bound": 60,
+            "uncertain_classifications": 0,
+            "true_positive": 18,
+            "false_negative": 59,
+            "true_negative": 83,
+            "false_positive": 42,
+            "balanced_accuracy": 0.4489,
+            "balanced_accuracy_upper_bound": 0.4489
+          },
+          "candidate": {
+            "observations": 202,
+            "downside_events": 77,
+            "warnings": 111,
+            "warnings_upper_bound": 111,
+            "uncertain_classifications": 0,
+            "true_positive": 38,
+            "false_negative": 39,
+            "true_negative": 52,
+            "false_positive": 73,
+            "balanced_accuracy": 0.4548,
+            "balanced_accuracy_upper_bound": 0.4548
+          }
+        }
+      },
+      "validation_paired_block_bootstrap_95pct_difference": [
+        -0.0955,
+        0.0048
+      ],
+      "parameter_promotion_allowed": false,
+      "retain_baseline_reasons": [
+        "validation_improvement_not_established_by_block_bootstrap"
+      ],
+      "baseline_cutoff": 40,
+      "baseline_weights": {
+        "trend": 0.25,
+        "breadth": 0.3,
+        "mco": 0.2,
+        "mcsi": 0.15,
+        "high_low": 0.1
+      }
+    },
+    "market_regime": {
+      "model": "market_regime",
+      "chosen_using_training_only": {
+        "weights": {
+          "breadth": 0.3,
+          "momentum": 0.4,
+          "environment": 0.3
+        },
+        "cutoff": 65,
+        "weight_candidate": 2,
+        "observations": 481,
+        "downside_events": 63,
+        "warnings": 267,
+        "warnings_upper_bound": 269,
+        "uncertain_classifications": 2,
+        "true_positive": 39,
+        "false_negative": 24,
+        "true_negative": 188,
+        "false_positive": 230,
+        "balanced_accuracy": 0.5344,
+        "balanced_accuracy_upper_bound": 0.5368
+      },
+      "intervals": {
+        "training": {
+          "dates": [
+            "2023-01-03",
+            "2024-11-29"
+          ],
+          "disjoint_windows": 22,
+          "baseline": {
+            "observations": 481,
+            "downside_events": 63,
+            "warnings": 48,
+            "warnings_upper_bound": 51,
+            "uncertain_classifications": 3,
+            "true_positive": 1,
+            "false_negative": 62,
+            "true_negative": 370,
+            "false_positive": 48,
+            "balanced_accuracy": 0.4505,
+            "balanced_accuracy_upper_bound": 0.4676
+          },
+          "candidate": {
+            "observations": 481,
+            "downside_events": 63,
+            "warnings": 267,
+            "warnings_upper_bound": 269,
+            "uncertain_classifications": 2,
+            "true_positive": 39,
+            "false_negative": 24,
+            "true_negative": 188,
+            "false_positive": 230,
+            "balanced_accuracy": 0.5344,
+            "balanced_accuracy_upper_bound": 0.5368
+          }
+        },
+        "validation": {
+          "dates": [
+            "2025-01-02",
+            "2025-12-01"
+          ],
+          "disjoint_windows": 10,
+          "baseline": {
+            "observations": 229,
+            "downside_events": 48,
+            "warnings": 35,
+            "warnings_upper_bound": 35,
+            "uncertain_classifications": 0,
+            "true_positive": 21,
+            "false_negative": 27,
+            "true_negative": 167,
+            "false_positive": 14,
+            "balanced_accuracy": 0.6801,
+            "balanced_accuracy_upper_bound": 0.6801
+          },
+          "candidate": {
+            "observations": 229,
+            "downside_events": 48,
+            "warnings": 117,
+            "warnings_upper_bound": 117,
+            "uncertain_classifications": 0,
+            "true_positive": 36,
+            "false_negative": 12,
+            "true_negative": 100,
+            "false_positive": 81,
+            "balanced_accuracy": 0.6512,
+            "balanced_accuracy_upper_bound": 0.6512
+          }
+        },
+        "subsequent_test": {
+          "dates": [
+            "2026-01-02",
+            "2026-10-21"
+          ],
+          "disjoint_windows": 9,
+          "baseline": {
+            "observations": 202,
+            "downside_events": 33,
+            "warnings": 18,
+            "warnings_upper_bound": 18,
+            "uncertain_classifications": 0,
+            "true_positive": 2,
+            "false_negative": 31,
+            "true_negative": 153,
+            "false_positive": 16,
+            "balanced_accuracy": 0.483,
+            "balanced_accuracy_upper_bound": 0.483
+          },
+          "candidate": {
+            "observations": 202,
+            "downside_events": 33,
+            "warnings": 124,
+            "warnings_upper_bound": 124,
+            "uncertain_classifications": 0,
+            "true_positive": 22,
+            "false_negative": 11,
+            "true_negative": 67,
+            "false_positive": 102,
+            "balanced_accuracy": 0.5316,
+            "balanced_accuracy_upper_bound": 0.5316
+          }
+        }
+      },
+      "validation_paired_block_bootstrap_95pct_difference": [
+        -0.138,
+        0.1298
+      ],
+      "parameter_promotion_allowed": false,
+      "retain_baseline_reasons": [
+        "validation_improvement_not_established_by_block_bootstrap",
+        "theme_selection_is_current_fixed_universe_requires_forward_acceptance"
+      ],
+      "baseline_cutoff": 30,
+      "baseline_weights": {
+        "breadth": 0.4,
+        "momentum": 0.3,
+        "environment": 0.3
+      }
+    }
+  },
+  "latest": {
+    "regime_breadth": 8.0,
+    "regime_breadth_lower": 8.0,
+    "regime_breadth_upper": 8.0,
+    "regime_momentum": 0.0,
+    "regime_environment": 43.1,
+    "regime_environment_lower": 43.1,
+    "regime_environment_upper": 43.1,
+    "qqq_trend": 0.0,
+    "qqq_breadth": 25.9,
+    "qqq_mco": 0.1,
+    "qqq_mcsi": 16.1,
+    "qqq_high_low": 4.2,
+    "qqq_health": 10.6,
+    "qqq_health_lower": 10.6,
+    "qqq_health_upper": 10.6,
+    "market_regime": 16.1,
+    "market_regime_lower": 16.1,
+    "market_regime_upper": 16.1,
+    "qqq_return_5": null,
+    "qqq_adverse_5": null,
+    "qqq_return_21": null,
+    "qqq_adverse_21": null,
+    "qqq_return_63": null,
+    "qqq_adverse_63": null,
+    "qqq_current_drawdown_63": -15.088328989284683,
+    "spy_return_5": null,
+    "spy_adverse_5": null,
+    "spy_return_21": null,
+    "spy_adverse_21": null,
+    "spy_return_63": null,
+    "spy_adverse_63": null,
+    "spy_current_drawdown_63": -8.114595232899923
+  },
+  "data_quality": {
+    "current_price_series_crosschecked": 154,
+    "historical_membership": true,
+    "etf_theme_universe_fixed_by_design": true,
+    "missing_historical_etf_data_is_bounded_not_imputed": true,
+    "training_max_regime_interval_width": 1.6999999999999993
+  },
+  "decision": "retain_existing_weights_and_state_thresholds",
+  "forecast_claim": "No reliable prediction of subsequent drawdowns established. Scores describe the current market state.",
+  "breadth_reference_diagnostics": {
+    "mco_zscore": {
+      "training": {
+        "n": 502,
+        "q025": -1.919,
+        "median": 0.028,
+        "q975": 1.586,
+        "fraction_outside_two_sigma": 0.0279
+      },
+      "validation": {
+        "n": 250,
+        "q025": -1.628,
+        "median": 0.01,
+        "q975": 1.945,
+        "fraction_outside_two_sigma": 0.032
+      },
+      "subsequent_test": {
+        "n": 223,
+        "q025": -1.804,
+        "median": -0.009,
+        "q975": 1.627,
+        "fraction_outside_two_sigma": 0.0269
+      }
+    },
+    "summation_zscore": {
+      "training": {
+        "n": 502,
+        "q025": -1.65,
+        "median": 0.348,
+        "q975": 2.104,
+        "fraction_outside_two_sigma": 0.0458
+      },
+      "validation": {
+        "n": 250,
+        "q025": -2.17,
+        "median": -0.28,
+        "q975": 1.413,
+        "fraction_outside_two_sigma": 0.06
+      },
+      "subsequent_test": {
+        "n": 223,
+        "q025": -2.46,
+        "median": -0.544,
+        "q975": 1.271,
+        "fraction_outside_two_sigma": 0.0673
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+name: Daily Dashboard EOD
+
+on:
+  # One-off review run without installing this workflow on the default branch.
+  # The repository switch is enabled only for the authorized test push.
+  push:
+    branches: [phase-3/fixed-screeners]
+    paths:
+      - '.github/workflows/nightly_fixed_screeners.yml'
+      - 'scripts/refresh_market_context.py'
+  schedule:
+    - cron: '43 20 * * 1-5'
+      timezone: America/New_York
+    # Recovery attempt; a validated current session is reused without fetching.
+    - cron: '43 0 * * 2-6'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified website after release approval'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-private-dashboard-eod
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Scheduling stays off until the seed is uploaded and explicitly enabled.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.YOLO_V2_EOD_ENABLED == 'true') || (github.event_name == 'push' && vars.YOLO_V2_REVIEW_EOD_ENABLED == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # Read/write assets of the reserved UNPUBLISHED state draft.
+    outputs:
+      site_ready: ${{ steps.site.outputs.ready }}
+      as_of_date: ${{ steps.site.outputs.as_of_date }}
+      eod_version: ${{ steps.site.outputs.eod_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set private working directory
+        run: echo "EOD_STORE=$RUNNER_TEMP/private-eod" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install daily-builder dependencies
+        run: python -m pip install -r requirements-daily.txt
+      - name: Restore private working set and validate it
+        id: restore
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.github_eod_state restore --store "$EOD_STORE"
+      - name: Build and validate complete daily dashboard
+        id: build
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+        run: python -m scripts.run_daily_dashboard --store "$EOD_STORE"
+      # Preserve a completed raw ingest even when a later export/context fetch fails.
+      # Review branches can read/test the seed but never advance production state.
+      - name: Save private working set with a verified fallback
+        id: save
+        if: ${{ always() && steps.restore.outcome == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.github_eod_state save --store "$EOD_STORE"
+      - name: Assemble verified static website for review
+        id: site
+        if: ${{ success() && steps.build.outcome == 'success' }}
+        run: python -m scripts.prepare_dashboard_site --store "$EOD_STORE" --output "$RUNNER_TEMP/dashboard-site" --github-output "$GITHUB_OUTPUT"
+      - name: Store public review package
+        if: ${{ success() && steps.site.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dashboard-site
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - name: Prepare Pages artifact only after release approval
+        if: ${{ success() && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/dashboard-site
+      - name: Record job result
+        if: always()
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          echo "### Daily Dashboard EOD: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Only the validated static package can be published. Private history remains in the unpublished EOD state draft.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Scheduling requires YOLO_V2_EOD_ENABLED=true. Publication separately requires YOLO_V2_PUBLISH_ENABLED=true.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'On validation failure the previous daily export pointer is retained.' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: update
+    if: ${{ needs.update.outputs.site_ready == 'true' && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Publish approved complete website
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the fixed public address serves the new EOD release
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SESSION: ${{ needs.update.outputs.as_of_date }}
+          EXPECTED_VERSION: ${{ needs.update.outputs.eod_version }}
+        run: python -m scripts.verify_published_dashboard --url "$PAGES_URL" --expected-session "$EXPECTED_SESSION" --expected-version "$EXPECTED_VERSION"

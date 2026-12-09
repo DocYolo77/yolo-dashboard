@@ -1,0 +1,89 @@
+import {fmt,signed,escape} from './dashboard-charts.mjs?v=20261125b';
+
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+export function quadrant(x,y){return y>=0?(x>=0?'leading':'weakening'):(x>=0?'improving':'lagging');}
+export function direction(value){return !finite(value)?'unknown':value>0?'rising':value<0?'falling':'steady';}
+export function mapPoints(data,groups){
+  return groups.flatMap(g=>{
+    const p=data.products[g.primary],a=data.narrative_groups?.[g.id]?.assessment;
+    const x=p?.outperformance_spy_pp?.['1m'],y=p?.outperformance_spy_pp?.['3m'];
+    const history=p?.map_history;
+    const validTrail=data.meta?.map_lookback_sessions===5&&Array.isArray(history)&&history.length===6&&
+      history.every((point,i)=>finite(point.x)&&finite(point.y)&&/^\d{4}-\d{2}-\d{2}$/.test(point.date)&&(!i||point.date>history[i-1].date))&&
+      history[0].date===data.meta.map_comparison_date&&history.at(-1).date===data.meta.as_of_date&&
+      Math.abs(history.at(-1).x-x)<1e-6&&Math.abs(history.at(-1).y-y)<1e-6;
+    return finite(x)&&finite(y)?[{id:g.id,name:g.name,symbol:g.primary,x,y,quadrant:quadrant(x,y),
+      direction:direction(a?.momentum_places),momentum:a?.momentum_places??null,score:a?.rs_score??null,trail:validTrail?history:[]}]:[];
+  });
+}
+export function axisDomain(values){
+  const usable=values.filter(finite);
+  if(!usable.length||usable.every(v=>v===0))return {min:-5,max:5,step:2.5};
+  const lo=Math.min(0,...usable),hi=Math.max(0,...usable),span=hi-lo;
+  const rough=span/5,power=10**Math.floor(Math.log10(rough));
+  const step=[1,2,2.5,5,10].map(n=>n*power).find(n=>n>=rough);
+  return {min:Math.floor((lo-span*.08)/step)*step,max:Math.ceil((hi+span*.08)/step)*step,step};
+}
+const labels={leading:['Führend','Stärker als SPY über 1M und 3M'],weakening:['Schwächer werdend','3M stärker, 1M schwächer als SPY'],improving:['Aufholend','1M stärker, 3M schwächer als SPY'],lagging:['Schwächelnd','Schwächer als SPY über 1M und 3M']};
+const directions={all:'Alle',rising:'Aufsteigend',falling:'Fallend',steady:'Unverändert',unknown:'Ohne Momentum'};
+
+export function mapMarkup(points,domainPoints=points,filter='all',selected=null,showTrails=true){
+  const visible=filter==='all'?points:points.filter(p=>p.direction===filter);
+  const W=1120,H=550,L=65,R=25,T=40,B=55,pw=W-L-R,ph=H-T-B;
+  const coordinates=domainPoints.flatMap(p=>[p,...(p.trail??[])]);
+  const xd=axisDomain(coordinates.map(p=>p.x)),yd=axisDomain(coordinates.map(p=>p.y));
+  const sx=v=>L+(v-xd.min)/(xd.max-xd.min)*pw,sy=v=>T+(yd.max-v)/(yd.max-yd.min)*ph;
+  const zx=sx(0),zy=sy(0);
+  const rect=(key,x,y,w,h)=>`<rect class="map-quadrant ${key}" x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"/>`;
+  const qlabel=(key,x,y,anchor)=>`<text class="map-quadrant-label" x="${x}" y="${y}" text-anchor="${anchor}">${labels[key][0]} · ${visible.filter(p=>p.quadrant===key).length}<tspan class="map-quadrant-note" x="${x}" dy="16">${labels[key][1]}</tspan></text>`;
+  const ticks=(d,vertical)=>{
+    const out=[];
+    for(let v=d.min,i=0;v<=d.max+d.step/100&&i<30;v+=d.step,i++){
+      const n=Math.abs(v)<1e-9?0:v;
+      out.push(vertical?`<line class="map-grid" x1="${L}" x2="${W-R}" y1="${sy(n)}" y2="${sy(n)}"/><text class="map-tick" x="${L-9}" y="${sy(n)+4}" text-anchor="end">${fmt(n,Number.isInteger(n)?0:1)}</text>`:`<line class="map-grid" x1="${sx(n)}" x2="${sx(n)}" y1="${T}" y2="${H-B}"/><text class="map-tick" x="${sx(n)}" y="${H-B+23}" text-anchor="middle">${fmt(n,Number.isInteger(n)?0:1)}</text>`);
+    }
+    return out.join('');
+  };
+  const movement=p=>p.trail?.length>=2?Math.hypot(sx(p.x)-sx(p.trail[0].x),sy(p.y)-sy(p.trail[0].y)):0;
+  const featured=new Set([...visible].filter(p=>movement(p)>=18).sort((a,b)=>movement(b)-movement(a)||a.id.localeCompare(b.id)).slice(0,6).map(p=>p.id));
+  const trailMarkup=p=>{
+    if(!showTrails||movement(p)<18)return '';
+    const from=p.trail[0],x=sx(p.x),y=sy(p.y),fx=sx(from.x),fy=sy(from.y),length=movement(p),dx=(x-fx)/length,dy=(y-fy)/length;
+    const color=Object.hasOwn(directions,p.direction)?p.direction:'unknown';
+    return `<g class="map-trail${featured.has(p.id)?' featured':''}" aria-hidden="true"><circle class="map-trail-origin" cx="${fx}" cy="${fy}" r="3"/><line x1="${fx+dx*3}" y1="${fy+dy*3}" x2="${x-dx*9}" y2="${y-dy*9}" marker-end="url(#map-arrow-${color})"/></g>`;
+  };
+  // Keep the largest moves visible; hover, focus and selection reveal other arrows.
+  const dots=visible.map(p=>{
+    const x=sx(p.x),y=sy(p.y),right=x>W-160;
+    const previous=p.trail?.[0];
+    const accessible=`${p.name} (${p.symbol}), 1M vs. SPY ${signed(p.x,' PP')}, 3M vs. SPY ${signed(p.y,' PP')}, ${p.momentum==null?'Momentum fehlt':signed(p.momentum,' Rangplätze in 5 Handelstagen')}.${previous?` Seit ${previous.date}: 1M ${signed(p.x-previous.x,' PP')}, 3M ${signed(p.y-previous.y,' PP')}.`:''} Gruppe in der Tabelle anzeigen.`;
+    return `<g class="map-point ${p.direction}${p.id===selected?' selected':''}" data-map-id="${escape(p.id)}" tabindex="0" role="button" aria-label="${escape(accessible)}">${trailMarkup(p)}<circle class="map-hit" cx="${x}" cy="${y}" r="12"/><circle class="map-dot" cx="${x}" cy="${y}" r="6"/><text class="map-dot-label" aria-hidden="true" x="${x+(right?-11:11)}" y="${y-9}" text-anchor="${right?'end':'start'}">${escape(p.symbol)}</text></g>`;
+  }).join('');
+  const markers=['rising','falling','steady','unknown'].map(color=>`<marker id="map-arrow-${color}" viewBox="0 -4 9 8" refX="8" refY="0" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path class="map-arrow-head ${color}" d="M0 -3.5L8 0L0 3.5Z"/></marker>`).join('');
+  return `<div class="map-filter" role="group" aria-label="Momentum-Map filtern">${Object.entries(directions).filter(([key])=>key==='all'||points.some(p=>p.direction===key)).map(([key,label])=>`<button type="button" data-map-filter="${key}" aria-pressed="${filter===key}"${filter===key?' class="selected"':''}>${key==='all'?'':`<i class="map-key ${key}" aria-hidden="true"></i>`}${label} <span>${key==='all'?points.length:points.filter(p=>p.direction===key).length}</span></button>`).join('')}<label class="map-trail-toggle"><input type="checkbox" data-map-trails${showTrails?' checked':''}> Pfeile · 5T</label></div><p class="map-axis-note">↑ 3M vs. SPY · Prozentpunkte</p><div class="map-scroll"><svg class="momentum-map-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Momentum-Map: 1M gegen 3M Outperformance gegenüber SPY"><defs>${markers}</defs>${rect('weakening',L,T,zx-L,zy-T)}${rect('leading',zx,T,W-R-zx,zy-T)}${rect('lagging',L,zy,zx-L,H-B-zy)}${rect('improving',zx,zy,W-R-zx,H-B-zy)}${ticks(xd,false)}${ticks(yd,true)}<line class="map-zero" x1="${zx}" x2="${zx}" y1="${T}" y2="${H-B}"/><line class="map-zero" x1="${L}" x2="${W-R}" y1="${zy}" y2="${zy}"/>${qlabel('weakening',L+12,T+20,'start')}${qlabel('leading',W-R-12,T+20,'end')}${qlabel('lagging',L+12,H-B-34,'start')}${qlabel('improving',W-R-12,H-B-34,'end')}${dots}<text class="map-axis-title" x="${W-R}" y="${H-8}" text-anchor="end">1M vs. SPY · Prozentpunkte →</text></svg></div><p class="map-empty"${visible.length?' hidden':''}>Keine passenden Punkte für diesen Filter.</p><div class="map-tooltip" role="status" aria-live="polite">Punkt berühren oder mit Tab auswählen für Details. Klicken zeigt die Gruppe in der Tabelle.</div>`;
+}
+
+export function installMomentumMap(root,data,onSelect){
+  let currentPoints=[],allPoints=[],filter='all',selected=null,showTrails=true;
+  function render(){root.innerHTML=mapMarkup(currentPoints,allPoints,filter,selected,showTrails);}
+  function clear(){const target=root.querySelector('.map-tooltip');if(target)target.textContent='Punkt berühren oder mit Tab auswählen für Details. Klicken zeigt die Gruppe in der Tabelle.';}
+  function show(point){
+    const target=root.querySelector('.map-tooltip');
+    if(!point||!target)return;
+    const previous=point.trail?.[0];
+    target.innerHTML=`<strong>${escape(point.name)} · ${escape(point.symbol)}</strong><span>1M vs. SPY ${signed(point.x,' PP')} · 3M vs. SPY ${signed(point.y,' PP')} · RS-Score ${fmt(point.score)} · Momentum 5T ${signed(point.momentum,' Plätze')}</span>${previous?`<span>Bewegung seit ${escape(previous.date)}: 1M ${signed(point.x-previous.x,' PP')} · 3M ${signed(point.y-previous.y,' PP')}</span>`:''}`;
+  }
+  function activate(id){selected=id;render();onSelect(id);}
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('[data-map-filter]');
+    if(button){filter=button.dataset.mapFilter;render();return;}
+    const dot=event.target.closest('[data-map-id]');if(dot)activate(dot.dataset.mapId);
+  });
+  root.addEventListener('keydown',event=>{const dot=event.target.closest('[data-map-id]');if(dot&&['Enter',' '].includes(event.key)){event.preventDefault();activate(dot.dataset.mapId);}});
+  root.addEventListener('change',event=>{const checkbox=event.target.closest('[data-map-trails]');if(checkbox){showTrails=checkbox.checked;render();root.querySelector('[data-map-trails]')?.focus({preventScroll:true});}});
+  root.addEventListener('pointerover',event=>{const dot=event.target.closest('[data-map-id]');if(dot)show(currentPoints.find(p=>p.id===dot.dataset.mapId));});
+  root.addEventListener('pointerout',event=>{const dot=event.target.closest('[data-map-id]');if(dot&&!dot.contains(event.relatedTarget))clear();});
+  root.addEventListener('focusin',event=>{const dot=event.target.closest('[data-map-id]');if(dot)show(currentPoints.find(p=>p.id===dot.dataset.mapId));});
+  root.addEventListener('focusout',event=>{const dot=event.target.closest('[data-map-id]');if(dot&&!dot.contains(event.relatedTarget))clear();});
+  return {update(groups,categoryGroups){currentPoints=mapPoints(data,groups);allPoints=mapPoints(data,categoryGroups);if(filter!=='all'&&!currentPoints.some(p=>p.direction===filter))filter='all';render();}};
+}
