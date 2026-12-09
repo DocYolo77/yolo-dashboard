@@ -1,9 +1,40 @@
 # Tägliche Datenaktualisierung und Release-Abnahme
 
-Stand: 08.12.2026. Ziel ist ein separater Cloud-Worker mit privatem,
-dauerhaftem Datenspeicher. Der lokale PC muss dafür nicht eingeschaltet sein.
-Der Worker ist noch nicht bereitgestellt; es wurden weder kostenpflichtige
-Ressourcen angelegt noch GitHub-Anmeldedaten verwendet.
+Stand: 08.12.2026. Das bestehende Repository kann V1.0 durch V2.0 ersetzen;
+GitHub Actions kann die täglichen Berechnungen weiterhin ausführen. Die bisher
+vorbereitete Variante nutzt einen separaten Runner mit privatem Datenträger.
+Alternativ ist ein normaler GitHub-gehosteter Runner mit separat angebundenem
+privatem Speicher möglich. Beide Wege benötigen keinen eingeschalteten lokalen
+PC. Es wurden weder kostenpflichtige Ressourcen angelegt noch gespeicherte
+GitHub-Anmeldedaten verwendet.
+
+## Bestehendes V1.0-Repository weiterverwenden
+
+Ein neues Repository oder ein dauerhaft laufender eigener Server ist nicht
+zwingend nötig. Der V1.0-Job in `refresh_data.yml` war auf `ubuntu-latest`
+ausgelegt, mit Wiederherstellung und Sicherung eines alten Preis-Caches. Er ist
+auf dem Entwicklungsbranch deaktiviert, damit er keine alten Klassifikationen
+oder Datenexporte mehr erzeugt.
+
+Für den neuen GitHub-gehosteten Ablauf braucht es folgende Umstellung:
+
+1. Einen vollständigen, privaten V2-Datenbestand vor dem Job laden, einschließlich
+   SQLite, Kalibrierungshistorie, Beständen, Stammdaten und gültigen Zeigern.
+2. Den neuen vollständigen Tages-Builder starten und das Ergebnis prüfen.
+3. Den aktualisierten Datenbestand dauerhaft sichern; erst danach den letzten
+   gültigen Stand auf die neue Revision umstellen.
+4. Ausschließlich das geprüfte öffentliche Paket an das Website-Hosting übergeben.
+
+GitHub-gehostete Jobs starten auf einer frischen Maschine. Deshalb genügt es
+nicht, nur `runs-on` zu ändern. Die bisherige V2-Workflow-Datei erwartet noch
+einen vorhandenen Store auf einem Self-hosted Runner; Laden/Sichern des externen
+Stores und die Website-Übergabe sind noch nicht angebunden. Ein Actions-Cache
+kann beschleunigen, ersetzt aber keine dauerhafte Datenhaltung: Cache-Einträge
+können auslaufen oder verdrängt werden. Speicherziel, Zugangsdaten, Seed-Upload
+und Rückfallversion müssen für den gehosteten Betrieb noch eingerichtet werden.
+
+Quellen: [GitHub: Runner auswählen](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job),
+[GitHub: Cache-Lebensdauer](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
 
 ## Ablauf
 
@@ -150,9 +181,9 @@ müssen folgende Punkte nachweislich erledigt sein:
   Version möglich. Frontend und Datenschema müssen zusammenpassen.
 - Aktueller bereiter US-Handelstag vorhanden; letzte Prüfung von Navigation,
   Desktop, Mobilansicht, Hover-Charts und Ladefehlern bestanden.
-- Leere Kontextkarten vor der Community-Freigabe anbinden oder bewusst ausblenden:
-  CSI 300 liefert derzeit keine Yahoo-Historie, Fear & Greed und Put/Call sind
-  im aktiven Kontext-Builder noch nicht angeschlossen.
+- Leere Kontextkarten und Marktzeilen werden automatisch ausgeblendet; aktuelle
+  Messwerte einschließlich echter Nullwerte bleiben sichtbar. CSI 300, Fear &
+  Greed und Put/Call erscheinen erst wieder, wenn verwertbare Zahlen vorliegen.
 - Nutzungs- und Weitergaberechte der Datenquellen für die Community-Veröffentlichung
   bestätigt. API-Zugriff allein belegt diese Rechte nicht.
 

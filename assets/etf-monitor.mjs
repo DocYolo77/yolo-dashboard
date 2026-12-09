@@ -1,4 +1,7 @@
-import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261202b';
+import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
+import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
+const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
+const signed=(value,suffix='')=>finite(value)?signedNumber(value,suffix):'';
 import {installMomentumMap} from './momentum-map.mjs?v=20261202b';
 
 export const monitorCategories=[
@@ -39,7 +42,7 @@ export function selectGroups(data,{category='theme',query='',sort='1m',descendin
 export function momentumCell(a,lookback=5){
   const places=lookback===20?a?.momentum_20_places:a?.momentum_places;
   const speed=lookback===20?a?.momentum_20_per_session:a?.momentum_per_session;
-  if(places==null)return '<span class="muted">—</span>';
+  if(!finite(places))return '';
   const n=places,digits=Number.isInteger(n)?0:1;
   return `<span class="${tone(n)}">${n>0?'+':''}${fmt(n,digits)} Pl.</span><small>${signed(speed,' / Handelstag')}</small>`;
 }
@@ -47,14 +50,14 @@ export function renderMembers(group){
   if(!group?.holdings)return '<p>Keine Bestandsdaten verfügbar.</p>';
   const h=group.holdings,a=group.assessment;
   const safeLink=(url,label)=>/^https:\/\//.test(url??'')?`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`:escape(label);
-  const diagnostics=a?`<div class="theme-assessment"><p><strong>RS-Score: ${fmt(a.rs_score)}</strong> · Rang ${fmt(a.rs_rank,Number.isInteger(a.rs_rank)?0:1)} / ${a.peer_count} · ${momentumCell(a)}</p></div>`:'';
-  return `<div class="theme-members"><h3>Positionen des primären ETFs ${escape(group.primary)}</h3><p>Bestand: ${escape(h.as_of_date)}${h.fresh?'':' · älterer Bestand'} · ${group.members.length} Positionen · Quelle: ${safeLink(h.provider_url,'ETFIQ')} nach ${safeLink(h.issuer_url,h.issuer??'ETF-Anbieter')}.</p>${diagnostics}<div class="table-scroll"><table class="theme-member-table"><thead><tr><th>Ticker / Titel</th><th>ETF-Gewicht</th><th>Kurs USD</th><th>1M</th><th>3M</th><th>6M</th><th>Aktien-RS</th><th>Abstand EMA10</th><th>Abstand EMA20</th><th>Daten</th></tr></thead><tbody>${group.members.map(m=>`<tr><td><strong>${escape(m.symbol)}</strong><small>${escape(m.name)}</small></td><td>${fmt(m.weight_pct,2)} %</td><td>${fmt(m.close,2)}</td>${['1m','3m','6m'].map(h=>`<td class="${tone(m.returns_pct?.[h])}">${signed(m.returns_pct?.[h],' %')}</td>`).join('')}<td>${fmt(m.structural_rs)}</td><td class="${tone(m.ema10_distance_pct)}">${signed(m.ema10_distance_pct,' %')}</td><td class="${tone(m.ema20_distance_pct)}">${signed(m.ema20_distance_pct,' %')}</td><td>${!m.is_equity?'Nebenposition':m.price_status==='available'?escape(m.as_of_date):'Keine US-Kurshistorie'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const diagnostics=finite(a?.rs_score)?`<div class="theme-assessment"><p><strong>RS-Score: ${fmt(a.rs_score)}</strong> · Rang ${fmt(a.rs_rank,Number.isInteger(a.rs_rank)?0:1)} / ${a.peer_count} · ${momentumCell(a)}</p></div>`:'';
+  return `<div class="theme-members"><h3>Positionen des primären ETFs ${escape(group.primary)}</h3><p>Bestand: ${escape(h.as_of_date)}${h.fresh?'':' · älterer Bestand'} · ${group.members.length} Positionen · Quelle: ${safeLink(h.provider_url,'ETFIQ')} nach ${safeLink(h.issuer_url,h.issuer??'ETF-Anbieter')}.</p>${diagnostics}<div class="table-scroll"><table class="theme-member-table"><thead><tr><th>Ticker / Titel</th><th>ETF-Gewicht</th><th>Kurs USD</th><th>1M</th><th>3M</th><th>6M</th><th>Aktien-RS</th><th>Abstand EMA10</th><th>Abstand EMA20</th><th>Daten</th></tr></thead><tbody>${group.members.map(m=>`<tr><td><strong>${escape(m.symbol)}</strong><small>${escape(m.name)}</small></td><td>${optionalNumber(m.weight_pct,{digits:2,suffix:" %"})}</td><td>${fmt(m.close,2)}</td>${['1m','3m','6m'].map(h=>`<td class="${tone(m.returns_pct?.[h])}">${signed(m.returns_pct?.[h],' %')}</td>`).join('')}<td>${fmt(m.structural_rs)}</td><td class="${tone(m.ema10_distance_pct)}">${signed(m.ema10_distance_pct,' %')}</td><td class="${tone(m.ema20_distance_pct)}">${signed(m.ema20_distance_pct,' %')}</td><td>${!m.is_equity?'Nebenposition':m.price_status==='available'?escape(m.as_of_date):'Keine US-Kurshistorie'}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 export function renderSummary(data,body){
-  const available=data.groups.filter(g=>g.category==='theme');
   const scored=selectGroups(data,{sort:'score'}).filter(g=>data.narrative_groups?.[g.id]?.assessment?.rs_score!=null);
   const ready=selectGroups(data).filter(g=>data.products[g.primary].returns_pct?.['1m']!=null);
-  body.innerHTML=(scored.length?scored:ready.length?ready:available).slice(0,5).map(g=>`<tr><td>${escape(g.name)}</td><td>${escape(g.primary)}</td><td class="${tone(data.products[g.primary].returns_pct['1m'])}">${signed(data.products[g.primary].returns_pct['1m'],' %')}</td><td>${fmt(data.narrative_groups?.[g.id]?.assessment?.rs_score)}</td><td>${momentumCell(data.narrative_groups?.[g.id]?.assessment)}</td></tr>`).join('');
+  body.innerHTML=(scored.length?scored:ready).slice(0,5).map(g=>`<tr><td>${escape(g.name)}</td><td>${escape(g.primary)}</td><td class="${tone(data.products[g.primary].returns_pct['1m'])}">${signed(data.products[g.primary].returns_pct['1m'],' %')}</td><td>${fmt(data.narrative_groups?.[g.id]?.assessment?.rs_score)}</td><td>${momentumCell(data.narrative_groups?.[g.id]?.assessment)}</td></tr>`).join('');
+  const card=body.closest?.('.card');if(card)card.hidden=!body.innerHTML;
 }
 
 export function installEtfMonitor(){

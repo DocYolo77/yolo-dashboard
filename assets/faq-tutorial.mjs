@@ -17,7 +17,7 @@ export const sections = [
       [
         "Farben und leere Werte",
         "Grün steht bei Zahlen für positive Veränderung, Rot für negative. Eine negative Zahl kann fachlich trotzdem interessant sein, etwa ein Kurs knapp unter EMA20. Ausgewählte Schaltflächen sind neutral; Gelb setzt einzelne Akzente.",
-        "— bedeutet fehlend oder noch nicht berechenbar. Eine echte 0 ist ein gültiger Messwert. Farbe allein ist kein Kauf- oder Verkaufssignal."
+        "Fehlende Kennzahlen und Karten ohne Messwerte werden ausgeblendet. Eine echte 0 ist ein gültiger Messwert und bleibt sichtbar. Farbe allein ist kein Kauf- oder Verkaufssignal."
       ]
     ]
   },
@@ -38,7 +38,7 @@ export const sections = [
       ],
       [
         "Quellen und Preisbereinigung",
-        "US-Aktien und ETF-Kurse stammen von Massive; Aktiensplits werden berücksichtigt. Dividenden werden hier nicht wiederangelegt: Das sind Kursrenditen, keine Total Returns. Nasdaq-Mitglieder und ihre historischen Zuordnungen bilden die Nasdaq-Breite. ETF-Bestände stammen separat von ETFIQ bzw. den Anbietern; globale Markttabellen von Yahoo Finance.",
+        "US-Aktien und ETF-Kurse werden um Aktiensplits bereinigt. Dividenden werden hier nicht wiederangelegt: Das sind Kursrenditen, keine Total Returns. Nasdaq-Mitglieder und ihre historischen Zuordnungen bilden die Nasdaq-Breite. ETF-Bestände stammen separat von ETFIQ bzw. den Anbietern; globale Markttabellen von Yahoo Finance.",
         "Ein Kurs vor einem 2:1-Split wird halbiert, damit der Split keinen künstlichen Kursverlust erzeugt. Ein Split darf nur einmal angewendet werden."
       ],
       [
@@ -253,7 +253,7 @@ export const sections = [
     "items": [
       [
         "Martin Luk Screener: Leader und Potent",
-        "Der separate Bereich berechnet Leader und Potent aus der Massive-Kurshistorie des letzten abgeschlossenen US-Handelstags. Suche, EMA-Nähefilter, Charts, Ticker-Kopie und CSV funktionieren wie beim YOLO-Screener. Die Filter werden unabhängig von den YOLO-Regeln angewendet.",
+        "Der separate Bereich berechnet Leader und Potent aus der Kurshistorie des letzten abgeschlossenen US-Handelstags. Suche, EMA-Nähefilter, Charts, Ticker-Kopie und CSV funktionieren wie beim YOLO-Screener. Die Filter werden unabhängig von den YOLO-Regeln angewendet.",
         "Leader wird nach Monatsperformance sortiert, Potent nach Tagesveränderung. Die genaue ursprüngliche Branchenauswahl für Potent ist nicht veröffentlicht; hier gelten alle Branchen. Fehlende Marktkapitalisierungen werden ausgeschlossen und ausgewiesen."
       ],
       [

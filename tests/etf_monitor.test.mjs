@@ -51,7 +51,7 @@ test('inconsistent declared category counts and duplicate references are rejecte
   const b=structuredClone(data);b.groups[1].primary=b.groups[0].primary;assert.throws(()=>validateMonitor(b));
 });
 test('overview summary uses ETF groups and never fabricates a legacy structural score',()=>{
-  const body={innerHTML:''},d=structuredClone(data);for(const p of Object.values(d.products))p.returns_pct['1m']=null;renderSummary(d,body);assert.match(body.innerHTML,/SOXX/);assert.match(body.innerHTML,/HACK/);assert.match(body.innerHTML,/—/);assert.doesNotMatch(body.innerHTML,/narrative_structural_score/);
+  const body={innerHTML:''},d=structuredClone(data);for(const p of Object.values(d.products))p.returns_pct['1m']=null;renderSummary(d,body);assert.equal(body.innerHTML,'');assert.doesNotMatch(body.innerHTML,/narrative_structural_score/);
 });
 
 test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>{
@@ -83,12 +83,12 @@ test('momentum sorting highlights improving ranks, preserving zero and missing v
   assert.match(momentumCell({momentum_places:5,momentum_per_session:1}),/\+5 Pl/);
   assert.match(momentumCell({momentum_places:-2,momentum_per_session:-0.4}),/negative/);
   assert.match(momentumCell({momentum_places:0,momentum_per_session:0}),/0 Pl/);
-  assert.match(momentumCell({momentum_places:null}),/—/);
+  assert.equal(momentumCell({momentum_places:null}),'');
 });
 
 test('medium-term rank momentum has its own value and never replaces the five-day measure',()=>{
   const a={momentum_places:2,momentum_per_session:.4,momentum_20_places:-4,momentum_20_per_session:-.2};
   assert.match(momentumCell(a),/\+2 Pl/);
   assert.match(momentumCell(a,20),/-4 Pl/);assert.match(momentumCell(a,20),/negative/);
-  assert.match(momentumCell({...a,momentum_20_places:null},20),/—/);
+  assert.equal(momentumCell({...a,momentum_20_places:null},20),'');
 });

@@ -1,4 +1,4 @@
-import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261129b';
+import {fetchMonitor,renderSummary} from './etf-monitor.mjs?v=20261208d';
 export const finite = v => typeof v === 'number' && Number.isFinite(v);
 export const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function format(v, digits = 1) { return finite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—'; }
@@ -16,8 +16,8 @@ const deltaTone = v => finite(v) ? v>0?'positive':v<0?'negative':'':'';
 const pct = v => finite(v) ? `${format(v)} %` : '—';
 const $ = id => document.getElementById(id);
 const text = (id, value) => { $(id).textContent = value; };
-const colored = (id, value, cls) => { text(id,value); $(id).className = cls; };
-const details = (id, rows) => { $(id).innerHTML = rows.map(([k,v,c='']) => `<dt>${escapeHTML(k)}</dt><dd class="${c}">${escapeHTML(v)}</dd>`).join(''); };
+const colored = (id, value, cls) => { const node=$(id);text(id,value);node.className=cls;const card=node.closest?.('.card');if(card)card.hidden=String(value).includes('—'); };
+const details = (id, rows) => { $(id).innerHTML = rows.filter(([,v])=>v!=null&&!String(v).includes('—')).map(([k,v,c='']) => `<dt>${escapeHTML(k)}</dt><dd class="${c}">${escapeHTML(v)}</dd>`).join(''); };
 const empty = (id, heading, message) => { $(id).innerHTML = `<div class="empty"><strong>${escapeHTML(heading)}</strong><p>${escapeHTML(message)}</p></div>`; };
 const colors = {ema10:'#ffffff',ema20:'#ff9f43',sma50:'#ff5b5b',sma200:'#888888'};
 
@@ -50,7 +50,7 @@ function priceChart(data, range) {
   document.querySelectorAll('[data-range]').forEach(b=>{b.classList.toggle('selected',b.dataset.range===range);b.setAttribute('aria-pressed',String(b.dataset.range===range));});
   if(!bars.length){empty('priceChart','Keine Kursdaten verfügbar','');text('priceCaption','');return;}
   const latest=bars.at(-1);
-  $('legend').innerHTML=Object.entries(colors).map(([key,color])=>`<span style="--line:${color}">${key.toUpperCase()} ${format(latest[key],2)}</span>`).join('');
+  $('legend').innerHTML=Object.entries(colors).filter(([key])=>finite(latest[key])).map(([key,color])=>`<span style="--line:${color}">${key.toUpperCase()} ${format(latest[key],2)}</span>`).join('');
   const prices=bars.flatMap(b=>[b.h,b.l,...Object.keys(colors).map(k=>b[k])]).filter(finite);
   const low=Math.min(...prices)*.98,high=Math.max(...prices)*1.02;
   const width=Math.max(280,Math.round($('priceChart').clientWidth));
@@ -65,7 +65,8 @@ function priceChart(data, range) {
   text('priceCaption',`${bars[0].date} – ${latest.date} · ${bars.length} Sitzungen`);
 }
 function rows(id, items, render, columns=3) {
-  $(id).innerHTML=items.length?items.map(render).join(''):`<tr><td colspan="${columns}" class="muted">Keine passenden Daten vorhanden.</td></tr>`;
+  $(id).innerHTML=items.map(render).join('');
+  const card=$(id).closest?.('.card');if(card)card.hidden=!items.length;
 }
 export function renderOverview(data) {
   const {regime:r,health:h,nasdaq:n,breadth:b}=data;
@@ -81,11 +82,11 @@ export function renderOverview(data) {
   details('breadthDetails',[['Über SMA200',pct(part?.sma200_pct)],['5T',signed(part?.delta_5_pp)+' PP',deltaTone(part?.delta_5_pp)],['20T',signed(part?.delta_20_pp)+' PP',deltaTone(part?.delta_20_pp)]]);
   colored('sectorScore',pct(diagnostic?.sectors.above_sma50_pct),'');
   details('sectorDetails',[['Sektoren',String(diagnostic?.sectors.total??'—')],['5T',signed(diagnostic?.sectors.delta_5_pp)+' PP',deltaTone(diagnostic?.sectors.delta_5_pp)],['20T',signed(diagnostic?.sectors.delta_20_pp)+' PP',deltaTone(diagnostic?.sectors.delta_20_pp)]]);
-  text('qqqQuote',`QQQ ${format(data.benchmarks?.QQQ?.c,2)}`);
+  text('qqqQuote',finite(data.benchmarks?.QQQ?.c)?`QQQ ${format(data.benchmarks.QQQ.c,2)}`:'');
   const structure=[['Über EMA10 · Nasdaq 100',pct(n.kma_now?.ema10)],['Über EMA21 · Nasdaq 100',pct(n.kma_now?.ema21)],['Über SMA50 · Nasdaq 100',pct(n.kma_now?.sma50)],['Über SMA200 · Nasdaq 100',pct(n.kma_now?.sma200)],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
-  $('structure').innerHTML=structure.map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
+  $('structure').innerHTML=structure.filter(([,v])=>!v.includes('—')).map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';
   $('narratives').innerHTML='<tr><td colspan="5">ETF-Vergleich wird geladen…</td></tr>';
-  rows('leadership',data.leadership,v=>`<tr><td>${escapeHTML(v.name)}</td><td>${escapeHTML(v.symbol)}</td><td class="positive">${signed(v.momentum_places)} Pl.</td></tr>`);
+  rows('leadership',data.leadership.filter(v=>finite(v.momentum_places)),v=>`<tr><td>${escapeHTML(v.name)}</td><td>${escapeHTML(v.symbol)}</td><td class="positive">${signed(v.momentum_places)} Pl.</td></tr>`);
   let activeRange='1Y', resizeTimer;
   const drawCharts=()=>{
     miniChart('breadthChart',n.kma_history?.sma50,n.kma_dates,false,true);

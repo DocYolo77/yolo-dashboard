@@ -1,4 +1,4 @@
-import {installTickerHover} from './ticker-hover-chart.mjs?v=20261129b';
+import {installTickerHover} from './ticker-hover-chart.mjs?v=20261208d';
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>finite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -34,7 +34,7 @@ export function martinCsv(rows,preset){
     ...rows.map(r=>[r.symbol,r.name,r.as_of_date,...keys.map(k=>r[k])])].map(r=>r.map(cell).join(';')).join('\r\n');
 }
 function valueCell(value,type){
-  if(!finite(value))return '—';
+  if(!finite(value))return '';
   if(type==='million')return fmt(value/1e6,1)+' Mio.';
   if(type==='volume')return fmt(value/1e6,2)+' Mio.';
   if(type==='signed')return `<span class="${value<0?'negative':value>0?'positive':''}">${value>0?'+':''}${fmt(value)} %</span>`;
@@ -65,7 +65,7 @@ export function installMartinScreeners({onDate=()=>{}}={}){
     const notes=['Standard-Sortierung: '+(preset==='leader'?'Monatsperformance':'Tagesveränderung')+' · absteigend.'];
     if(preset==='potent')notes.push('Alle Branchen. Die genaue Branchenauswahl der Vorlage ist nicht veröffentlicht.');
     if(data.meta.missing_reference_count)notes.push(`${data.meta.missing_reference_count} Kandidaten ohne aktuelle Marktkapitalisierung ausgeschlossen.`);
-    if(data.meta.unreported_cap_count)notes.push(`${data.meta.unreported_cap_count} Kandidaten ohne von Massive ausgewiesene Marktkapitalisierung ausgeschlossen.`);
+    if(data.meta.unreported_cap_count)notes.push(`${data.meta.unreported_cap_count} Kandidaten ohne ausgewiesene Marktkapitalisierung ausgeschlossen.`);
     $('martinStatus').textContent=notes.join(' ');
     $('martinCopy').disabled=!visible.length;$('martinCsv').disabled=!visible.length;
     $('martinMethod').innerHTML=`<p>${preset==='leader'?'Kurs × Volumen 1W = letzter Schlusskurs × bisheriges Gesamtvolumen der laufenden Kalenderwoche. Monatsperformance = Veränderung gegenüber der Eröffnung des Handelstags an oder vor dem Datum vor 30 Kalendertagen.':'EMA21 und EMA50 werden aus den splitbereinigten Schlusskursen berechnet. Seit Eröffnung = (Schlusskurs / Eröffnung − 1) × 100.'} Volatilität 1W = Mittel der täglichen Spanne (Hoch − Tief) / Tief über die letzten sieben Kalendertage.</p>`;

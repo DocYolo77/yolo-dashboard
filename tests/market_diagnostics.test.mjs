@@ -16,9 +16,9 @@ test('zero, negative and missing measurements remain distinguishable',()=>{
   const d=structuredClone(data.diagnostics);
   d.qqq.return_5_pct=0;d.spy.return_5_pct=-2;d.rsp_vs_spy_1m_pp=null;
   const html=momentumRegimePanels(d);
-  assert.match(html,/0,0 %/);assert.match(html,/-2,0 %/);assert.match(html,/class="metric-value negative"/);assert.match(html,/—/);
+  assert.match(html,/0,0 %/);assert.match(html,/-2,0 %/);assert.match(html,/class="metric-value negative"/);assert.doesNotMatch(html,/RSP vs\. SPY|—/);
   assert.doesNotMatch(html,/NaN|undefined/);
-  assert.match(momentumRegimePanels(null),/Nicht verfügbar/);
+  assert.equal(momentumRegimePanels(null),'');
 });
 
 test('restored score uses the current ETF result and its three actual components',()=>{

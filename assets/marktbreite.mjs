@@ -1,5 +1,6 @@
-import {breadthPanels} from './market-diagnostics.mjs?v=20261129b';
-import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261129b';
+import {breadthPanels} from './market-diagnostics.mjs?v=20261208d';
+import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
+import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 export const breadthSpecs=[
   {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['#ddd','#c9ba59'],dates:'summation_zscore_dates',sigma:true},
   {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['#bbb'],dates:'mco_zscore_dates',sigma:true},
@@ -23,9 +24,9 @@ if(typeof document!=='undefined'){
         const series=spec.keys.map((key,i)=>({name:spec.names[i],values:getValues(key),color:spec.colors?.[i],dashed:spec.id==='averages'&&i%2===1}));
         document.getElementById(spec.id+'Chart').innerHTML=hidden.size===series.length?'<p class="chart-unavailable">Wähle mindestens einen Durchschnitt aus.</p>':historyChart({...spec,series:series.filter((_,i)=>!hidden.has(i)),dates:source[spec.dates],range,label:spec.title,width:document.getElementById(spec.id+'Chart').clientWidth});
         const dates=source[spec.dates]??[],length=Math.min(dates.length,range==='1M'?21:range==='3M'?63:dates.length);
-        document.getElementById(spec.id+'Period').textContent=length?`${dates[dates.length-length]} – ${dates.at(-1)} · ${length} Sitzungen${spec.id==='highlow'?` · ${fmt(n.new_highs,0)} neue Hochs / ${fmt(n.new_lows,0)} neue Tiefs`:''}`:'Historie fehlt';
+        document.getElementById(spec.id+'Period').textContent=length?`${dates[dates.length-length]} – ${dates.at(-1)} · ${length} Sitzungen${spec.id==='highlow'&&finite(n.new_highs)&&finite(n.new_lows)?` · ${fmt(n.new_highs,0)} neue Hochs / ${fmt(n.new_lows,0)} neue Tiefs`:''}`:'Historie fehlt';
 
-        document.getElementById(spec.id+'Legend').innerHTML=series.map((s,i)=>`<button type="button" data-series-index="${i}" aria-pressed="${!hidden.has(i)}" style="--series-color:${s.color??'#aaa'}" class="${hidden.has(i)?'series-muted':''}">${escape(s.name)} <b class="${spec.percent?'':tone(s.values?.at(-1))}">${spec.percent?fmt(s.values?.at(-1))+' %':signed(s.values?.at(-1))}</b></button>`).join('');
+        document.getElementById(spec.id+'Legend').innerHTML=series.map((s,i)=>`<button type="button" data-series-index="${i}" aria-pressed="${!hidden.has(i)}" style="--series-color:${s.color??'#aaa'}" class="${hidden.has(i)?'series-muted':''}">${escape(s.name)} <b class="${spec.percent?'':tone(s.values?.at(-1))}">${optionalNumber(s.values?.at(-1),{sign:!spec.percent,suffix:spec.percent?' %':''})}</b></button>`).join('');
         document.querySelectorAll(`[data-chart="${spec.id}"]`).forEach(b=>{const active=b.dataset.period===range;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
       }
       window.addEventListener('resize',draw);
