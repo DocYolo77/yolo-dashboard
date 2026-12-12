@@ -1729,6 +1729,17 @@
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
+        },
+        "NTCT": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 72,
+          "reason": "NetScout provides network observability, service assurance and cybersecurity/DDoS protection solutions, which is software-based security monitoring, best captured by Cybersecurity given no closer 'network observability' category exists.",
+          "added_at": "2026-12-12",
+          "last_reviewed_at": "2026-12-12",
+          "active_eligible": true,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
         }
       }
     },
@@ -2097,7 +2108,7 @@
           "reason": "Unified AI-based SaaS platform enabling customer-facing teams to manage customer experience across digital channels.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2108,7 +2119,7 @@
           "reason": "Doximity provides an online SaaS platform for physicians and healthcare professionals to collaborate, manage careers, and conduct telehealth.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2438,7 +2449,7 @@
           "reason": "Vertex provides cloud-based and on-premise tax technology software solutions, a SaaS/software business model.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -2493,7 +2504,7 @@
           "reason": "GoDaddy provides an integrated cloud platform (domains, hosting, websites, commerce tools) monetized via subscriptions/recurring services to SMBs, functioning economically as a SaaS/cloud platform business rather than pure IT integration services.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -2727,6 +2738,17 @@
           "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
+        },
+        "SNPS": {
+          "role": "secondary",
+          "assignment_priority": "primary",
+          "confidence": 70,
+          "reason": "Synopsys provides electronic design automation (EDA) software and IP products for chip design - fundamentally a software company serving semiconductor design workflows. Software/SaaS is the best existing broad fit given no dedicated EDA category exists.",
+          "added_at": "2026-12-12",
+          "last_reviewed_at": "2026-12-12",
+          "active_eligible": true,
+          "classification_source": "daily_reconciliation",
+          "classification_version": 1
         }
       }
     },
@@ -2907,7 +2929,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": false
+          "active_eligible": true
         },
         "NNE": {
           "role": "core",
@@ -2992,7 +3014,7 @@
           "classification_source": "manual_migration",
           "classification_version": 1,
           "assignment_priority": "primary",
-          "active_eligible": false
+          "active_eligible": true
         },
         "UEC": {
           "role": "core",
@@ -3545,7 +3567,7 @@
           "reason": "Chime Financial is a fintech providing digital banking services via technology platform in partnership with banks.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -3633,7 +3655,7 @@
           "reason": "Paymentus provides SaaS-based electronic bill payment and customer communication platform, a payments fintech model.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -3930,7 +3952,7 @@
           "reason": "FIS provides core processing, payments, and financial technology services to banks and investment firms, a classic fintech/financial infrastructure business.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6321,7 +6343,7 @@
           "reason": "Kinross Gold is a gold producer with mines in the Americas and West Africa, directly fitting precious metals mining.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -6343,7 +6365,7 @@
           "reason": "Pan American Silver is a major silver and gold mining company operating multiple mines, directly fitting the precious metals mining narrative.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -6408,7 +6430,7 @@
           "reason": "Supplies engineered HVAC products as its largest segment, along with detection/measurement technologies and power equipment.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7117,7 +7139,7 @@
           "reason": "Versigent designs and manufactures electrical architecture components (signal, power, data distribution) for automotive, commercial vehicle, agriculture and energy storage sectors, fitting components supplier narrative.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7478,7 +7500,7 @@
           "reason": "United Airlines is a major scheduled passenger airline operating hub-and-spoke network - direct match to airlines narrative.",
           "added_at": "2026-10-21",
           "last_reviewed_at": "2026-10-21",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7489,7 +7511,7 @@
           "reason": "American Airlines is a major scheduled passenger/cargo airline operator.",
           "added_at": "2026-10-22",
           "last_reviewed_at": "2026-10-22",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -7565,7 +7587,7 @@
           "reason": "Designs and manufactures engineered products for oil and gas wellhead and production applications.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7686,7 +7708,7 @@
           "reason": "Provides marine vessel support services to offshore oil, gas and windfarm energy industry.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7719,7 +7741,7 @@
           "reason": "Weatherford International provides oilfield services and equipment to oil and gas operators globally.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -7774,7 +7796,7 @@
           "reason": "Helmerich & Payne provides contract drilling services and technology to oil and gas E&P companies, fitting oilfield services/equipment narrative.",
           "added_at": "2026-08-14",
           "last_reviewed_at": "2026-08-14",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8036,7 +8058,7 @@
           "reason": "Seneca Foods packages fruits and vegetables and has significant farming/agricultural operations plus packaging (cans). Agriculture/Agribusiness fits well as a food processor with farming operations; closest existing category despite being more of packaged food company.",
           "added_at": "2026-08-15",
           "last_reviewed_at": "2026-08-15",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8069,7 +8091,7 @@
           "reason": "CVR Partners manufactures nitrogen fertilizer products (UAN, ammonia) sold primarily to agricultural customers, directly supporting crop production inputs. This is fundamentally an agricultural inputs/agribusiness economic activity -- fertilizer manufacturing is a core upstream component of the agribusiness value chain, and the SIC code (Agricultural Chemicals) confirms this classification. While a dedicated 'fertilizer manufacturing' narrative would be more precise, Agriculture/Agribusiness is the best existing fit given its direct economic tie to farming/crop production inputs and agricultural commodity end markets.",
           "added_at": "2026-11-27",
           "last_reviewed_at": "2026-11-27",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -8156,7 +8178,7 @@
           "reason": "Fluor is a global engineering, procurement, and construction (EPC) services firm serving energy, mining, and infrastructure markets, matching this narrative directly.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -8321,7 +8343,7 @@
           "reason": "KBR provides engineering, procurement, construction, and technical/mission solutions services, fitting the construction/engineering services narrative.",
           "added_at": "2026-11-17",
           "last_reviewed_at": "2026-11-17",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8737,7 +8759,7 @@
           "reason": "Gates Industrial manufactures application-specific fluid power and power transmission engineered components for diverse industrial end markets, fitting general industrial machinery/components.",
           "added_at": "2026-11-20",
           "last_reviewed_at": "2026-11-20",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -8963,7 +8985,7 @@
           "reason": "Core Natural Resources produces and exports metallurgical and thermal coal via mining operations.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -8984,7 +9006,7 @@
           "reason": "Provides independent tax, valuation, and financial advisory services; not IT/consulting but professional financial services, no existing catalog match.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -9192,7 +9214,7 @@
           "reason": "Wolverine World Wide designs, manufactures and distributes branded footwear, apparel and accessories - fits apparel/branded consumer goods retail category.",
           "added_at": "2026-08-13",
           "last_reviewed_at": "2026-08-13",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -9751,7 +9773,7 @@
           "reason": "QuinStreet delivers performance marketing/lead generation for financial services and home services industries, closely aligned with digital advertising/marketplace model.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -9969,7 +9991,7 @@
           "reason": "XPO is a pure-play asset-based less-than-truckload (LTL) carrier with European truckload/LTL operations, directly matching trucking/freight logistics.",
           "added_at": "2026-11-06",
           "last_reviewed_at": "2026-11-06",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10056,7 +10078,7 @@
           "reason": "Hamilton Lane is a private markets investment firm managing capital for institutional and private wealth investors - direct match to Alternative Asset Management narrative.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -10776,7 +10798,7 @@
           "reason": "Walker & Dunlop originates, sells and services multifamily/commercial real estate loans through Fannie Mae, Freddie Mac, Ginnie Mae programs. This is a specialty commercial real estate finance/mortgage banking business. No catalog entry precisely covers commercial mortgage banking, but Banking/Financial Services is the closest broad economic fit given its role as a financial intermediary originating and servicing loans.",
           "added_at": "2026-08-15",
           "last_reviewed_at": "2026-08-15",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -10864,7 +10886,7 @@
           "reason": "Jefferies is a full-service investment banking and capital markets firm providing institutional trading, investment banking, and related financial services.",
           "added_at": "2026-11-20",
           "last_reviewed_at": "2026-11-20",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -11182,7 +11204,7 @@
           "reason": "Core & Main distributes water, wastewater, storm drainage and fire protection products to contractors and municipalities, matching building products/materials distribution model.",
           "added_at": "2026-12-10",
           "last_reviewed_at": "2026-12-10",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -12021,7 +12043,7 @@
           "reason": "Cheesecake Factory is an upscale casual dining restaurant operator; closest fit is the restaurant chains narrative despite being casual dining rather than fast-casual.",
           "added_at": "2026-11-05",
           "last_reviewed_at": "2026-11-05",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12229,7 +12251,7 @@
           "reason": "Provider of specialty catalysts and materials supporting cleaner energy, fuel efficiency and emissions reduction.",
           "added_at": "2026-11-26",
           "last_reviewed_at": "2026-11-26",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }
@@ -12305,7 +12327,7 @@
           "reason": "Venture Global operates LNG production/export facilities, converting natural gas into liquefied form for global energy supply. This is fundamentally an energy production/commodity export business. No existing narrative precisely covers LNG export, but Power Generation/Utilities and natural gas distribution economics are closest given SIC code 4924. Given the vertically integrated producer/supplier model, I classify as an LNG-focused variant of energy production.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -12557,7 +12579,7 @@
           "reason": "Millicom provides wireless and fixed-line telecom services across Latin American markets, combining mobile and broadband/cable offerings, fitting closely with telecom/cable broadband services narrative.",
           "added_at": "2026-10-22",
           "last_reviewed_at": "2026-10-22",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -12568,7 +12590,7 @@
           "reason": "Liberty Latin America provides video, broadband, telephony and mobile services to residential and business customers across multiple Latin American/Caribbean markets via cable and wireless infrastructure.",
           "added_at": "2026-11-10",
           "last_reviewed_at": "2026-11-10",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -13088,7 +13110,7 @@
           "reason": "MakeMyTrip is an online travel company providing booking solutions for air tickets, hotels, and packages, a distinct business model not present in the existing catalog.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "cleanup_reclassification",
           "classification_version": 1
         },
@@ -13477,7 +13499,7 @@
           "reason": "Manufactures corrugated and consumer packaging products (paperboard boxes/cartons), not a metal packaging company.",
           "added_at": "2026-08-12",
           "last_reviewed_at": "2026-08-12",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "full_universe_run",
           "classification_version": 1
         },
@@ -14071,7 +14093,7 @@
           "reason": "Coca-Cola Consolidated is a bottler/distributor of Coca-Cola branded beverages, a distinct business model from generic branded CPG/nutrition companies; best captured by a dedicated beverage bottling narrative since no exact match exists in catalog.",
           "added_at": "2026-08-15",
           "last_reviewed_at": "2026-08-15",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14446,7 +14468,7 @@
           "reason": "SM Energy is an independent E&P company focused on oil, gas and NGL extraction, a distinct upstream business from oilfield services/equipment providers.",
           "added_at": "2026-08-17",
           "last_reviewed_at": "2026-08-17",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -14782,7 +14804,7 @@
           "reason": "FICO is best known for its analytics-driven credit scoring software/platform business, a distinct niche within software/analytics.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": false,
+          "active_eligible": true,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -15123,7 +15145,7 @@
           "reason": "Hesai develops LiDAR solutions for autonomous vehicles and robotics applications, a distinct sensing hardware category.",
           "added_at": "2026-08-18",
           "last_reviewed_at": "2026-08-18",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -16158,7 +16180,7 @@
           "reason": "Interactive Brokers is a large automated retail and institutional brokerage providing electronic trading services - direct, strong match to Online Brokerage / Trading Platform narrative.",
           "added_at": "2026-11-10",
           "last_reviewed_at": "2026-11-10",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         },
@@ -16496,7 +16518,7 @@
           "reason": "YETI designs, markets and distributes premium branded outdoor/recreation products including coolers, drinkware and accessories sold through retail and direct-to-consumer channels - an exact match to the Outdoor Recreation Products Manufacturing narrative.",
           "added_at": "2026-11-25",
           "last_reviewed_at": "2026-11-25",
-          "active_eligible": true,
+          "active_eligible": false,
           "classification_source": "daily_reconciliation",
           "classification_version": 1
         }

@@ -1,24 +1,22 @@
 {
-  "as_of_date": "2026-12-10",
-  "eligible_count": 716,
-  "classified_eligible_count": 662,
-  "coverage_pct": 92.5,
+  "as_of_date": "2026-12-12",
+  "eligible_count": 736,
+  "classified_eligible_count": 678,
+  "coverage_pct": 92.1,
   "entered": [
     "BHF",
     "BIP",
-    "BRC",
-    "BRSL",
+    "BITB",
     "BZ",
     "CBRL",
+    "CENT",
     "CENTA",
     "CHA",
     "CLBT",
     "CLVT",
-    "CNM",
     "CODI",
     "CRCT",
     "CRSR",
-    "CRTO",
     "CXT",
     "DASH",
     "DKS",
@@ -28,6 +26,7 @@
     "FRHC",
     "GBTC",
     "GLXY",
+    "GME",
     "GOLD",
     "GPGI",
     "HBNB",
@@ -47,195 +46,89 @@
     "NOVT",
     "NTCT",
     "NVT",
-    "OCTV",
+    "ODC",
     "P",
     "PLBL",
     "PLPC",
-    "PUBM",
     "RAL",
     "RHI",
     "RHLD",
+    "SBSW",
+    "SGI",
     "SIG",
     "SLVM",
+    "SNPS",
     "SONO",
     "SPB",
     "STC",
     "STGW",
     "SWIM",
-    "UNFI",
     "VIRT"
   ],
   "reentered": [
-    "ACN",
-    "AMBQ",
-    "AMPX",
-    "ASO",
-    "AVEX",
-    "CHWY",
-    "CRM",
-    "DOCU",
-    "ELE",
-    "EVER",
-    "FFIV",
-    "FIS",
-    "FISV",
-    "IAUX",
-    "NCNO",
-    "OC",
-    "TPB",
-    "TPG",
-    "TRNS",
-    "WDAY",
-    "WLY",
-    "WRD"
-  ],
-  "exited": [
-    "AAMI",
-    "AAUC",
-    "ACIW",
-    "AFYA",
-    "AGYS",
-    "AHG",
-    "AI",
-    "AIR",
-    "ALB",
-    "AROC",
-    "ARW",
-    "AS",
-    "AVT",
-    "BAP",
-    "BKE",
-    "BMI",
-    "BWXT",
-    "CALM",
-    "CALY",
+    "AAL",
     "CCJ",
-    "CCS",
-    "CECO",
-    "CGAU",
-    "CGNX",
     "CHYM",
-    "CIG.C",
     "CNR",
     "COKE",
-    "CRGY",
-    "CRI",
-    "CRL",
-    "CVSA",
-    "CWEN",
-    "CWK",
-    "DBX",
-    "DCO",
-    "DFH",
-    "DHT",
-    "DJT",
-    "DLO",
-    "DXPE",
-    "ECO",
-    "ECPG",
+    "CXM",
     "ECVT",
-    "EE",
-    "ENVA",
-    "ESI",
-    "EXPE",
-    "FCX",
     "FICO",
-    "FLO",
     "FLR",
-    "FTDR",
-    "GLIBA",
-    "GPI",
-    "GRAB",
-    "GT",
+    "GDDY",
     "GTES",
-    "GVA",
-    "HLIO",
     "HLNE",
     "HP",
-    "ICLR",
-    "JCAP",
+    "INVX",
     "JEF",
-    "JHX",
     "KGC",
-    "KMT",
-    "KTB",
-    "KYIV",
-    "LCID",
-    "LFUS",
-    "LGIH",
-    "LIND",
-    "LOPE",
-    "LPG",
-    "MAT",
     "MMYT",
-    "MOG.A",
-    "NAT",
-    "NGVT",
-    "NOK",
-    "ONON",
-    "OPEN",
     "PAAS",
-    "PAYC",
-    "PENN",
-    "PLUS",
-    "PPC",
-    "PRG",
-    "SBH",
-    "SCCO",
-    "SDRL",
-    "SFM",
-    "SLDE",
-    "SOLS",
+    "PAY",
     "SPXC",
-    "STAA",
-    "STRA",
-    "TALO",
-    "TDS",
+    "SW",
     "TDW",
-    "TILE",
-    "TREX",
-    "TTAM",
+    "UAL",
     "UAN",
-    "UNF",
-    "VAC",
-    "VAL",
-    "VCTR",
     "VERX",
     "VGNT",
-    "VIK",
-    "VIST",
     "VST",
-    "VTOL",
-    "VVV",
-    "VVX",
-    "WAY",
     "WD",
-    "WEN",
     "WFRD",
-    "WHD",
-    "WK",
-    "WMS",
-    "WWD",
-    "XPEL",
-    "XPO",
-    "XZO"
+    "XPO"
+  ],
+  "exited": [
+    "ANDG",
+    "CAKE",
+    "CNM",
+    "DOCS",
+    "FIS",
+    "HSAI",
+    "IBKR",
+    "KBR",
+    "LILAK",
+    "QNST",
+    "SENEA",
+    "SM",
+    "TIGO",
+    "VG",
+    "WWW",
+    "YETI"
   ],
   "newly_classified": [
     "BHF",
     "BIP",
-    "BRC",
-    "BRSL",
+    "BITB",
     "BZ",
     "CBRL",
+    "CENT",
     "CENTA",
     "CHA",
     "CLBT",
     "CLVT",
-    "CNM",
     "CODI",
     "CRCT",
     "CRSR",
-    "CRTO",
     "CXT",
     "DASH",
     "DKS",
@@ -245,6 +138,7 @@
     "FRHC",
     "GBTC",
     "GLXY",
+    "GME",
     "GOLD",
     "GPGI",
     "HBNB",
@@ -264,22 +158,23 @@
     "NOVT",
     "NTCT",
     "NVT",
-    "OCTV",
+    "ODC",
     "P",
     "PLBL",
     "PLPC",
-    "PUBM",
     "RAL",
     "RHI",
     "RHLD",
+    "SBSW",
+    "SGI",
     "SIG",
     "SLVM",
+    "SNPS",
     "SONO",
     "SPB",
     "STC",
     "STGW",
     "SWIM",
-    "UNFI",
     "VIRT"
   ],
   "new_narratives_created": [],
@@ -289,159 +184,11 @@
       "reason": "low_confidence_primary"
     },
     {
-      "ticker": "BIP",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "BRSL",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "BZ",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CBRL",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CENTA",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CHA",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CLBT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CLVT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CODI",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CRCT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CRSR",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "CXT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "DASH",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "DKS",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "ECHO",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "ENR",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "FIVE",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "FRHC",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "GBTC",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "GLXY",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "GOLD",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "GPGI",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "HBNB",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "HLMN",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "IEP",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "KC",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "LOMA",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "LQDT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "MAAS",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "MANU",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "MPT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "MRX",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NABL",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NCLH",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NIQ",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NN",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NOVT",
-      "reason": "low_confidence_primary"
-    },
-    {
-      "ticker": "NTCT",
-      "reason": "low_confidence_primary"
-    },
-    {
       "ticker": "NVT",
+      "reason": "low_confidence_primary"
+    },
+    {
+      "ticker": "ODC",
       "reason": "low_confidence_primary"
     },
     {
@@ -466,6 +213,14 @@
     },
     {
       "ticker": "RHLD",
+      "reason": "low_confidence_primary"
+    },
+    {
+      "ticker": "SBSW",
+      "reason": "low_confidence_primary"
+    },
+    {
+      "ticker": "SGI",
       "reason": "low_confidence_primary"
     },
     {
@@ -501,13 +256,10 @@
       "reason": "low_confidence_primary"
     }
   ],
-  "classification_errors": [
-    "Batch 1 (BHF..NN): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array",
-    "Retry-Runde 2 Batch (BHF..NVT): LLM-Aufruf endgueltig fehlgeschlagen: Tool-Antwort enthält kein 'classifications'-Array"
-  ],
-  "eligible_with_active_narrative": 515,
+  "classification_errors": [],
+  "eligible_with_active_narrative": 535,
   "eligible_without_active_narrative": 201,
-  "active_narrative_coverage_pct": 71.9,
-  "active_narrative_count": 43,
-  "undersized_narrative_count": 120
+  "active_narrative_coverage_pct": 72.7,
+  "active_narrative_count": 44,
+  "undersized_narrative_count": 119
 }
