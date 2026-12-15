@@ -114,3 +114,22 @@ test('table selection brings a single point forward and can be cleared',()=>{
   map.select(groups[1].id,false);
   assert.doesNotMatch(root.innerHTML,/map-point \w+ selected/);
 });
+
+test('five winners and five losers are independent and ordered',()=>{
+  const points=[1,2,3,4,5,6,-1,-2,-3,-4,-5,-6,0,null].map((momentum,i)=>({
+    ...mapPoints(data,groups)[0],id:String(i),momentum
+  }));
+  assert.deepEqual([...mapMarkup(points).matchAll(/data-mover="(\d+)"/g)].map(m=>points[m[1]].momentum),[6,5,4,3,2,-6,-5,-4,-3,-2]);
+});
+test('hide all, enable one group, then restore all',()=>{
+  const handlers={},root={addEventListener(k,v){handlers[k]=v;}};
+  const click=key=>handlers.click({target:{closest:()=>({dataset:{[key]:''}})}});
+  const map=installMomentumMap(root,data,()=>{});
+  map.update(data.groups,data.groups);
+  click('hideAll');
+  assert.doesNotMatch(root.innerHTML,/data-map-id=|data-mover=/);
+  map.toggle(groups[0].id);
+  assert.equal(root.innerHTML.match(/data-map-id=/g).length,1);
+  click('restoreAll');
+  assert.equal(root.innerHTML.match(/data-map-id=/g).length,91);
+});

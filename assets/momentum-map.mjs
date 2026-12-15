@@ -33,13 +33,18 @@ export function biggestMoves(points){
 }
 
 function updates(points,active,hidden){
-  const moves=biggestMoves(points);
+  const ranking=(title,sign)=>{
+    const moves=biggestMoves(points.filter(p=>sign*p.momentum>0));
+    const items=moves.map(p=>`<button data-mover="${escape(p.id)}" aria-pressed="${p===active}"><span>${escape(p.name)}</span><strong style="color:var(--${sign>0?'green':'red'})">${signed(p.momentum,' Pl.')}</strong></button>`).join('');
+    return `<section><h4>${title}</h4>${items||'<small>Keine Treffer in dieser Auswahl.</small>'}</section>`;
+  };
   return `<div class="map-actions">
+    <button type="button" data-hide-all>Alle ausblenden</button>
+    <button type="button" data-restore-all>Alle einblenden</button>
     ${active?`<button data-reset-map>Markierung aufheben</button><button data-hide-map="${escape(active.id)}">${escape(active.symbol)} ausblenden</button>`:''}
-    ${hidden.map(p=>`<button data-restore-map="${escape(p.id)}">+ ${escape(p.symbol)} einblenden</button>`).join('')}
-    ${hidden.length>1?'<button data-restore-all>Alle einblenden</button>':''}
-  </div><section class="map-updates"><h3>Update · Größte RS-Rangänderungen <small>5 Handelstage</small></h3>
-  <div>${moves.map(p=>`<button data-mover="${escape(p.id)}" aria-pressed="${p===active}"><span>${escape(p.name)}</span><strong style="color:var(--${p.momentum>0?'green':'red'})">${signed(p.momentum,' Pl.')}</strong></button>`).join('')||'Keine Rangänderungen in dieser Auswahl.'}</div></section>`;
+    ${hidden.length<=3?hidden.map(p=>`<button data-restore-map="${escape(p.id)}">+ ${escape(p.symbol)} einblenden</button>`).join(''):`<span>${hidden.length} ausgeblendet · Auswahl in der Tabelle ändern</span>`}
+  </div><section class="map-updates"><h3>Update · RS-Rangänderungen <small>5 Handelstage</small></h3>
+  <div>${ranking('Top 5 Aufsteiger',1)}${ranking('Top 5 Absteiger',-1)}</div></section>`;
 }
 
 export function mapMarkup(points,domainPoints=points,filter='all',selected=null,showTrails=true,hidden=[]){
@@ -112,7 +117,8 @@ export function installMomentumMap(root,data,onSelect,onHidden=()=>{}){
       if(control.mover)return select(control.mover);
       if(control.hideMap){excluded.add(control.hideMap);return render();}
       if(control.restoreMap){excluded.delete(control.restoreMap);return render();}
-      if('restoreAll' in control){excluded.clear();return render();}
+      if('hideAll' in control){data.groups.forEach(g=>excluded.add(g.id));return render();}
+      if('restoreAll' in control){excluded.clear();filter='all';return render();}
       if('resetMap' in control){selected=null;return render();}
     }
     const button=event.target.closest('[data-map-filter]');
