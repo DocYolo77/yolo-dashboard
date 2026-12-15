@@ -15,3 +15,18 @@
 .map-trail-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:6px 0;color:#aaa;font-size:11px;cursor:pointer;white-space:nowrap}.map-trail-toggle input{accent-color:#e2ce4a;width:13px;height:13px}.map-trail{opacity:0;pointer-events:none;color:#8f8f8f;transition:opacity .15s}.map-trail.featured{opacity:.55}.map-point:hover .map-trail,.map-point:focus .map-trail,.map-point.selected .map-trail{opacity:1}.map-point.rising .map-trail{color:var(--green,#63c68c)}.map-point.falling .map-trail{color:var(--red,#e37575)}.map-trail line{stroke:currentColor;stroke-width:1.6}.map-trail-origin{fill:none;stroke:currentColor;stroke-width:1.5}.map-arrow-head{fill:#8f8f8f}.map-arrow-head.rising{fill:var(--green,#63c68c)}.map-arrow-head.falling{fill:var(--red,#e37575)}@media(prefers-reduced-motion:reduce){.map-trail{transition:none}}@media(max-width:600px){.map-trail-toggle{margin-left:0}}
 
 .market-tables:empty,.detail-grid:empty{display:none}
+.momentum-map-svg:has(.map-point.selected) .map-point:not(.selected){opacity:.14}
+.momentum-map-svg .map-point.selected .map-dot{fill:#ffdf36;stroke:#fff1a1;stroke-width:2;r:8px;filter:drop-shadow(0 0 6px #ffdc2bbf)}
+.map-actions,.map-updates>div{display:flex;flex-wrap:wrap;gap:8px}
+.map-actions{min-height:32px;margin-top:8px}
+.map-actions button,.map-updates button,.map-row-hide{background:#181818;border:1px solid #383838;border-radius:5px;color:#ddd;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}
+.map-actions button:hover,.map-updates button:hover,.map-row-hide:hover{border-color:#aaa}
+.map-updates{border-top:1px solid #343434;margin-top:12px;padding-top:14px}
+.map-updates h3{font-size:14px;margin:0 0 12px}
+.map-updates small{color:#aaa;font-weight:400;margin-left:8px}
+.map-updates button{flex:1 1 155px;text-align:left;display:grid;gap:8px;padding:12px}
+.map-updates button[aria-pressed=true]{border-color:#ffdf36}
+.map-updates strong{font-size:15px}
+.map-row-hide{padding:1px 5px;margin-right:6px;color:#999}
+@media(prefers-reduced-motion:no-preference){.map-point.selected .map-dot{animation:map-glow .45s ease-out}}
+@keyframes map-glow{from{stroke-width:7;stroke:#ffdf36}to{stroke-width:2}}

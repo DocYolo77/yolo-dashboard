@@ -99,3 +99,18 @@ test('arrows can be hidden without moving axes, and at most six movements are fe
   assert.deepEqual(zero(all),zero(mapMarkup(points,points,'rising')));
   assert.ok(!all.includes('NaN'));assert.ok(!all.includes('undefined'));
 });
+import {biggestMoves,installMomentumMap} from '../assets/momentum-map.mjs';
+test('largest absolute moves omit flat and unavailable ranks',()=>{
+  assert.deepEqual(biggestMoves([null,0,1,-9,4,-3,8,2].map(momentum=>({momentum}))).map(p=>p.momentum),[-9,8,4,-3,2]);
+});
+test('table selection brings a single point forward and can be cleared',()=>{
+  const root={addEventListener(){}},map=installMomentumMap(root,data,()=>{});
+  map.update(groups,groups);
+  for(const g of groups.slice(0,2)){
+    map.select(g.id,true);
+    assert.equal(root.innerHTML.match(/map-point \w+ selected/g).length,1);
+    assert.equal([...root.innerHTML.matchAll(/data-map-id="([^"]+)"/g)].at(-1)[1],g.id);
+  }
+  map.select(groups[1].id,false);
+  assert.doesNotMatch(root.innerHTML,/map-point \w+ selected/);
+});
