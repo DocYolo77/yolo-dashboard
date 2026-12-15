@@ -45,3 +45,15 @@ class MarketDiagnosticTests(unittest.TestCase):
         self.assertFalse(d['meta']['predictive_validity_established'])
         self.assertEqual(d['sectors']['total'],11)
         self.assertIn(d['momentum']['status'],('collecting_history','ready','no_hits','incomplete_prices'))
+
+    def test_all_products_once_with_historical_coverage(self):
+        from scripts.market_diagnostics import etf_breadth
+        groups=[dict(primary='A',comparisons=['B']),dict(primary='C',comparisons=['A'])]
+        def chart(symbol):
+            return dict(symbol=symbol,as_of_date='2',bars=[
+                dict(date='1',c=2,sma50=None if symbol=='B' else 1),
+                dict(date='2',c=2,sma50=1 if symbol=='B' else 2)])
+        result=etf_breadth(groups,chart,['1','2'],'2')
+        self.assertEqual(result['symbols'],['A','B','C'])
+        self.assertEqual(result['eligible_history'],[2,3])
+        self.assertEqual(result['history'],[100,33.33])

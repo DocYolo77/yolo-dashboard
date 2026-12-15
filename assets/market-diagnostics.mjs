@@ -43,7 +43,7 @@ export function momentumRegimePanels(d){
     card('RSP vs. SPY · 1M',change(d.rsp_vs_spy_1m_pp),'',d.rsp_vs_spy_1m_pp)+
     card('Nasdaq 100 · über SMA50',percent(b.sma50_pct),changes([['5T',b.delta_5_pp],['20T',b.delta_20_pp]]))+
     card('Nasdaq 100 · über SMA200',percent(b.sma200_pct),changes([['20T',b.sma200_delta_20_pp]]))+
-    card('US-Sektoren · über SMA50',percent(s.above_sma50_pct),changes([['5T',s.delta_5_pp],['20T',s.delta_20_pp]]));
+    card('Alle ETFs · über SMA50',percent(s.above_sma50_pct),changes([['5T',s.delta_5_pp],['20T',s.delta_20_pp]]));
 }
 
 export function breadthPanels(d){
@@ -51,5 +51,5 @@ export function breadthPanels(d){
   const b=d.nasdaq_participation??{};
   return card('Nasdaq 100 · über SMA50',percent(b.sma50_pct),changes([['5T',b.delta_5_pp],['20T',b.delta_20_pp]]))+
     card('Nasdaq 100 · über SMA200',percent(b.sma200_pct),changes([['20T',b.sma200_delta_20_pp]]))+
-    card('US-Sektoren · über SMA50',percent(d.sectors?.above_sma50_pct));
+    card('Alle ETFs · über SMA50',percent(d.sectors?.above_sma50_pct));
 }

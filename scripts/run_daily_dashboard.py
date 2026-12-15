@@ -16,6 +16,7 @@ import shutil
 import sqlite3
 from uuid import uuid4
 
+from scripts.market_diagnostics import CONFIG as DIAGNOSTIC_CONFIG
 from scripts import build_eod_snapshot as eod
 from scripts.run_nightly_screeners import run as run_screeners
 from scripts.build_fixed_screeners import read, write_output
@@ -140,6 +141,7 @@ def run(store, now=None, force=False):
             manifest=read(store/'latest.json')
             if (not force and current and current['as_of_date']==target and current['eod_version']==manifest['version']
                     and current.get('regime_methodology_id')==read(REGIME_CONFIG)['methodology_id']
+                    and current.get('diagnostic_methodology_id')==read(DIAGNOSTIC_CONFIG)['methodology_id']
                     and current.get('martin_methodology_id')==MARTIN_METHOD):
                 previous=(store/current['directory']).resolve()
                 if previous.parent!=release_root:raise ValueError('Invalid daily export pointer')
@@ -157,7 +159,7 @@ def run(store, now=None, force=False):
                 run_martin(store,data/'martin_screeners.json',client=client)
                 write_output(data/'market_overview.json',build_overview(data,store))
                 audit=validate_exports(data,target)
-                receipt={**audit,'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),
+                receipt={**audit,'diagnostic_methodology_id':read(DIAGNOSTIC_CONFIG)['methodology_id'],'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),
                          'status':'validated','deployment_performed':False}
                 write_output(stage/'receipt.json',receipt)
                 destination=release_root/(target+'-'+uuid4().hex)

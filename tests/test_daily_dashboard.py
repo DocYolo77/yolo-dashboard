@@ -154,6 +154,7 @@ class DailyRunTests(unittest.TestCase):
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],
                               'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id'],
+                              'diagnostic_methodology_id':read(daily.DIAGNOSTIC_CONFIG)['methodology_id'],
                               'directory':'daily-releases/previous','files':{'data.json':'expected'}})
         before=pointer.read_bytes()
         with patch.object(daily,'validate_exports',return_value={'files':{'data.json':'changed'}}), \

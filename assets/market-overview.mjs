@@ -81,7 +81,7 @@ export function renderOverview(data) {
   colored('breadthScore',pct(part?.sma50_pct),'');
   details('breadthDetails',[['Über SMA200',pct(part?.sma200_pct)],['5T',signed(part?.delta_5_pp)+' PP',deltaTone(part?.delta_5_pp)],['20T',signed(part?.delta_20_pp)+' PP',deltaTone(part?.delta_20_pp)]]);
   colored('sectorScore',pct(diagnostic?.sectors.above_sma50_pct),'');
-  details('sectorDetails',[['Sektoren',String(diagnostic?.sectors.total??'—')],['5T',signed(diagnostic?.sectors.delta_5_pp)+' PP',deltaTone(diagnostic?.sectors.delta_5_pp)],['20T',signed(diagnostic?.sectors.delta_20_pp)+' PP',deltaTone(diagnostic?.sectors.delta_20_pp)]]);
+  details('sectorDetails',[['ETFs mit SMA50',String(diagnostic?.sectors.eligible_history?.at(-1)??diagnostic?.sectors.total??'—')],['5T',signed(diagnostic?.sectors.delta_5_pp)+' PP',deltaTone(diagnostic?.sectors.delta_5_pp)],['20T',signed(diagnostic?.sectors.delta_20_pp)+' PP',deltaTone(diagnostic?.sectors.delta_20_pp)]]);
   text('qqqQuote',finite(data.benchmarks?.QQQ?.c)?`QQQ ${format(data.benchmarks.QQQ.c,2)}`:'');
   const structure=[['Über EMA10 · Nasdaq 100',pct(n.kma_now?.ema10)],['Über EMA21 · Nasdaq 100',pct(n.kma_now?.ema21)],['Über SMA50 · Nasdaq 100',pct(n.kma_now?.sma50)],['Über SMA200 · Nasdaq 100',pct(n.kma_now?.sma200)],['McClellan · Nasdaq 100',signed(n.mco)],['High/Low · Nasdaq 100',signed(n.hl_osc)]];
   $('structure').innerHTML=structure.filter(([,v])=>!v.includes('—')).map(([k,v])=>`<div class="structure-row"><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`).join('')+'<a class="detail-link" href="marktbreite.html">Alle Marktbreite-Indikatoren →</a>';

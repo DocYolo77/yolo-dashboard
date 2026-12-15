@@ -1,11 +1,11 @@
-import {breadthPanels} from './market-diagnostics.mjs?v=20261208d';
+import {breadthPanels} from './market-diagnostics.mjs?v=20261215d';
 import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 export const breadthSpecs=[
   {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['#ddd','#c9ba59'],dates:'summation_zscore_dates',sigma:true},
   {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['#bbb'],dates:'mco_zscore_dates',sigma:true},
   {id:'averages',title:'Aktien über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'kma_dates'},
-  {id:'sectors',title:'US-Sektoren · ETFs über SMA50',keys:['sector_history'],names:['11 US-Sektor-ETFs'],colors:['#ddd'],percent:true,dates:'sector_dates'},
+  {id:'sectors',title:'ETF-Marktbreite · über SMA50',keys:['sector_history'],names:['Alle ETFs mit SMA50'],colors:['#ddd'],percent:true,dates:'sector_dates'},
   {id:'highlow',title:'High/Low Oscillator',keys:['hl_history'],names:['Neue Hochs minus neue Tiefs'],dates:'hl_dates',histogram:true},
 ];
 if(typeof document!=='undefined'){

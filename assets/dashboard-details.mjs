@@ -1,4 +1,4 @@
-import {momentumRegimePanels,regimeScore} from './market-diagnostics.mjs?v=20261208d';
+import {momentumRegimePanels,regimeScore} from './market-diagnostics.mjs?v=20261215d';
 import {installEtfMonitor} from './etf-monitor.mjs?v=20261215c';
 import {loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {calculatePosition} from './trade-calculator.mjs?v=20261208d';

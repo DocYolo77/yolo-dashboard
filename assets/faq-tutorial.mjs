@@ -48,7 +48,7 @@ export const sections = [
       ],
       [
         "Verschiedene Universen",
-        "Nasdaq-Breite zählt historische Nasdaq-100-Mitglieder; Sektorbreite zählt die 11 US-Sektor-ETFs. Themen-RS vergleicht konfigurierte Themen-ETFs. Der Aktien-Screener verwendet aktive US-gelistete Stammaktien und ADRs mit gültigen Kursen. Das sind bewusst unterschiedliche Grundgesamtheiten.",
+        "Nasdaq-Breite zählt historische Nasdaq-100-Mitglieder; ETF-Breite zählt alle 100 ETFs mit ausreichender Historie. Themen-RS vergleicht konfigurierte Themen-ETFs. Der Aktien-Screener verwendet aktive US-gelistete Stammaktien und ADRs mit gültigen Kursen. Das sind bewusst unterschiedliche Grundgesamtheiten.",
         "Der Themenvergleich bewertet jeden primären ETF einmal. Die Anzahl seiner Fondspositionen verändert die Anzahl seiner Stimmen nicht."
       ],
       [
@@ -88,7 +88,7 @@ export const sections = [
   {
     "id": "regime",
     "title": "4 · Momentum Regime",
-    "intro": "Renditen der Markt-ETFs, Beteiligung der Nasdaq-Aktien und Sektoren sowie Abstände zu gleitenden Durchschnitten.",
+    "intro": "Renditen der Markt-ETFs, Beteiligung der Nasdaq-Aktien und ETFs sowie Abstände zu gleitenden Durchschnitten.",
     "items": [
       [
         "Regime-Score: 40 % Breadth, 30 % Momentum, 30 % Narratives",
@@ -116,9 +116,9 @@ export const sections = [
         "Ein Anstieg von 30 % auf 40 % sind +10 Prozentpunkte. Diese Zahl beschreibt eine Änderung der Beteiligung, keine Kursrendite."
       ],
       [
-        "US-Sektoren über SMA50",
-        "Anteil der elf US-Sektor-ETFs, die über ihrer SMA50 liegen. Jeder Sektor-ETF hat eine Stimme. Die Änderungen werden über fünf und zwanzig Sitzungen angezeigt.",
-        "Acht von elf Sektor-ETFs über SMA50 ergeben 72,7 %. Die Nasdaq-Mitglieder werden daneben als eigener Kreis ausgewiesen."
+        "Alle ETFs über SMA50",
+        "Alle 100 ETFs zählen gleich, einschließlich der Vergleichsprodukte. Die Veränderung über 5 und 20 Handelstage wird in Prozentpunkten angegeben.",
+        "Liegen 60 von 100 ETFs über ihrem SMA50, beträgt die ETF-Marktbreite 60 %. Die Nasdaq-100-Aktien werden separat gemessen."
       ],
       [
         "RSP vs. SPY · 1M",
@@ -173,9 +173,9 @@ export const sections = [
         "12 Hochs und 30 Tiefs ergeben −18. Diese Anzeige verwendet weder 52-Wochen-Hochs noch Intraday-Extrema. Das H/L-Verhältnis im Überblick ist Hochs / Tiefs; bei null Tiefs ist die Division nicht definiert und erscheint als —."
       ],
       [
-        "US-Sektoren über SMA50",
-        "Hier wird derselbe Beteiligungsgedanke auf 11 Sektor-ETFs angewendet: XLK, XLC, XLY, XLF, XLI, XLV, XLE, XLB, XLP, XLU und XLRE.",
-        "8 von 11 über SMA50 ergeben 72,7 %. Das misst, wie viele Sektoren teilnehmen; es ist keine Zählung sämtlicher Aktien aller Sektoren."
+        "Alle ETFs über SMA50",
+        "Jeder ETF mit gültigem Schlusskurs und SMA50 zählt einmal. Neue ETFs zählen ab dem ersten verfügbaren SMA50.",
+        "Die Quote umfasst auch internationale Märkte, Anleihen und Rohstoffe. Sie misst die Beteiligung im gesamten ETF-Angebot."
       ],
       [
         "1M / 3M / Alle und Abdeckung",
