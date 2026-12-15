@@ -9,11 +9,10 @@ on:
       - '.github/workflows/nightly_fixed_screeners.yml'
       - 'scripts/refresh_market_context.py'
   schedule:
-    - cron: '43 20 * * 1-5'
-      timezone: America/New_York
-    # Recovery attempt; a validated current session is reused without fetching.
-    - cron: '43 0 * * 2-6'
-      timezone: America/New_York
+    # UTC, Tue-Sat. Both US offsets are past the 20:30 New York data cutoff.
+    - cron: '43 1 * * 2-6'
+    - cron: '43 5 * * 2-6'
+    - cron: '23 9 * * 2-6'
   workflow_dispatch:
     inputs:
       publish:
@@ -29,9 +28,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      current: ${{ steps.live.outputs.current }}
+    steps:
+      - name: Check public release before a recovery run
+        id: live
+        if: ${{ github.event_name == 'schedule' && github.event.schedule != '43 1 * * 2-6' }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, time, urllib.request
+          base = 'https://docyolo77.github.io/yolo-dashboard/'
+          def read(name):
+              with urllib.request.urlopen(base + name + '.json?t=' + str(time.time_ns()), timeout=12) as response:
+                  return json.load(response)
+          yesterday = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)).isoformat()
+          try:
+              release = read('release')
+              meta = read('data/market_overview')['meta']
+              current = (release['as_of_date'] == meta['as_of_date'] == yesterday
+                         and release['eod_version'] == meta['eod_version'])
+          except Exception:
+              current = False
+          print('Public release already current:', current)
+          if current:
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                  print('current=true', file=out)
+          PY
+      - run: echo "Checked daily schedule"
+
   update:
+    needs: check
     # Scheduling stays off until the seed is uploaded and explicitly enabled.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.YOLO_V2_EOD_ENABLED == 'true') || (github.event_name == 'push' && vars.YOLO_V2_REVIEW_EOD_ENABLED == 'true') }}
+    if: ${{ always() && !cancelled() && needs.check.outputs.current != 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.YOLO_V2_EOD_ENABLED == 'true') || (github.event_name == 'push' && vars.YOLO_V2_REVIEW_EOD_ENABLED == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
