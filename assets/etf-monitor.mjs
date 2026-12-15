@@ -72,11 +72,8 @@ export function installEtfMonitor(){
     let excluded=new Set();
     function syncHidden(ids){
       excluded=ids;
-      $('narrativeRows').querySelectorAll('[data-toggle-map]').forEach(button=>{
-        const hidden=ids.has(button.dataset.toggleMap);
-        button.textContent=hidden?'+':'−';
-        button.title=hidden?'In der Map einblenden':'Aus der Map ausblenden';
-        button.setAttribute('aria-label',button.title+' · '+button.dataset.name);
+      $('narrativeRows').querySelectorAll('[data-toggle-map]').forEach(box=>{
+        box.checked=!ids.has(box.dataset.toggleMap);
       });
     }
     const map=installMomentumMap($('momentumMap'),data,id=>{
@@ -96,7 +93,7 @@ export function installEtfMonitor(){
       document.querySelectorAll('[data-etf-sort]').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.etfSort===state.sort?(state.descending?'descending':'ascending'):'none'));
       $('narrativeRows').innerHTML=rows.map(g=>{
         const detail=data.narrative_groups[g.id],expandable=['theme','sector'].includes(g.category),open=openGroups.has(g.id);
-        return `<tr data-group-id="${g.id}" tabindex="-1"><td><button class="map-row-hide" data-toggle-map="${escape(g.id)}" data-name="${escape(g.name)}"></button>${expandable?`<button class="theme-toggle" data-theme-id="${g.id}" aria-expanded="${open}" aria-controls="members-${g.id}">${open?'▾':'▸'} ${escape(g.name)}</button>`:`<strong>${escape(g.name)}</strong>`}${g.comparisons.length?`<details class="etf-comparisons"><summary>${g.comparisons.length} ${g.comparisons.length===1?'Vergleichsprodukt':'Vergleichsprodukte'}</summary><div class="table-scroll"><table aria-label="Vergleichsprodukte ${escape(g.name)}"><thead><tr><th>Referenz</th><th>Kurs USD</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>vs. SPY 1M</th></tr></thead><tbody>${g.comparisons.map(s=>'<tr>'+productCells(s)+'</tr>').join('')}</tbody></table></div></details>`:''}</td>${productCells(g.primary)}<td>${fmt(detail?.assessment?.rs_score)}${detail?.assessment?.status==='insufficient_history'?'<small>Historie noch zu kurz</small>':detail?.assessment?`<small>Rang ${fmt(detail.assessment.rs_rank,Number.isInteger(detail.assessment.rs_rank)?0:1)} / ${detail.assessment.peer_count}</small>`:''}</td><td>${momentumCell(detail?.assessment)}</td><td>${momentumCell(detail?.assessment,20)}</td></tr>${expandable?`<tr id="members-${g.id}" class="theme-member-row" ${open?'':'hidden'}><td colspan="11">${open?renderMembers(detail):''}</td></tr>`:''}`;
+        return `<tr data-group-id="${g.id}" tabindex="-1"><td><input type="checkbox" class="map-visible" data-toggle-map="${escape(g.id)}" aria-label="${escape(g.name)} in der Map anzeigen" title="In der Map anzeigen">${expandable?`<button class="theme-toggle" data-theme-id="${g.id}" aria-expanded="${open}" aria-controls="members-${g.id}">${open?'▾':'▸'} ${escape(g.name)}</button>`:`<strong>${escape(g.name)}</strong>`}${g.comparisons.length?`<details class="etf-comparisons"><summary>${g.comparisons.length} ${g.comparisons.length===1?'Vergleichsprodukt':'Vergleichsprodukte'}</summary><div class="table-scroll"><table aria-label="Vergleichsprodukte ${escape(g.name)}"><thead><tr><th>Referenz</th><th>Kurs USD</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>vs. SPY 1M</th></tr></thead><tbody>${g.comparisons.map(s=>'<tr>'+productCells(s)+'</tr>').join('')}</tbody></table></div></details>`:''}</td>${productCells(g.primary)}<td>${fmt(detail?.assessment?.rs_score)}${detail?.assessment?.status==='insufficient_history'?'<small>Historie noch zu kurz</small>':detail?.assessment?`<small>Rang ${fmt(detail.assessment.rs_rank,Number.isInteger(detail.assessment.rs_rank)?0:1)} / ${detail.assessment.peer_count}</small>`:''}</td><td>${momentumCell(detail?.assessment)}</td><td>${momentumCell(detail?.assessment,20)}</td></tr>${expandable?`<tr id="members-${g.id}" class="theme-member-row" ${open?'':'hidden'}><td colspan="11">${open?renderMembers(detail):''}</td></tr>`:''}`;
       }).join('')||'<tr><td colspan="11">Keine passenden Gruppen.</td></tr>';
       syncHidden(excluded);
     }
@@ -107,9 +104,9 @@ export function installEtfMonitor(){
       const button=event.target.closest('[data-theme-id]');
       if(!button&&!event.target.closest('details,a,button')){
         const row=event.target.closest('[data-group-id]');
-        if(row)map.select(row.dataset.groupId);
+        if(row&&!excluded.has(row.dataset.groupId))map.select(row.dataset.groupId);
       }
-      if(button){const id=button.dataset.themeId;const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));map.select(id,open);const panel=$('members-'+id);panel.hidden=!open;if(open){openGroups.add(id);panel.firstElementChild.innerHTML=renderMembers(data.narrative_groups[id]);}else{openGroups.delete(id);}button.textContent=(open?'▾ ':'▸ ')+data.narrative_groups[id].name;}});
+      if(button){const id=button.dataset.themeId;const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));if(!excluded.has(id))map.select(id,open);const panel=$('members-'+id);panel.hidden=!open;if(open){openGroups.add(id);panel.firstElementChild.innerHTML=renderMembers(data.narrative_groups[id]);}else{openGroups.delete(id);}button.textContent=(open?'▾ ':'▸ ')+data.narrative_groups[id].name;}});
     document.querySelectorAll('[data-etf-sort]').forEach(b=>b.addEventListener('click',()=>{state.descending=state.sort===b.dataset.etfSort?!state.descending:true;state.sort=b.dataset.etfSort;render();}));
     render();
   }).catch(()=>{$('etfDataStatus').textContent='Die ETF-Daten konnten nicht geladen werden.';$('momentumMap').textContent='Die Momentum-Map konnte nicht geladen werden.';$('narrativeRows').innerHTML='<tr><td colspan="11">Keine ETF-Ergebnisse verfügbar.</td></tr>';});
