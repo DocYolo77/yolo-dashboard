@@ -27,7 +27,7 @@ export function leadersChart(points,count){
     const title=escape(p.symbol+' · '+signed(p.value,' %')+' · '+p.group.name+' · #'+p.rank);
     const px=x(p.rank),py=y(p.value);
     const shape=p.etf?`<rect x="${px-5}" y="${py-5}" width="10" height="10" stroke="#fff"/>`:`<circle cx="${px}" cy="${py}" r="3.6"/>`;
-    return `<g data-point="${i}" fill="${p.value>0?'#62ce93':p.value<0?'#ed7979':'#aaa'}" fill-opacity="${p.etf?1:.64}"><title>${title}</title>${shape}</g>`;
+    return `<g data-point="${i}" data-ticker="${escape(p.symbol)}" fill="${p.value>0?'#62ce93':p.value<0?'#ed7979':'#aaa'}" aria-label="${title}" fill-opacity="${p.etf?1:.64}">${shape}</g>`;
   });
   for(const p of [...points].sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))){
     if(labels.length>=10)break;

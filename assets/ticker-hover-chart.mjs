@@ -44,7 +44,7 @@ export function renderTickerChart(payload,{symbol,asOf,version,width=560,height=
   return `<div class="ticker-chart-quote"><strong>${format(last.c)} USD</strong><span class="${change<0?'negative':''}">${change>0?'+':''}${format(change)} %</span><span>${escape(asOf)} · Daily</span></div><div class="ticker-chart-legend">${Object.entries(MA_COLORS).filter(([key])=>finite(last[key])).map(([key,color])=>`<span style="--ma-color:${color}">${key.toUpperCase()} <b>${format(last[key])}</b></span>`).join('')}</div><svg class="ticker-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(symbol)} Tageskerzen mit EMA10, EMA20 und SMA50 bis ${escape(asOf)}">${svg}</svg><div class="ticker-chart-range">${escape(bars[0].date)} – ${escape(asOf)} · ${bars.length} Sitzungen · Volumen</div>`;
 }
 
-export function installTickerHover({container,popover,getMeta}){
+export function installTickerHover({container,popover,getMeta,compact=false}){
   const cache=new Map();
   let activeTrigger=null,request=0,showTimer,hideTimer;
   function hide(){
@@ -76,6 +76,7 @@ export function installTickerHover({container,popover,getMeta}){
         if(!response.ok)throw new Error('Chart unavailable');
         payload=await response.json();
       }
+      if(compact)payload={...payload,bars:payload.bars.slice(-63)};
       const markup=renderTickerChart(payload,{symbol,asOf:meta.as_of_date,version:meta.eod_version,width:Math.max(260,popover.clientWidth-28)});
       if(current!==request)return;
       cache.set(key,payload);popover.querySelector('.ticker-chart-content').innerHTML=markup;place(trigger);
@@ -96,7 +97,8 @@ export function installTickerHover({container,popover,getMeta}){
   });
   container.addEventListener('focusin',event=>{const trigger=event.target.closest('[data-ticker]');if(trigger)show(trigger);});
   container.addEventListener('focusout',event=>{if(!popover.contains(event.relatedTarget))hideTimer=setTimeout(hide,220);});
-  container.addEventListener('click',event=>{const trigger=event.target.closest('[data-ticker]');if(trigger)show(trigger);});
+  if(compact)window.addEventListener('scroll',hide,true);
+  container.addEventListener('click',event=>{if(compact&&event.target.closest('[data-map-id]'))return hide();const trigger=event.target.closest('[data-ticker]');if(trigger)show(trigger);});
   popover.addEventListener('pointerenter',()=>{clearTimeout(hideTimer);clearTimeout(showTimer);});
   popover.addEventListener('pointerleave',()=>{hideTimer=setTimeout(hide,220);});
   popover.addEventListener('focusin',()=>clearTimeout(hideTimer));

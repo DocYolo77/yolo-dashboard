@@ -1,5 +1,6 @@
 """Assemble a reviewable static website from a validated daily release only."""
 import argparse
+import math
 from pathlib import Path
 import re
 import shutil
@@ -7,6 +8,39 @@ import shutil
 from scripts.build_fixed_screeners import read, write_output
 from scripts.eod_checkpoint import ROOT, inside
 from scripts.run_daily_dashboard import validate_exports, EXPORTS
+
+
+def map_charts(store, data, version, day):
+    """Emit only public chart fields for the two maps from the pinned revision."""
+    monitor=read(data/'etf_monitor.json')
+    quotes={}
+    for group in read(data/'etf_narratives.json')['groups']:
+        product=monitor['products'][group['primary']]
+        if all(product['outperformance_spy_pp'].get(h) is not None for h in ('1m','3m')) or group.get('daily_pct') is not None:
+            quotes[group['primary']]=product['close']
+        if group['category']=='theme' and (group.get('assessment') or {}).get('rs_rank') is not None:
+            for member in group['members']:
+                if member.get('is_equity') and member.get('daily_pct') is not None:
+                    quotes[member['symbol']]=member['close']
+    count=0
+    for symbol,close in quotes.items():
+        if not re.fullmatch(r'[A-Z0-9][A-Z0-9.-]*',symbol):
+            raise ValueError('Unsafe map symbol')
+        target=data/'screener_charts'/version/(symbol+'.json')
+        if target.exists():
+            continue
+        source=inside(store,f'snapshots/{version}/charts/{symbol}.json')
+        if not source.is_file():
+            source=inside(store,f'reference-charts/{version}/{symbol}.json')
+        chart=read(source)
+        bars=chart['bars'][-63:]
+        if (chart['symbol']!=symbol or chart['as_of_date']!=day or len(bars)<2 or
+                bars[-1]['date']!=day or not math.isclose(bars[-1]['c'],close,rel_tol=1e-8)):
+            raise ValueError('Mismatched map chart '+symbol)
+        write_output(target,dict(symbol=symbol,as_of_date=day,eod_version=version,
+            bars=[{k:b[k] for k in ('date','o','h','l','c','v','ema10','ema20','sma50')} for b in bars]))
+        count+=1
+    return count
 
 
 def prepare(store, output):
@@ -40,9 +74,10 @@ def prepare(store, output):
             raise ValueError('Unsafe public export path')
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
+    extra=map_charts(store,output/'data',version,audit['as_of_date']) if (store/'latest.json').is_file() else 0
     (output / '.nojekyll').touch()
     write_output(output / 'release.json', {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version']})
-    return {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version'], 'data_files': len(audit['files'])}
+    return {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version'], 'data_files': len(audit['files'])+extra}
 
 
 def write_actions_outputs(path, result):

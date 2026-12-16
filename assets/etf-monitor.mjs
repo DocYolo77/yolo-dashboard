@@ -1,9 +1,10 @@
-import {installLeaders} from './leader-stalk.mjs?v=20261216b';
+import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216c';
+import {installLeaders} from './leader-stalk.mjs?v=20261216c';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
 const signed=(value,suffix='')=>finite(value)?signedNumber(value,suffix):'';
-import {installMomentumMap} from './momentum-map.mjs?v=20261215c';
+import {installMomentumMap} from './momentum-map.mjs?v=20261216c';
 
 export const monitorCategories=[
   {id:'all',name:'Alles'},
@@ -67,6 +68,11 @@ export function installEtfMonitor(){
   const openGroups=new Set();
   fetchMonitor().then(data=>{
     installLeaders(data);
+    const popover=document.createElement('aside');
+    popover.className='ticker-chart-popover bubble-chart';
+    popover.hidden=true;
+    document.body.append(popover);
+    installTickerHover({container:$('narratives'),popover,getMeta:()=>data.meta,compact:true});
     const sectors=data.groups.filter(g=>g.category==='sector').length,themes=data.scoring_coverage;
     $('etfCoverage').textContent=`${sectors} Sektoren · ${themes.total_themes} Themen`;
     $('etfDataStatus').textContent=`${themes.ready_themes}/${themes.total_themes} Themen mit RS-Score`;
