@@ -65,13 +65,34 @@ export function installLeaders(data){
   <p class="small" id="leaderCount"></p><div id="leaderPlot"></div><p id="leaderInfo" role="status"></p></article>
   <div class="leader-ranks">${ranking('Top 10 · Relative Stärke',groups.slice(0,10))}${ranking('Bottom 5',groups.slice(-5))}</div>`;
   const [mode,theme]=panel.querySelectorAll('select'),plot=panel.querySelector('#leaderPlot'),info=panel.querySelector('#leaderInfo');
-  const levels=[1,1.5,2,3,4,6,8,12,16];
-  let level=0;
+  let zoom=1,frame=0,target=1;
+  function scale(value,anchor){
+    const old=plot.querySelector('.map-scroll');
+    if(!old)return;
+    const at=anchor??old.clientWidth/2;
+    const fraction=(old.scrollLeft+at)/old.scrollWidth;
+    zoom=target=Math.max(1,Math.min(16,value));
+    draw();
+    const next=plot.querySelector('.map-scroll');
+    next.scrollLeft=zoom===1?0:fraction*next.scrollWidth-at;
+  }
+  plot.addEventListener('wheel',event=>{
+    if(event.ctrlKey||event.metaKey||!event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+    const area=plot.querySelector('.map-scroll');
+    if(!area)return;
+    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?400:1);
+    const next=Math.max(1,Math.min(16,target*Math.exp(-delta*.002)));
+    if(next===target)return;
+    event.preventDefault();
+    target=next;
+    const anchor=event.clientX-area.getBoundingClientRect().left;
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>scale(target,anchor));
+  },{passive:false});
   function draw(){
-    const zoom=levels[level];
-    panel.querySelector('output').textContent=zoom+'×';
-    panel.querySelector('[data-zoom="-1"]').disabled=!level;
-    panel.querySelector('[data-zoom="1"]').disabled=level===levels.length-1;
+    panel.querySelector('output').textContent=Number(zoom.toFixed(2)).toLocaleString('de-DE')+'×';
+    panel.querySelector('[data-zoom="-1"]').disabled=zoom===1;
+    panel.querySelector('[data-zoom="1"]').disabled=zoom===16;
     const points=leaderPoints(groups,mode.value,theme.value);
     panel.querySelector('#leaderCount').textContent=`● ${points.filter(p=>!p.etf).length} Aktienpositionen · ■ ${points.filter(p=>p.etf).length} Themen-ETFs · Themen-RS von schwach nach stark · Rang 1 rechts · Mehrfachzugehörigkeit je Thema gezählt`;
     plot.innerHTML=leadersChart(points,groups.length,zoom);
@@ -94,12 +115,9 @@ export function installLeaders(data){
   panel.onclick=e=>{
     const control=e.target.closest('[data-zoom]');
     if(control){
-      const old=plot.querySelector('.map-scroll'),delta=Number(control.dataset.zoom);
-      const center=old?(old.scrollLeft+old.clientWidth/2)/old.scrollWidth:.5;
-      level=delta?Math.max(0,Math.min(levels.length-1,level+delta)):0;
-      draw();
-      const next=plot.querySelector('.map-scroll');
-      if(next&&level)next.scrollLeft=center*next.scrollWidth-next.clientWidth/2;
+      cancelAnimationFrame(frame);
+      const delta=Number(control.dataset.zoom);
+      scale(delta?zoom*1.5**delta:1);
       return;
     }
     const button=e.target.closest('[data-leader]');

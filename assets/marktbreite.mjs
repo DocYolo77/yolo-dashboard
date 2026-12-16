@@ -24,6 +24,7 @@ if(typeof document!=='undefined'){
         const series=spec.keys.map((key,i)=>({name:spec.names[i],values:getValues(key),color:spec.colors?.[i],dashed:spec.id==='averages'&&i%2===1}));
         document.getElementById(spec.id+'Chart').innerHTML=hidden.size===series.length?'<p class="chart-unavailable">Wähle mindestens einen Durchschnitt aus.</p>':historyChart({...spec,series:series.filter((_,i)=>!hidden.has(i)),dates:source[spec.dates],range,label:spec.title,width:document.getElementById(spec.id+'Chart').clientWidth});
         const dates=source[spec.dates]??[],length=Math.min(dates.length,range==='1M'?21:range==='3M'?63:dates.length);
+        installDateCursor(document.querySelector('#'+spec.id+'Chart svg'),dates.slice(-length));
         document.getElementById(spec.id+'Period').textContent=length?`${dates[dates.length-length]} – ${dates.at(-1)} · ${length} Sitzungen${spec.id==='highlow'&&finite(n.new_highs)&&finite(n.new_lows)?` · ${fmt(n.new_highs,0)} neue Hochs / ${fmt(n.new_lows,0)} neue Tiefs`:''}`:'Historie fehlt';
 
         document.getElementById(spec.id+'Legend').innerHTML=series.map((s,i)=>`<button type="button" data-series-index="${i}" aria-pressed="${!hidden.has(i)}" style="--series-color:${s.color??'#aaa'}" class="${hidden.has(i)?'series-muted':''}">${escape(s.name)} <b class="${spec.percent?'':tone(s.values?.at(-1))}">${optionalNumber(s.values?.at(-1),{sign:!spec.percent,suffix:spec.percent?' %':''})}</b></button>`).join('');
@@ -34,4 +35,26 @@ if(typeof document!=='undefined'){
       document.querySelectorAll(`[data-chart="${spec.id}"]`).forEach(b=>b.addEventListener('click',()=>{range=b.dataset.period;draw();}));draw();
     }
   }).catch(()=>{document.getElementById('breadthPanels').innerHTML='<p role="alert">Die Marktbreite-Daten konnten nicht geladen werden.</p>';document.getElementById('breadthDate').textContent='Daten nicht verfügbar';});
+}
+
+function installDateCursor(svg,dates){
+  if(!svg||dates.length<2)return;
+  const {width,height}=svg.viewBox.baseVal;
+  const left=16,span=width-58-left;
+  svg.insertAdjacentHTML('beforeend',`<g visibility="hidden" pointer-events="none">
+    <line y1="18" y2="${height-33}" stroke="currentColor" stroke-dasharray="3 3"/>
+    <g><rect width="100" height="23" rx="4" fill="#343a44"/><text x="50" y="16" text-anchor="middle" style="fill:white;font-size:12px"></text></g></g>`);
+  const cursor=svg.lastElementChild,line=cursor.firstElementChild,tag=cursor.lastElementChild;
+  svg.onpointermove=event=>{
+    const transform=svg.getScreenCTM();
+    if(!transform)return;
+    const px=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse()).x;
+    const i=Math.round(Math.max(0,Math.min(1,(px-left)/span))*(dates.length-1));
+    const x=left+span*i/(dates.length-1);
+    cursor.setAttribute('visibility','visible');
+    line.setAttribute('transform',`translate(${x} 0)`);
+    tag.setAttribute('transform',`translate(${Math.min(width-100,Math.max(0,x-50))} ${height-25})`);
+    tag.lastElementChild.textContent=dates[i].split('-').reverse().join('.');
+  };
+  svg.onpointerleave=()=>cursor.setAttribute('visibility','hidden');
 }
