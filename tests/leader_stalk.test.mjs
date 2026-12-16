@@ -11,3 +11,10 @@ test('ranked themes only, separate ETF and stock moves, retain zero and exclude 
   assert.deepEqual(leaderPoints(groups,'stocks').map(p=>p.rank),[1,2]);
   assert.equal(leaderPoints(groups,'etf').length,2);
 });
+import {leadersChart} from '../assets/leader-stalk.mjs';
+test('rank one and strong quadrants sit on the right',()=>{
+  const svg=leadersChart([{rank:1,symbol:'A',value:1,group:{name:'A'}}],51);
+  assert.match(svg,/circle cx="1048"/);
+  assert.match(svg,/x="1054".*?Starke Themen · ↑ 1/);
+  assert.match(svg,/x="70" y="493"[^>]*>#51/);
+});

@@ -222,7 +222,7 @@ export const sections = [
       [
         "Bubble-Farbe, Größe und Filter",
         "Grün: positiver 5T-Ranggewinn; Rot: Rangverlust; neutral: unverändert oder nicht berechenbar. Die Punkte sind gleich groß: Eine Gruppe mit 59 Beständen bekommt keinen größeren RS-Einfluss als eine mit 6. Alle / Steigend / Fallend filtert die sichtbaren Punkte.",
-        "Leader Stalk zeigt die Tagesrendite zum letzten Schlusskurs je Themenrang. Kreise stehen für Aktien mit verfügbarem Vortageskurs, Quadrate für Themen-ETFs. Die linke Hälfte enthält die stärkeren Themen. Der Trend vergleicht den Rang mit dem vor fünf Sitzungen. Bei Momentum Bubbles öffnet ein Klick die zugehörige Gruppe. Bei Themen und Sektoren erscheinen dort auch die verfügbaren ETF-Positionen."
+        "Leader Stalk zeigt die Tagesrendite zum letzten Schlusskurs je Themenrang. Kreise stehen für Aktien mit verfügbarem Vortageskurs, Quadrate für Themen-ETFs. Rechts stehen die stärksten Themen, links die schwächsten. Die Höhe zeigt die Tagesrendite. Der Trend vergleicht den Rang mit dem vor fünf Sitzungen. Bei Momentum Bubbles öffnet ein Klick die zugehörige Gruppe. Bei Themen und Sektoren erscheinen dort auch die verfügbaren ETF-Positionen."
       ],
       [
         "Neue ETFs und fehlende Scores",

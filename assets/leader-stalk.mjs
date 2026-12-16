@@ -14,13 +14,13 @@ export function leaderPoints(groups,mode,id){
   }).sort((a,b)=>Number(a.etf)-Number(b.etf));
 }
 
-function leadersChart(points,count){
+export function leadersChart(points,count){
   if(!points.length)return '<p>Für diese Auswahl fehlen Tageskurse.</p>';
   const magnitude=Math.max(5,...points.map(p=>Math.abs(p.value)));
-  const step=Math.ceil(magnitude/4),x=r=>70+(r-1)*978/Math.max(1,count-1),y=v=>242-v*48/step;
+  const step=Math.ceil(magnitude/4),x=r=>1048-(r-1)*978/Math.max(1,count-1),y=v=>242-v*48/step;
   const quadrant=(strong,up)=>{
     const n=points.filter(p=>(p.rank<=count/2)===strong&&(up?p.value>0:p.value<0)).length;
-    return `<text x="${strong?66:1054}" y="${up?33:462}" text-anchor="${strong?'start':'end'}">${strong?'Starke':'Schwache'} Themen · ${up?'↑':'↓'} ${n}</text>`;
+    return `<text x="${strong?1054:66}" y="${up?33:462}" text-anchor="${strong?'end':'start'}">${strong?'Starke':'Schwache'} Themen · ${up?'↑':'↓'} ${n}</text>`;
   };
   const labels=[];
   const dots=points.map((p,i)=>{
@@ -59,7 +59,7 @@ export function installLeaders(data){
   const [mode,theme]=panel.querySelectorAll('select'),plot=panel.querySelector('#leaderPlot'),info=panel.querySelector('#leaderInfo');
   function draw(){
     const points=leaderPoints(groups,mode.value,theme.value);
-    panel.querySelector('#leaderCount').textContent=`● ${points.filter(p=>!p.etf).length} Aktienpositionen · ■ ${points.filter(p=>p.etf).length} Themen-ETFs · Rang 1 links · Mehrfachzugehörigkeit je Thema gezählt`;
+    panel.querySelector('#leaderCount').textContent=`● ${points.filter(p=>!p.etf).length} Aktienpositionen · ■ ${points.filter(p=>p.etf).length} Themen-ETFs · Themen-RS von schwach nach stark · Rang 1 rechts · Mehrfachzugehörigkeit je Thema gezählt`;
     plot.innerHTML=leadersChart(points,groups.length);
     info.textContent='Punkt berühren für Details. Thema in der Rangliste wählen, um die Grafik zu filtern.';
     plot.onpointerover=plot.onclick=e=>{
