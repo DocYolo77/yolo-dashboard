@@ -50,7 +50,7 @@ test('missing or invalid scores do not become zero, a regime state or a full bar
 
 test('regime shows the complete theme basket and real coverage of each horizon',()=>{
   const html=regimeScore(data.regime);
-  assert.match(html,/52 Themen-ETFs · 8 Markt-ETFs/);
+  assert.match(html,/52 ETFs · 8 Markt-ETFs/);
   assert.match(html,/1M 52\/52 · 3M 52\/52 · 6M 51\/52/);
 });
 

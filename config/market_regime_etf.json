@@ -1,5 +1,5 @@
 {
-  "methodology_id": "etf-market-regime-v5",
+  "methodology_id": "etf-market-regime-v6",
   "final_weights": {
     "breadth": 0.4,
     "momentum": 0.3,
@@ -18,7 +18,7 @@
     "3m"
   ],
   "coverage": "all_eligible_etfs_required",
-  "note": "All 52 primary theme ETFs supply breadth and the relative-SPY environment; eight market/style ETFs supply momentum. New funds enter each environment horizon after its own full history is available. Missing returns of seasoned funds block the score. VIX is context only.",
+  "note": "All unique ETF products supply breadth. All 52 primary theme ETFs supply the relative-SPY environment; eight market/style ETFs supply momentum. New funds enter each environment horizon after its own full history is available. Missing returns of seasoned funds block the score. VIX is context only.",
   "calibration": {
     "status": "expanded_basket_not_retrospectively_evaluated",
     "reference_report": "data/score_calibration.json",

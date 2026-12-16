@@ -1,3 +1,4 @@
+import {installLeaders} from './leader-stalk.mjs?v=20261216a';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
@@ -65,6 +66,7 @@ export function installEtfMonitor(){
   const state={category:'all',query:'',sort:'score',descending:true};
   const openGroups=new Set();
   fetchMonitor().then(data=>{
+    installLeaders(data);
     const sectors=data.groups.filter(g=>g.category==='sector').length,themes=data.scoring_coverage;
     $('etfCoverage').textContent=`${sectors} Sektoren · ${themes.total_themes} Themen`;
     $('etfDataStatus').textContent=`${themes.ready_themes}/${themes.total_themes} Themen mit RS-Score`;

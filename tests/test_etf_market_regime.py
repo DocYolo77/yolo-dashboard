@@ -13,12 +13,13 @@ class EtfRegimeTests(unittest.TestCase):
         self.config.pop('theme_symbols')
         self.groups=[{'primary':s,'category':'theme'} for s in ('A','B')]+[{'primary':s,'category':'market'} for s in ('M','N')]
         self.latest={'A':{'c':100,'ema10':90,'ema20':90,'sma50':90},'B':{'c':100,'ema10':110,'ema20':110,'sma50':110}}
+        self.latest.update(M=self.latest["A"].copy(),N=self.latest["B"].copy())
         self.products={'M':{'returns_pct':{'1w':2,'1m':-2,'3m':2}},'N':{'returns_pct':{'1w':-2,'1m':2,'3m':2}}}
 
-    def test_breadth_uses_only_theme_etfs_and_momentum_only_market_etfs(self):
+    def test_breadth_uses_all_etfs_and_momentum_only_market_etfs(self):
         result=build_inputs(self.groups,self.products,self.latest,self.config)
         self.assertEqual(result['breadth']['score'],50)
-        self.assertEqual(result['breadth']['symbols'],['A','B'])
+        self.assertEqual(result['breadth']['symbols'],['A','B','M','N'])
         self.assertEqual(result['momentum']['symbols'],['M','N'])
         self.assertEqual(result['momentum']['score'],66.7)
         self.assertNotIn('pct_positive_thrust_1w',result['momentum'])
@@ -26,7 +27,7 @@ class EtfRegimeTests(unittest.TestCase):
     def test_equality_is_not_above_average_and_missing_data_never_becomes_zero(self):
         self.latest['A']['ema10']=100
         result=build_inputs(self.groups,self.products,self.latest,self.config)
-        self.assertEqual(result['breadth']['pct_above_ema10'],0)
+        self.assertEqual(result['breadth']['pct_above_ema10'],25)
         del self.latest['B']['ema20']
         result=build_inputs(self.groups,self.products,self.latest,self.config)
         self.assertIsNone(result['breadth']['score'])
@@ -43,8 +44,8 @@ class EtfRegimeTests(unittest.TestCase):
         config['theme_symbols'].append('NEW')
         after=build_inputs([*self.groups,extra],self.products,latest,config)
         self.assertEqual(before['breadth']['score'],50)
-        self.assertEqual(after['breadth']['total_etfs'],3)
-        self.assertEqual(after['breadth']['score'],66.7)
+        self.assertEqual(after['breadth']['total_etfs'],5)
+        self.assertEqual(after['breadth']['score'],60)
 
     def test_historical_stock_scores_and_selection_size_cannot_affect_new_regime(self):
         inputs=build_inputs(self.groups,self.products,self.latest,self.config)

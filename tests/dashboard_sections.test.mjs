@@ -17,7 +17,7 @@ test('Nasdaq and sector breadth panels contain aligned actual histories on the s
   const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',import.meta.url)));
   assert.equal(breadthSpecs.length,5);
   for(const spec of breadthSpecs){
-    const source=spec.id==='sectors'?{sector_history:data.diagnostics.sectors.history,sector_dates:data.diagnostics.sectors.dates}:data.nasdaq;
+    const source=spec.id==='sectors'?{...Object.fromEntries(spec.keys.map(k=>[k,data.diagnostics.sectors.history])),sector_dates:data.diagnostics.sectors.dates}:data.nasdaq;
     const dates=source[spec.dates];assert.ok(dates.length>63);assert.equal(dates.at(-1),data.meta.as_of_date);
     const series=spec.keys.map(key=>({name:key,values:spec.id==='averages'?source.kma_history[key]:source[key]}));
     for(const s of series)assert.equal(s.values.length,dates.length);

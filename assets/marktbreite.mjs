@@ -1,20 +1,20 @@
-import {breadthPanels} from './market-diagnostics.mjs?v=20261215d';
+import {breadthPanels} from './market-diagnostics.mjs?v=20261216a';
 import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 export const breadthSpecs=[
   {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['#ddd','#c9ba59'],dates:'summation_zscore_dates',sigma:true},
   {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['#bbb'],dates:'mco_zscore_dates',sigma:true},
-  {id:'averages',title:'Aktien über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'kma_dates'},
-  {id:'sectors',title:'ETF-Marktbreite · über SMA50',keys:['sector_history'],names:['Alle ETFs mit SMA50'],colors:['#ddd'],percent:true,dates:'sector_dates'},
+  {id:'averages',title:'Nasdaq 100 · Aktien über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'kma_dates'},
+  {id:'sectors',title:'ETFs über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'sector_dates'},
   {id:'highlow',title:'High/Low Oscillator',keys:['hl_history'],names:['Neue Hochs minus neue Tiefs'],dates:'hl_dates',histogram:true},
 ];
 if(typeof document!=='undefined'){
   loadOverview().then(data=>{
     const n=data.nasdaq;
     document.getElementById('breadthSummary').innerHTML=breadthPanels(data.diagnostics);
-    const sector={sector_history:data.diagnostics?.sectors.history,sector_dates:data.diagnostics?.sectors.dates};
+    const sector={...data.diagnostics?.sectors.averages,sector_dates:data.diagnostics?.sectors.dates};
     document.getElementById('breadthDate').textContent=`Daten: ${data.meta.as_of_date} · EOD`;
-    document.getElementById('breadthUniverse').textContent='Nasdaq 100';
+    document.getElementById('breadthUniverse').textContent='Nasdaq 100 und ETF-Korb';
     document.getElementById('breadthPanels').innerHTML=breadthSpecs.map(spec=>`<article class="card breadth-panel" id="${spec.id}"><div class="panel-heading"><h2>${spec.title}</h2><div class="series-legend" id="${spec.id}Legend"></div></div><div id="${spec.id}Chart"></div><div class="panel-footer"><span id="${spec.id}Period"></span><div class="ranges" role="group" aria-label="Zeitraum ${spec.title}">${['1M','3M','all'].map(r=>`<button type="button" data-chart="${spec.id}" data-period="${r}" aria-pressed="${r==='all'}" class="${r==='all'?'selected':''}">${r==='all'?'Alle':r}</button>`).join('')}</div></div></article>`).join('');
     for(const spec of breadthSpecs){
       let range='all';const hidden=new Set();

@@ -92,7 +92,7 @@ export const sections = [
     "items": [
       [
         "Regime-Score: 40 % Breadth, 30 % Momentum, 30 % Narratives",
-        "Der Gesamtwert liegt zwischen 0 und 100. Breadth misst bei allen 52 Themen-ETFs den Anteil über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Momentum ist der Mittelwert der Anteile von acht Markt-ETFs mit positiver Rendite über 1W, 1M und 3M. Narratives misst den Anteil der 52 Themen-ETFs, die SPY über 1M, 3M und 6M schlagen, mit 40/30/30 Gewichtung. Der Gesamtwert ist 40 % Breadth + 30 % Momentum + 30 % Narratives.",
+        "Der Gesamtwert liegt zwischen 0 und 100. Breadth misst bei allen 100 ETFs den Anteil über EMA10, EMA20 und SMA50 mit 40/35/25 Gewichtung. Momentum ist der Mittelwert der Anteile von acht Markt-ETFs mit positiver Rendite über 1W, 1M und 3M. Narratives misst den Anteil der 52 Themen-ETFs, die SPY über 1M, 3M und 6M schlagen, mit 40/30/30 Gewichtung. Der Gesamtwert ist 40 % Breadth + 30 % Momentum + 30 % Narratives.",
         "Beispiel: 50,9 × 0,4 + 37,5 × 0,3 + 46,4 × 0,3 = 45,5 Punkte, gerundet. Jeder ETF zählt innerhalb seiner Komponente gleich viel. Neue ETFs zählen in jedem Zeitraum, sobald genügend eigene Kurse vorliegen: LYTE bereits über 1M und 3M, über 6M erst nach 127 Sitzungen. Die Abdeckung wird je Zeitraum angezeigt; fehlende Kurse eines ausreichend alten ETFs blockieren den Score. VIX wird separat angezeigt."
       ],
       [
@@ -174,7 +174,7 @@ export const sections = [
       ],
       [
         "Alle ETFs über SMA50",
-        "Jeder ETF mit gültigem Schlusskurs und SMA50 zählt einmal. Neue ETFs zählen ab dem ersten verfügbaren SMA50.",
+        "Beide Diagramme zeigen SMA5, EMA10, EMA21, SMA50 und SMA200. Pro Linie zählen nur Titel mit verfügbarem Durchschnitt.",
         "Die Quote umfasst auch internationale Märkte, Anleihen und Rohstoffe. Sie misst die Beteiligung im gesamten ETF-Angebot."
       ],
       [
@@ -222,7 +222,7 @@ export const sections = [
       [
         "Bubble-Farbe, Größe und Filter",
         "Grün: positiver 5T-Ranggewinn; Rot: Rangverlust; neutral: unverändert oder nicht berechenbar. Die Punkte sind gleich groß: Eine Gruppe mit 59 Beständen bekommt keinen größeren RS-Einfluss als eine mit 6. Alle / Steigend / Fallend filtert die sichtbaren Punkte.",
-        "Punkt anklicken öffnet die zugehörige Gruppe. Bei Themen und Sektoren erscheinen dort auch die verfügbaren ETF-Positionen."
+        "Leader Stalk zeigt die Tagesrendite zum letzten Schlusskurs je Themenrang. Kreise stehen für Aktien mit verfügbarem Vortageskurs, Quadrate für Themen-ETFs. Die linke Hälfte enthält die stärkeren Themen. Der Trend vergleicht den Rang mit dem vor fünf Sitzungen. Bei Momentum Bubbles öffnet ein Klick die zugehörige Gruppe. Bei Themen und Sektoren erscheinen dort auch die verfügbaren ETF-Positionen."
       ],
       [
         "Neue ETFs und fehlende Scores",

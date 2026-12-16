@@ -57,3 +57,15 @@ class MarketDiagnosticTests(unittest.TestCase):
         self.assertEqual(result['symbols'],['A','B','C'])
         self.assertEqual(result['eligible_history'],[2,3])
         self.assertEqual(result['history'],[100,33.33])
+    def test_all_five_curves_with_young_etf(self):
+        from scripts.market_diagnostics import etf_breadth
+        def chart(symbol):
+            return dict(symbol=symbol,as_of_date=220,bars=[
+                dict(date=i,c=i,ema10=i-1,sma50=i-1 if i>=50 else None,sma200=i-1 if i>=200 else None)
+                for i in range(1,221)])
+        result=etf_breadth([dict(primary='A',comparisons=['B'])],chart,list(range(1,221)),220)
+        self.assertEqual(len(result['averages']),5)
+        for series in result['averages'].values():
+            self.assertEqual(len(series),120)
+            self.assertEqual(series[-1],100)
+        self.assertIsNone(result['averages']['sma200'][0])

@@ -67,7 +67,8 @@ def member_metrics(revision,rows,day,needed=None):
             raise ValueError('Member quote and chart disagree')
         prior=by_date.get(calendar[-21],{}).get('sma50') if len(calendar)>=21 else None
         returns={h:row.get(f'return_{n}d_pct') for h,n in HORIZONS.items()}
-        result[symbol]={'symbol':symbol,'name':row.get('name') or symbol,'as_of_date':day,'close':close,
+        previous=by_date.get(calendar[-2],{}).get('c') if len(calendar)>1 else None
+        result[symbol]={'daily_pct':round(100*(close/previous-1),4) if finite(previous) and previous>0 else None,'symbol':symbol,'name':row.get('name') or symbol,'as_of_date':day,'close':close,
                         'returns_pct':returns,'above_rising_sma50':close>sma and sma>prior if all(finite(v) and v>0 for v in (close,sma,prior)) else None,
                         'ema10_distance_pct':100*(close/last['ema10']-1) if finite(last.get('ema10')) and last['ema10']>0 else None,
                         'ema20_distance_pct':100*(close/last['ema20']-1) if finite(last.get('ema20')) and last['ema20']>0 else None}
@@ -102,9 +103,8 @@ def build(store,monitor=None):
     calendar=[b['date'] for b in read(revision/'charts/SPY.json')['bars']]
     if not calendar or calendar[-1]!=day:raise ValueError('Stale RS calendar')
     histories={};latest={}
-    for g in groups:
-        if g['category'] not in [*config['ranked_categories'],'market']:continue
-        symbol=g['primary'];path=revision/'charts'/f'{symbol}.json'
+    for symbol in monitor['products']:
+        path=revision/'charts'/f'{symbol}.json'
         if not path.is_file():path=store/'reference-charts'/version/f'{symbol}.json'
         if not path.is_file():continue
         chart=read(path);bars=chart.get('bars',[]);dates=[b['date'] for b in bars]
@@ -115,6 +115,8 @@ def build(store,monitor=None):
         if not math.isclose(prices[day],monitor['products'][symbol]['close'],rel_tol=1e-9,abs_tol=1e-8):raise ValueError('RS chart/quote mismatch')
         histories[symbol]=prices
         latest[symbol]=bars[-1]
+        previous=prices.get(calendar[-2]) if len(calendar)>1 else None
+        monitor['products'][symbol]['daily_pct']=round(100*(prices[day]/previous-1),4) if previous else None
     assessments={}
     for category in config['ranked_categories']:
         cohort=[g for g in groups if g['category']==category]
@@ -132,7 +134,7 @@ def build(store,monitor=None):
         assessments.update(results)
     output=[]
     for group in groups:
-        g={**group,'members':[],'holdings':None,'assessment':None}
+        g={**group,'daily_pct':monitor['products'][group['primary']].get('daily_pct'),'members':[],'holdings':None,'assessment':None}
         if group['category'] in ('theme','sector'):
             record=books[group['primary']]
             if record:
@@ -184,7 +186,7 @@ def apply_regime(regime,narratives,config):
     result={'components':{'breadth':inputs.get('breadth',{'score':None}),'momentum':inputs.get('momentum',{'score':None}),'narrative_environment':narratives['environment']},
             'methodology_id':inputs.get('methodology_id','etf-market-regime-v5'),'prev_score':None,'score_delta':None,
             'calibration':inputs.get('calibration',{}),
-            'vix':regime.get('vix'),'basis':f"{inputs.get('breadth',{}).get('total_etfs',0)}_theme_etfs_and_{inputs.get('momentum',{}).get('total_etfs',0)}_market_etfs",'legacy_stock_selection_used':False}
+            'vix':regime.get('vix'),'basis':f"{inputs.get('breadth',{}).get('total_etfs',0)}_etfs_and_{inputs.get('momentum',{}).get('total_etfs',0)}_market_etfs",'legacy_stock_selection_used':False}
     weights=inputs.get('weights',config['market_regime_v1']['final_weights'])
     values={key:result['components'].get(key,{}).get('score') for key in weights}
     result['score']=round(sum(values[k]*w for k,w in weights.items()),1) if all(finite(v) for v in values.values()) else None

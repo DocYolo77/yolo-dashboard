@@ -64,9 +64,10 @@ def build_environment(groups,products,calendar,weights,config=None):
 
 def build_inputs(groups,products,latest,config=None):
     config=config or json.loads(CONFIG.read_text(encoding='utf8'))
-    themes=[g['primary'] for g in theme_groups(groups,config)]
+    theme_groups(groups,config)
+    themes=sorted({s for g in groups for s in [g['primary'],*g.get('comparisons',[])]})
     market=[g['primary'] for g in groups if g['category']==config['momentum_category']]
-    breadth={'basis':'primary_theme_etfs','symbols':themes,'total_etfs':len(themes)}
+    breadth={'basis':'all_unique_etf_products','symbols':themes,'total_etfs':len(themes)}
     for field,ma in [('pct_above_ema10','ema10'),('pct_above_ema20','ema20'),('pct_above_sma50','sma50')]:
         valid=[s for s in themes if finite(latest.get(s,{}).get('c')) and finite(latest.get(s,{}).get(ma)) and latest[s][ma]>0]
         breadth[field]=round(100*sum(latest[s]['c']>latest[s][ma] for s in valid)/len(themes),1) if themes and len(valid)==len(themes) else None

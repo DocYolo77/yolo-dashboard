@@ -38,25 +38,37 @@ def etf_breadth(groups,chart_loader,calendar,day):
     dates=calendar[-120:]
     if not symbols or not dates or dates[-1]!=day:
         raise ValueError('Missing ETF basket or invalid calendar')
-    counts=[0]*len(dates)
-    above=[0]*len(dates)
+    keys=('sma5','ema10','ema21','sma50','sma200')
+    eligible={k:[0]*len(dates) for k in keys}
+    above={k:[0]*len(dates) for k in keys}
     for symbol in symbols:
         chart=chart_loader(symbol)
         if not chart or chart.get('as_of_date')!=day or chart.get('symbol')!=symbol:
             raise ValueError(f'ETF chart mismatch for {symbol}')
-        history={bar['date']:bar for bar in chart['bars']}
+        history={}
+        window=[]
+        ema=None
+        for bar in chart['bars']:
+            close=bar['c']
+            if not finite(close) or close<=0:raise ValueError('Invalid ETF close')
+            window.append(close)
+            ema=close if ema is None else ema+(close-ema)/11
+            history[bar['date']]={**bar,'sma5':sum(window[-5:])/5 if len(window)>=5 else None,
+                                 'ema21':ema if len(window)>=21 else None}
         for i,date in enumerate(dates):
             bar=history.get(date,{})
-            close,average=bar.get('c'),bar.get('sma50')
-            if finite(close) and close>0 and finite(average) and average>0:
-                counts[i]+=1
-                above[i]+=int(close>average)
-            elif date==day and len(history)>=50:
-                raise ValueError(f'Missing current ETF SMA50 or close for {symbol}')
-    series=[round(100*n/count,2) if count else None for n,count in zip(above,counts)]
+            for k in keys:
+                if finite(bar.get(k)) and bar[k]>0:
+                    eligible[k][i]+=1
+                    above[k][i]+=int(bar['c']>bar[k])
+                elif k=='sma50' and date==day and len(history)>=50:
+                    raise ValueError(f'Missing current ETF SMA50 for {symbol}')
+    curves={k:[round(100*n/count,2) if count else None for n,count in zip(above[k],eligible[k])] for k in keys}
+    series=curves['sma50']
     return {'basis':'all_unique_etf_products','symbols':symbols,'total':len(symbols),
-            'eligible_history':counts,'above_history':above,'above_sma50_pct':series[-1],
-            'delta_5_pp':delta(series,5),'delta_20_pp':delta(series,20),'dates':dates,'history':series}
+            'averages':curves,'coverage':eligible,'eligible_history':eligible['sma50'],'above_history':above['sma50'],
+            'above_sma50_pct':series[-1],'delta_5_pp':delta(series,5),'delta_20_pp':delta(series,20),
+            'dates':dates,'history':series}
 
 
 def regime_state(spy,nasdaq,sectors,config):

@@ -32,3 +32,14 @@
 .map-updates button[aria-pressed=true]{border-color:#ddd}
 .map-updates strong{font-size:15px}
 .etf-table input.map-visible{width:15px;height:15px;margin:0 9px 0 0;vertical-align:middle;accent-color:#eee;cursor:pointer}
+.leader-chart{display:block;width:100%;min-width:780px}
+.leader-chart [data-point]:hover{stroke:white;stroke-width:2}
+.leader-controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.leader-controls select{max-width:100%;padding:9px;color:#eee;background:#191919;border:1px solid #444;border-radius:5px;font:inherit}
+.leader-ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px;margin-top:16px;align-items:start}
+.leader-ranks .card{min-width:0;padding:16px}
+.leader-ranks table{width:100%;font-size:13px;border-collapse:collapse}
+.leader-ranks :is(th,td){text-align:left;padding:9px 5px;border-bottom:1px solid #303030;white-space:nowrap}
+#leaders>article{padding:18px}
+#leaderInfo,#leaderCount{font-size:12px;color:#bbb}
+#leaders{scroll-margin-top:80px}
