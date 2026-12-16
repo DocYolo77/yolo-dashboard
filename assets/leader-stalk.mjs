@@ -14,13 +14,14 @@ export function leaderPoints(groups,mode,id){
   }).sort((a,b)=>Number(a.etf)-Number(b.etf));
 }
 
-export function leadersChart(points,count){
+export function leadersChart(points,count,zoom=1){
+  const span=978*zoom, right=70+span, mid=70+span/2;
   if(!points.length)return '<p>Für diese Auswahl fehlen Tageskurse.</p>';
   const magnitude=Math.max(5,...points.map(p=>Math.abs(p.value)));
-  const step=Math.ceil(magnitude/4),x=r=>1048-(r-1)*978/Math.max(1,count-1),y=v=>242-v*48/step;
+  const step=Math.ceil(magnitude/4),x=r=>right-(r-1)*span/Math.max(1,count-1),y=v=>242-v*48/step;
   const quadrant=(strong,up)=>{
     const n=points.filter(p=>(p.rank<=count/2)===strong&&(up?p.value>0:p.value<0)).length;
-    return `<text x="${strong?1054:66}" y="${up?33:462}" text-anchor="${strong?'end':'start'}">${strong?'Starke':'Schwache'} Themen · ${up?'↑':'↓'} ${n}</text>`;
+    return `<text x="${strong?right+6:66}" y="${up?33:462}" text-anchor="${strong?'end':'start'}">${strong?'Starke':'Schwache'} Themen · ${up?'↑':'↓'} ${n}</text>`;
   };
   const labels=[];
   const dots=points.map((p,i)=>{
@@ -29,20 +30,26 @@ export function leadersChart(points,count){
     const shape=p.etf?`<rect x="${px-5}" y="${py-5}" width="10" height="10" stroke="#fff"/>`:`<circle cx="${px}" cy="${py}" r="3.6"/>`;
     return `<g data-point="${i}" data-ticker="${escape(p.symbol)}" fill="${p.value>0?'#62ce93':p.value<0?'#ed7979':'#aaa'}" aria-label="${title}" fill-opacity="${p.etf?1:.64}">${shape}</g>`;
   });
-  for(const p of [...points].sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))){
-    if(labels.length>=10)break;
-    const px=x(p.rank),py=y(p.value),left=px>920,tx=left?px-125:px+9;
-    if(labels.some(l=>Math.abs(l.tx-tx)<125&&Math.abs(l.py-py)<18))continue;
-    labels.push({tx,py,html:`<text x="${left?px-9:tx}" y="${py+4}" text-anchor="${left?'end':'start'}" style="pointer-events:none;paint-order:stroke;stroke:#141414;stroke-width:3px">${escape(p.symbol)} ${signed(p.value,' %')}</text>`});
+  const sorted=[...new Map(points.map(p=>[p.symbol,p])).values()].sort((a,b)=>b.value-a.value);
+  const priority=new Set([...sorted.slice(0,2),sorted.at(-1)]);
+  const rest=sorted.filter(p=>!priority.has(p)).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  for(const p of [...priority,...rest]){
+    if(labels.length>=3+Math.floor((zoom-1)*18))break;
+    const px=x(p.rank),left=px>right-135,tx=left?px-135:px+9;
+    let py=y(p.value);
+    const overlaps=()=>labels.some(l=>Math.abs(l.tx-tx)<144&&Math.abs(l.py-py)<18);
+    if(!priority.has(p)&&overlaps())continue;
+    while(overlaps())py+=18;
+    labels.push({tx,py,html:`<text class="leader-name" x="${left?px-9:tx}" y="${py+4}" text-anchor="${left?'end':'start'}">${escape(p.symbol)} ${signed(p.value,' %')}</text>`});
   }
-  return `<div class="map-scroll"><svg class="leader-chart" viewBox="0 0 1080 515" aria-label="Tagesrendite nach Themenrang"><g fill="#ccc" font-size="12">
-  <rect x="57" y="12" width="1004" height="230" fill="#56c48c" opacity=".06"/><rect x="57" y="242" width="1004" height="230" fill="#ef7272" opacity=".06"/>
-  <rect x="57" y="12" width="502" height="460" fill="#fff" opacity=".025"/>
-  <path d="M559 12V472 M57 242H1061" stroke="#888"/>
-  ${Array.from({length:9},(_,i)=>`<path d="M57 ${50+i*48}h1004" stroke="#ffffff16"/><text x="50" y="${54+i*48}" text-anchor="end">${(4-i)*step}%</text>`).join('')}
+  return `<div class="map-scroll"><svg class="leader-chart" style="width:${(span+102)/10.8}%;min-width:${(span+102)*780/1080}px" viewBox="0 0 ${span+102} 515" aria-label="Tagesrendite nach Themenrang"><g fill="#ccc" font-size="12">
+  <rect x="57" y="12" width="${span+26}" height="230" fill="#56c48c" opacity=".06"/><rect x="57" y="242" width="${span+26}" height="230" fill="#ef7272" opacity=".06"/>
+  <rect x="57" y="12" width="${span/2+13}" height="460" fill="#fff" opacity=".025"/>
+  <path d="M${mid} 12V472 M57 242H${right+13}" stroke="#888"/>
+  ${Array.from({length:9},(_,i)=>`<path d="M57 ${50+i*48}h${span+26}" stroke="#ffffff16"/><text x="50" y="${54+i*48}" text-anchor="end">${(4-i)*step}%</text>`).join('')}
   ${[true,false].flatMap(a=>[true,false].map(b=>quadrant(a,b))).join('')}
   ${Array.from({length:count},(_,i)=>i===0||i===count-1||((i+1)%5===0&&i<count-3)?`<text x="${x(i+1)}" y="493" text-anchor="middle">#${i+1}</text>`:'').join('')}
-  ${dots.join('')}${labels.map(l=>l.html).join('')}</g></svg></div>`;
+  ${dots.join('')}${labels.map(l=>l.html).join('')}<text class='leader-hover'/></g></svg></div>`;
 }
 
 export function installLeaders(data){
@@ -54,21 +61,47 @@ export function installLeaders(data){
   panel.innerHTML=`<article class="card"><h2>Tagesrendite nach Themenrang · EOD</h2>
   <div class="leader-controls"><select aria-label="Wertpapiere"><option value="all">Aktien und ETFs</option><option value="stocks">Nur Aktien</option><option value="etf">Nur ETFs</option></select>
   <select aria-label="Thema"><option value="">Alle Themen mit RS-Rang</option>${groups.map(g=>`<option value="${escape(g.id)}">#${g.assessment.rs_rank} · ${escape(g.name)} (${escape(g.primary)})</option>`).join('')}</select></div>
+  <div class="leader-controls"><button data-zoom="-1" aria-label="Rauszoomen">−</button><output></output><button data-zoom="1" aria-label="Reinzoomen">+</button><button data-zoom="0">Zurücksetzen</button></div>
   <p class="small" id="leaderCount"></p><div id="leaderPlot"></div><p id="leaderInfo" role="status"></p></article>
   <div class="leader-ranks">${ranking('Top 10 · Relative Stärke',groups.slice(0,10))}${ranking('Bottom 5',groups.slice(-5))}</div>`;
   const [mode,theme]=panel.querySelectorAll('select'),plot=panel.querySelector('#leaderPlot'),info=panel.querySelector('#leaderInfo');
+  const levels=[1,1.5,2,3,4,6,8,12,16];
+  let level=0;
   function draw(){
+    const zoom=levels[level];
+    panel.querySelector('output').textContent=zoom+'×';
+    panel.querySelector('[data-zoom="-1"]').disabled=!level;
+    panel.querySelector('[data-zoom="1"]').disabled=level===levels.length-1;
     const points=leaderPoints(groups,mode.value,theme.value);
     panel.querySelector('#leaderCount').textContent=`● ${points.filter(p=>!p.etf).length} Aktienpositionen · ■ ${points.filter(p=>p.etf).length} Themen-ETFs · Themen-RS von schwach nach stark · Rang 1 rechts · Mehrfachzugehörigkeit je Thema gezählt`;
-    plot.innerHTML=leadersChart(points,groups.length);
+    plot.innerHTML=leadersChart(points,groups.length,zoom);
     info.textContent='Punkt berühren für Details. Thema in der Rangliste wählen, um die Grafik zu filtern.';
+    const label=plot.querySelector('.leader-hover');
+    plot.onpointerout=()=>{if(label)label.textContent='';};
     plot.onpointerover=plot.onclick=e=>{
       const p=points[e.target.closest('[data-point]')?.dataset.point];
-      if(p)info.textContent=`${p.symbol} · ${signed(p.value,' %')} · #${p.rank} ${p.group.name} (${p.group.primary})`;
+      if(!p)return;
+      const shape=e.target.closest('[data-point]').firstElementChild;
+      const b=shape.getBBox(),cx=b.x+b.width/2,left=cx>shape.ownerSVGElement.viewBox.baseVal.width-160;
+      label.setAttribute('x',cx+(left?-9:9));
+      label.setAttribute('y',b.y+b.height/2+4);
+      label.setAttribute('text-anchor',left?'end':'start');
+      label.textContent=p.symbol+' '+signed(p.value,' %');
+      info.textContent=`${p.symbol} · ${signed(p.value,' %')} · #${p.rank} ${p.group.name} (${p.group.primary})`;
     };
   }
   panel.onchange=draw;
   panel.onclick=e=>{
+    const control=e.target.closest('[data-zoom]');
+    if(control){
+      const old=plot.querySelector('.map-scroll'),delta=Number(control.dataset.zoom);
+      const center=old?(old.scrollLeft+old.clientWidth/2)/old.scrollWidth:.5;
+      level=delta?Math.max(0,Math.min(levels.length-1,level+delta)):0;
+      draw();
+      const next=plot.querySelector('.map-scroll');
+      if(next&&level)next.scrollLeft=center*next.scrollWidth-next.clientWidth/2;
+      return;
+    }
     const button=e.target.closest('[data-leader]');
     if(button){theme.value=button.dataset.leader;draw();panel.scrollIntoView({block:'start'});}
   };

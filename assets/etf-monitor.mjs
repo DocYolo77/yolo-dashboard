@@ -1,10 +1,10 @@
-import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216c';
-import {installLeaders} from './leader-stalk.mjs?v=20261216c';
+import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216d';
+import {installLeaders} from './leader-stalk.mjs?v=20261216d';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
 const signed=(value,suffix='')=>finite(value)?signedNumber(value,suffix):'';
-import {installMomentumMap} from './momentum-map.mjs?v=20261216c';
+import {installMomentumMap} from './momentum-map.mjs?v=20261216d';
 
 export const monitorCategories=[
   {id:'all',name:'Alles'},

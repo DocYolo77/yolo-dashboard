@@ -30,3 +30,12 @@ html[data-theme=light] .ticker-chart-svg path[data-average=ema10]{stroke:#314366
 html[data-theme=light] .ticker-chart-legend span:first-child{--ma-color:#314366!important}
 html[data-theme=light] .ticker-chart-popover{box-shadow:0 10px 40px #18243b26}
 @media(max-width:600px){.topbar .mode-switch{padding:5px 8px}}
+
+.leader-chart :is(.leader-name,.leader-hover){pointer-events:none;paint-order:stroke;stroke:#141414;stroke-width:3px;transition:opacity .15s}
+.leader-chart:has(.leader-hover:not(:empty)) .leader-name{opacity:.13}
+.leader-chart .leader-hover{fill:#fff;font-weight:700}
+html[data-theme=light] .leader-chart :is(.leader-name,.leader-hover){stroke:#fff;stroke-width:3px;fill:#16202e}
+.leader-controls button{background:transparent;color:inherit;border:1px solid #8887;border-radius:6px;padding:6px 12px;cursor:pointer}
+.leader-controls button:disabled{opacity:.4;cursor:default}
+.leader-controls output{align-self:center}
+@media(prefers-reduced-motion:no-preference){.leader-name{animation:label-in .2s ease-out}@keyframes label-in{from{opacity:0}}}
