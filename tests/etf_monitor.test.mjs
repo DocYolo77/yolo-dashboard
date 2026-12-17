@@ -63,6 +63,20 @@ test('theme drill-down shows real dated holdings, gaps and sample coverage',()=>
   assert.match(renderMembers(n.groups.find(g=>g.primary==='AMLP')),/Keine Bestandsdaten verfügbar/);
 });
 
+test('ETF holdings sort by displayed values with missing numbers at the end',()=>{
+  const bundle=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
+  const group={...bundle.groups.find(g=>g.primary==='HACK'),members:[
+    {symbol:'LOW',name:'Zeta',returns_pct:{'1m':-12}},
+    {symbol:'NODATA',name:'Alpha',returns_pct:{'1m':null}},
+    {symbol:'HIGH',name:'Beta',returns_pct:{'1m':2}},
+  ]};
+  const tableOrder=options=>[...renderMembers(group,options).matchAll(/<tr><td><strong>(\w+)<\/strong>/g)].map(match=>match[1]);
+  assert.deepEqual(tableOrder({key:'1m',descending:true}),['HIGH','LOW','NODATA']);
+  assert.deepEqual(tableOrder({key:'1m',descending:false}),['LOW','HIGH','NODATA']);
+  assert.deepEqual(tableOrder({key:'name',descending:false}),['NODATA','HIGH','LOW']);
+  assert.match(renderMembers(group,{key:'1m',descending:false}),/aria-sort="ascending"><button[^>]+data-detail-sort="1m"/);
+});
+
 test('comparison products and sectors do not create extra theme score votes',()=>{
   const n=JSON.parse(fs.readFileSync(new URL('../data/etf_narratives.json',import.meta.url)));
   const d={...data,narrative_groups:Object.fromEntries(n.groups.map(g=>[g.id,g]))};

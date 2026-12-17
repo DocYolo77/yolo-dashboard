@@ -54,6 +54,18 @@ test('direction filters preserve chart axes and show only matching equal-size ac
   assert.deepEqual(zero(all),zero(up));
 });
 
+test('filtered points get ticker labels where there is room and all appear in the list',()=>{
+  const points=mapPoints(data,groups);
+  const filtered=mapMarkup(points,points,'all',null,true,[],true);
+  assert.equal((filtered.match(/data-map-entry=/g)||[]).length,points.length);
+  assert.match(filtered,/map-label-visible/);
+  assert.match(filtered,/<strong>HACK<\/strong> <span>Cybersecurity<\/span>/);
+  assert.doesNotMatch(mapMarkup(points,points),/map-label-visible|data-map-entry/);
+  const subset=points.filter(p=>p.direction==='rising');
+  const rising=mapMarkup(points,points,'rising');
+  assert.equal((rising.match(/data-map-entry=/g)||[]).length,subset.length);
+});
+
 test('sector map is separate, untrusted labels are escaped, and empty filters have explicit state',()=>{
   assert.equal(mapPoints(data,data.groups.filter(g=>g.category==='sector')).length,11);
   const point={...mapPoints(data,groups)[0],name:'<img src=x onerror=alert(1)>',symbol:'<script>'};

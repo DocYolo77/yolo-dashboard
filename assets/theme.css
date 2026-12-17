@@ -39,3 +39,8 @@ html[data-theme=light] .leader-chart :is(.leader-name,.leader-hover){stroke:#fff
 .leader-controls button:disabled{opacity:.4;cursor:default}
 .leader-controls output{align-self:center}
 @media(prefers-reduced-motion:no-preference){.leader-name{animation:label-in .2s ease-out}@keyframes label-in{from{opacity:0}}}
+
+html[data-theme=light] .map-dot-label.map-label-visible {
+  fill: #202630;
+  stroke: #fff;
+}
