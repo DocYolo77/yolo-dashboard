@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {historyChart} from '../assets/dashboard-charts.mjs';
 import {breadthSpecs} from '../assets/marktbreite.mjs';
-import {calculatePosition} from '../assets/trade-calculator.mjs';
+import {calculatePosition,calculateTakeProfit} from '../assets/trade-calculator.mjs';
 test('breadth ranges preserve aligned dates, real zeros and gaps',()=>{
   const dates=Array.from({length:90},(_,i)=>`day-${i}`),values=dates.map((_,i)=>i===88?null:i===89?0:i);
   const chart=historyChart({dates,series:[{name:'test',values}],range:'1M'});
@@ -37,6 +37,17 @@ test('position sizing honours currency conversion, rounding and stop allocations
 test('invalid stops and nonfinite or negative risk cannot produce stale results',()=>{
   const input={equity:100000,riskPct:.5,entry:150,stop:142.5};
   for(const patch of [{stop:150},{stop:160},{equity:0},{fx:0},{riskPct:-1},{entry:NaN},{riskPct:101}])assert.throws(()=>calculatePosition({...input,...patch}));
+});
+test('take-profit targets respect direction, initial risk and whole-share exits',()=>{
+  const input={entry:150,riskPerShare:7.5,shares:66,direction:'long',unit:'percent',target:10,exitPct:25};
+  assert.deepEqual(calculateTakeProfit(input),{price:165,quantity:16,remaining:50});
+  assert.deepEqual(calculateTakeProfit({...input,direction:'short',unit:'r',target:2,exitPct:100}),
+    {price:135,quantity:66,remaining:0});
+  assert.deepEqual(calculateTakeProfit({...input,direction:'short',target:10,exitPct:1}),
+    {price:135,quantity:0,remaining:66});
+  for(const patch of [{direction:'short',target:100},{target:NaN},{exitPct:0},{exitPct:101}]){
+    assert.throws(()=>calculateTakeProfit({...input,...patch}));
+  }
 });
 test('new navigation reaches every section and excludes Opportunities',()=>{
   const details=fs.readFileSync(new URL('../dashboard-details.html',import.meta.url),'utf8');

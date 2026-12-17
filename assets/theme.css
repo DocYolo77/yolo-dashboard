@@ -44,3 +44,17 @@ html[data-theme=light] .map-dot-label.map-label-visible {
   fill: #202630;
   stroke: #fff;
 }
+html[data-theme=light] .momentum-map-svg {
+  --map-preview-color: #805c0a;
+}
+html[data-theme=light] :is(.trade-action,.trade-saved) {
+  background: #f0f2f5;
+  border-color: #cdd3db;
+  color: #28323c;
+}
+html[data-theme=light] .trade-saved[aria-pressed="true"] {
+  border-color: #8d6a11;
+}
+html[data-theme=light] :is(.sizer-inputs label,.trade-book-heading p,.trade-saved small,.map-ticker-heading label) {
+  color: #515b68;
+}

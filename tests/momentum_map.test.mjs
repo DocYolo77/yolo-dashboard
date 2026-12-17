@@ -66,6 +66,24 @@ test('filtered points get ticker labels where there is room and all appear in th
   assert.equal((rising.match(/data-map-entry=/g)||[]).length,subset.length);
 });
 
+test('ticker list sorts by score and signed momentum, keeping unranked entries last',()=>{
+  const sample=mapPoints(data,groups)[0];
+  const points=[
+    {...sample,id:'A',symbol:'A',score:40,momentum:12},
+    {...sample,id:'B',symbol:'B',score:60,momentum:-16},
+    {...sample,id:'C',symbol:'C',score:null,momentum:null},
+    {...sample,id:'D',symbol:'D',score:50,momentum:0},
+  ];
+  const order=key=>{
+    const markup=mapMarkup(points,points,'all',null,true,[],true,key);
+    return [...markup.matchAll(/data-map-entry="([^"]+)"/g)].map(match=>match[1]);
+  };
+  assert.deepEqual(order('score-desc'),['B','D','A','C']);
+  assert.deepEqual(order('score-asc'),['A','D','B','C']);
+  assert.deepEqual(order('momentum-desc'),['A','D','B','C']);
+  assert.deepEqual(order('momentum-asc'),['B','D','A','C']);
+});
+
 test('sector map is separate, untrusted labels are escaped, and empty filters have explicit state',()=>{
   assert.equal(mapPoints(data,data.groups.filter(g=>g.category==='sector')).length,11);
   const point={...mapPoints(data,groups)[0],name:'<img src=x onerror=alert(1)>',symbol:'<script>'};
