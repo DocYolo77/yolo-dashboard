@@ -1,11 +1,15 @@
 import {breadthPanels} from './market-diagnostics.mjs?v=20261216a';
-import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
+import {historyChart,loadOverview,fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261217c';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
+const averageColors=[
+  'var(--breadth-sma5,#eee)','var(--breadth-ema10,#bbb)','var(--breadth-ema21,#888)',
+  'var(--breadth-sma50,#c9ba59)','var(--breadth-sma200,#666)',
+];
 export const breadthSpecs=[
-  {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['#ddd','#c9ba59'],dates:'summation_zscore_dates',sigma:true},
-  {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['#bbb'],dates:'mco_zscore_dates',sigma:true},
-  {id:'averages',title:'Nasdaq 100 · Aktien über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'kma_dates'},
-  {id:'sectors',title:'ETFs über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:['#eee','#bbb','#888','#c9ba59','#666'],percent:true,dates:'sector_dates'},
+  {id:'mcsi',title:'McClellan Summation Index',keys:['summation_zscore_history','summation_zscore_sma10_history'],names:['MCSI (z)','10 SMA'],colors:['var(--breadth-summation,#ddd)','var(--breadth-sma50,#c9ba59)'],dates:'summation_zscore_dates',sigma:true},
+  {id:'mco',title:'McClellan Oscillator',keys:['mco_zscore_history'],names:['MCO (z)'],colors:['var(--breadth-oscillator,#bbb)'],dates:'mco_zscore_dates',sigma:true},
+  {id:'averages',title:'Nasdaq 100 · Aktien über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:averageColors,percent:true,dates:'kma_dates'},
+  {id:'sectors',title:'ETFs über wichtigen Durchschnitten',keys:['sma5','ema10','ema21','sma50','sma200'],names:['SMA5','EMA10','EMA21','SMA50','SMA200'],colors:averageColors,percent:true,dates:'sector_dates'},
   {id:'highlow',title:'High/Low Oscillator',keys:['hl_history'],names:['Neue Hochs minus neue Tiefs'],dates:'hl_dates',histogram:true},
 ];
 if(typeof document!=='undefined'){

@@ -20,7 +20,7 @@ export function historyChart({series,dates,range='all',percent=false,sigma=false
   const levels=sigma?[-2,-1,0,1,2]:percent?[0,25,50,75,100]:[low,(low+high)/2,high];
   for(const value of levels){const color=sigma?(value>0?'#b96360':value<0?'#649c73':'#555'):'#303030';svg+=`<line x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}" stroke="${color}" ${sigma&&Math.abs(value)===1?'stroke-dasharray="5 5"':''}/><text x="${right+10}" y="${y(value)+4}">${fmt(value,percent?0:1)}${sigma?' σ':percent?' %':''}</text>`;}
   for(const s of usable){
-    if(histogram){const w=Math.max(1,(right-left)/labels.length*.7);svg+=s.values.map((v,i)=>finite(v)?`<rect x="${x(i)-w/2}" y="${Math.min(y(v),y(0))}" width="${w}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${v>0?'#71c98b':v<0?'#ef7773':'#888'}"><title>${escape(labels[i])}: ${fmt(v)}</title></rect>`:'').join('');}
+    if(histogram){const w=Math.max(1,(right-left)/labels.length*.7);svg+=s.values.map((v,i)=>finite(v)?`<rect x="${x(i)-w/2}" y="${Math.min(y(v),y(0))}" width="${w}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${v>0?'var(--breadth-up,#71c98b)':v<0?'var(--breadth-down,#ef7773)':'#888'}"><title>${escape(labels[i])}: ${fmt(v)}</title></rect>`:'').join('');}
     else{let pen=false;const path=s.values.map((v,i)=>{if(!finite(v)){pen=false;return '';}const cmd=pen?'L':'M';pen=true;return `${cmd}${x(i)},${y(v)}`;}).join(' ');svg+=`<path data-series="${escape(s.name)}" d="${path}" fill="none" stroke="${s.color??'#ddd'}" stroke-width="1.6" ${s.dashed?'stroke-dasharray="5 4"':''}/>`;}
   }
   const ticks=width<600?3:6;

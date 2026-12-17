@@ -1,7 +1,7 @@
 import {momentumRegimePanels,regimeScore} from './market-diagnostics.mjs?v=20261216a';
 import {installEtfMonitor} from './etf-monitor.mjs?v=20261217b';
 import {loadOverview} from './dashboard-charts.mjs?v=20261208d';
-import {installTradeCalculator} from './trade-calculator-ui.mjs?v=20261217b';
+import {installTradeCalculator} from './trade-calculator-ui.mjs?v=20261217c';
 import {globalMarkets,sentimentPanels,priceStructure,benchmarkTable} from './market-context.mjs?v=20261208d';
 const $=id=>document.getElementById(id);
 if(typeof document!=='undefined'){

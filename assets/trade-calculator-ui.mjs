@@ -1,4 +1,4 @@
-import {calculatePosition,calculateTakeProfit} from './trade-calculator.mjs?v=20261217b';
+import {calculatePosition,calculateTakeProfitPlan} from './trade-calculator.mjs?v=20261217c';
 import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 
 const storagePrefix='yolo-trade-v1:';
@@ -6,8 +6,25 @@ const activeKey='yolo-trade-active';
 const fieldIds={
   ticker:'calcTicker',equity:'calcEquity',riskPct:'calcRisk',direction:'calcDirection',
   currency:'calcCurrency',entry:'calcEntry',stop:'calcStop',fx:'calcFx',mode:'calcMode',
-  unit:'calcTargetUnit',target:'calcTarget',exitPct:'calcExitPct',
 };
+const defaultTarget={unit:'percent',target:'10',exitPct:'25'};
+const targetUnits={percent:'Prozent',r:'R',price:'Zielkurs'};
+
+function storedTargets(values){
+  if(Array.isArray(values.targets)){
+    return values.targets.map(target=>({
+      unit:Object.hasOwn(targetUnits,target?.unit)?target.unit:'percent',
+      target:typeof target?.target==='string'?target.target:'',
+      exitPct:typeof target?.exitPct==='string'?target.exitPct:'',
+    }));
+  }
+  // Profiles saved with the single take-profit calculator retain their target.
+  return [{
+    unit:values.unit==='r'?'r':'percent',
+    target:typeof values.target==='string'?values.target:defaultTarget.target,
+    exitPct:typeof values.exitPct==='string'?values.exitPct:defaultTarget.exitPct,
+  }];
+}
 
 function positionInput(values){
   return {
@@ -17,15 +34,17 @@ function positionInput(values){
   };
 }
 
-function takeProfit(values,input,position){
-  return calculateTakeProfit({
+function takeProfitPlan(values,input,position){
+  return calculateTakeProfitPlan({
     entry:input.entry,direction:input.direction,shares:position.shares,riskPerShare:position.riskPerShare,
-    unit:values.unit,target:Number(values.target),exitPct:Number(values.exitPct),
-  });
+  },values.targets);
 }
 
 const tradeName=values=>values.ticker.trim().toUpperCase()||'Ohne Ticker';
 const priceText=(value,currency)=>fmt(value,Math.max(2,Math.min(6,Math.ceil(-Math.log10(value))+2)))+' '+currency;
+const targetPriceText=(price,currency,target)=>target.unit==='price'
+  ?price.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:8})+' '+currency
+  :priceText(price,currency);
 const resultCards=entries=>entries.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
 
 function tradeSummary(values){
@@ -35,8 +54,16 @@ function tradeSummary(values){
   try{
     const position=calculatePosition(input);
     summary.push(fmt(position.shares,0)+' Stk.');
-    const target=takeProfit(values,input,position);
-    if(target.quantity)summary.push(`TP ${fmt(target.quantity,0)} × ${priceText(target.price,input.currency)}`);
+    const plan=takeProfitPlan(values,input,position);
+    if(plan.overAllocated)summary.push('TP-Anteile prüfen');
+    else if(plan.quantity){
+      if(values.targets.length===1){
+        const {price,quantity}=plan.rows[0].result;
+        summary.push(`TP ${fmt(quantity,0)} × ${targetPriceText(price,input.currency,values.targets[0])}`);
+      }else{
+        summary.push(`${values.targets.length} TP · ${fmt(plan.quantity,0)} Stk.`);
+      }
+    }
   }catch{
     // A draft can have incomplete inputs. Its ticker and entry are still useful in the list.
   }
@@ -47,8 +74,12 @@ export function installTradeCalculator(){
   const byId=id=>document.getElementById(id);
   const controls=Object.fromEntries(Object.entries(fieldIds).map(([field,id])=>[field,byId(id)]));
   const saveStatus=byId('calcSaveStatus'),list=byId('calcTradeList');
-  const readFields=()=>Object.fromEntries(Object.entries(controls).map(([field,control])=>[field,control.value]));
-  const defaults=readFields(),trades=new Map();
+  const profitInputs=byId('calcProfitInputs'),addTarget=byId('calcAddTarget');
+  const targetRows=()=>[...profitInputs.querySelectorAll('[data-tp-row]')];
+  const readTargets=()=>targetRows().map(row=>Object.fromEntries(
+    [...row.querySelectorAll('[data-tp-input]')].map(control=>[control.dataset.tpInput,control.value])));
+  const readFields=()=>({...Object.fromEntries(Object.entries(controls).map(([field,control])=>[field,control.value])),targets:readTargets()});
+  const defaults={...readFields(),targets:[defaultTarget]},trades=new Map();
   let active=null;
 
   function reportStorage(message=''){
@@ -62,8 +93,9 @@ export function installTradeCalculator(){
     let record;
     try{record=JSON.parse(raw);}catch{return;}
     if(!record?.values||!Number.isFinite(record.updatedAt))return;
-    const values=Object.fromEntries(Object.entries(defaults).map(([field,fallback])=>
-      [field,typeof record.values[field]==='string'?record.values[field]:fallback]));
+    const values=Object.fromEntries(Object.keys(fieldIds).map(field=>
+      [field,typeof record.values[field]==='string'?record.values[field]:defaults[field]]));
+    values.targets=storedTargets(record.values);
     trades.set(id,{values,updatedAt:record.updatedAt});
   }
 
@@ -77,20 +109,52 @@ export function installTradeCalculator(){
     ).join('')||'<p class="small">Noch keine Trades gespeichert.</p>';
   }
 
+  function renderTargetInputs(targets){
+    profitInputs.innerHTML=targets.map((target,index)=>`<div class="calc-target-row" data-tp-row>
+      <div class="calc-target-heading">
+        <h4>Take Profit ${index+1}</h4>
+        <button type="button" class="trade-action" data-remove-target="${index}" aria-label="Take Profit ${index+1} entfernen">Entfernen</button>
+      </div>
+      <div class="sizer-inputs">
+        <label>Ziel in<select data-tp-input="unit">${Object.entries(targetUnits).map(([key,label])=>
+          `<option value="${key}"${key===target.unit?' selected':''}>${label}</option>`).join('')}</select></label>
+        <label><span data-tp-label></span><input data-tp-input="target" type="number" min="0" step="any" value="${escape(target.target)}"></label>
+        <label>Teil der Position in %<input data-tp-input="exitPct" type="number" min="0" max="100" step="any" value="${escape(target.exitPct)}"></label>
+      </div>
+      <p class="form-error" data-tp-error></p>
+      <dl class="calculator-results" data-tp-result></dl>
+    </div>`).join('');
+  }
+
+  function drawProfit(values,input,position){
+    const plan=position?.shares?takeProfitPlan(values,input,position):null;
+    for(const [index,row] of targetRows().entries()){
+      const target=values.targets[index],rowPlan=plan?.rows[index],result=rowPlan?.result;
+      const label=target.unit==='price'?'Zielkurs in '+input.currency:target.unit==='r'?'Ziel in R':'Kursbewegung in %';
+      row.querySelector('[data-tp-label]').textContent=label;
+      row.querySelector('[data-tp-error]').textContent=rowPlan?.error??(result?.quantity===0?'Der Anteil ergibt weniger als eine ganze Aktie.':'');
+      row.querySelector('[data-tp-result]').innerHTML=result?resultCards([
+        ['Zielkurs',targetPriceText(result.price,input.currency,target)],['Teilverkauf',fmt(result.quantity,0)+' Stück'],
+      ]):'';
+    }
+    byId('calcProfitError').textContent=plan?.overAllocated?'Die eingegebenen Teilverkäufe überschreiten zusammen 100 % der Position.':'';
+    byId('calcProfitResults').innerHTML=plan&&!plan.overAllocated&&plan.rows.some(row=>row.result)?resultCards([
+      ['Geplanter Teilverkauf gesamt',fmt(plan.quantity,0)+' Stück'],['Restposition',fmt(plan.remaining,0)+' Stück'],
+    ]):'';
+  }
+
   function draw(values){
     const input=positionInput(values),{currency}=input;
     byId('calcActiveHeading').textContent=values.ticker.trim()?tradeName(values):'Trade berechnen';
     byId('calcDeleteTrade').hidden=!active;
-    byId('calcTargetLabel').textContent=values.unit==='r'?'Ziel in R':'Kursbewegung in %';
     controls.fx.disabled=currency==='EUR';
-    byId('calcProfitResults').innerHTML='';
-    byId('calcProfitError').textContent='';
     let result;
     try{
       result=calculatePosition(input);
     }catch(error){
       byId('calcError').textContent=error.message;
       for(const id of ['calculatorResults','calculatorStops','calculatorTargets'])byId(id).innerHTML='';
+      drawProfit(values,input,null);
       return;
     }
 
@@ -104,17 +168,7 @@ export function installTradeCalculator(){
       `<tr><td>Stop ${index+1}</td><td>${priceText(stop.price,currency)}</td><td>${fmt(stop.quantity,0)}</td><td>${fmt(stop.percent)} %</td><td class="${tone(stop.pnl)}">${signed(stop.pnl)} EUR</td></tr>`).join('');
     byId('calculatorTargets').innerHTML=result.targets.map(target=>
       `<div><p class="metric-description">${target.r}R</p><p>${target.price>0?priceText(target.price,currency):'Nicht erreichbar (Kurs ≤ 0)'}</p><p class="positive">${target.price>0?signed(target.pnl)+' EUR':'—'}</p></div>`).join('');
-    if(!result.shares)return;
-    try{
-      const {price,quantity,remaining}=takeProfit(values,input,result);
-      byId('calcProfitResults').innerHTML=resultCards([
-        ['Zielkurs',priceText(price,currency)],['Teilverkauf',fmt(quantity,0)+' Stück'],
-        ['Restposition',fmt(remaining,0)+' Stück'],
-      ]);
-      if(!quantity)byId('calcProfitError').textContent='Der gewählte Anteil ergibt weniger als eine ganze Aktie.';
-    }catch(error){
-      byId('calcProfitError').textContent=error.message;
-    }
+    drawProfit(values,input,result);
   }
 
   function openTrade(id,values){
@@ -124,6 +178,7 @@ export function installTradeCalculator(){
       else sessionStorage.removeItem(activeKey);
     }catch{}
     for(const [field,control] of Object.entries(controls))control.value=values[field];
+    renderTargetInputs(values.targets);
     draw(readFields());
     drawList();
   }
@@ -158,7 +213,24 @@ export function installTradeCalculator(){
   openTrade(initial??null,initial?trades.get(initial).values:defaults);
 
   byId('calcPositionInputs').addEventListener('input',saveEdit);
-  byId('calcProfitInputs').addEventListener('input',saveEdit);
+  profitInputs.addEventListener('input',saveEdit);
+  addTarget.addEventListener('click',()=>{
+    const targets=readTargets();
+    targets.push({unit:'price',target:'',exitPct:''});
+    renderTargetInputs(targets);
+    saveEdit();
+    targetRows().at(-1).querySelector('[data-tp-input="target"]').focus();
+  });
+  profitInputs.addEventListener('click',event=>{
+    const button=event.target.closest('[data-remove-target]');
+    if(!button)return;
+    const targets=readTargets(),index=Number(button.dataset.removeTarget);
+    targets.splice(index,1);
+    renderTargetInputs(targets);
+    saveEdit();
+    const next=targetRows()[Math.min(index,targets.length-1)];
+    (next?.querySelector('[data-remove-target]')??addTarget).focus();
+  });
   list.addEventListener('click',event=>{
     const button=event.target.closest('[data-trade-id]');
     if(!button)return;

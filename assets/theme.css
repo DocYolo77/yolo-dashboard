@@ -29,6 +29,28 @@ html[data-theme=light] .ticker-chart-svg{background:white}
 html[data-theme=light] .ticker-chart-svg path[data-average=ema10]{stroke:#314366}
 html[data-theme=light] .ticker-chart-legend span:first-child{--ma-color:#314366!important}
 html[data-theme=light] .ticker-chart-popover{box-shadow:0 10px 40px #18243b26}
+:root[data-theme=light] {
+  --qqq-candle-up: #176f56;
+  --qqq-candle-down: #b43648;
+  --qqq-ema10: #244385;
+  --qqq-ema20: #ad5418;
+  --qqq-sma50: #983b56;
+  --qqq-sma200: #4a5664;
+  --breadth-up: #167756;
+  --breadth-down: #b83b4b;
+  --breadth-area: #31599814;
+  --breadth-sma50-line: #315998;
+  --breadth-summation: #315998;
+  --breadth-oscillator: #475569;
+  --breadth-sma5: #244385;
+  --breadth-ema10: #087c75;
+  --breadth-ema21: #784ca6;
+  --breadth-sma50: #8e6818;
+  --breadth-sma200: #4a5664;
+}
+html[data-theme=light] .chart .grid {
+  stroke: #e1e4e9;
+}
 @media(max-width:600px){.topbar .mode-switch{padding:5px 8px}}
 
 .leader-chart :is(.leader-name,.leader-hover){pointer-events:none;paint-order:stroke;stroke:#141414;stroke-width:3px;transition:opacity .15s}

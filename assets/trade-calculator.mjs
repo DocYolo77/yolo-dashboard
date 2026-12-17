@@ -8,15 +8,34 @@ export function calculatePosition({equity,riskPct,entry,stop,fx=1,currency='USD'
 }
 
 export function calculateTakeProfit({entry,direction,shares,riskPerShare,unit,target,exitPct}){
-  if(!['percent','r'].includes(unit)||!Number.isFinite(target)||target<=0){
-    throw new Error('Gib ein positives Kursziel in Prozent oder R ein.');
+  if(!['percent','r','price'].includes(unit)||!Number.isFinite(target)||target<=0){
+    throw new Error('Gib ein positives Ziel ein.');
   }
   if(!Number.isFinite(exitPct)||exitPct<=0||exitPct>100){
     throw new Error('Der Teilverkauf muss über 0 und bei höchstens 100 % liegen.');
   }
+  const sign=direction==='short'?-1:1;
   const priceMove=unit==='percent'?entry*(target/100):riskPerShare*target;
-  const price=entry+(direction==='short'?-priceMove:priceMove);
+  const price=unit==='price'?target:entry+sign*priceMove;
   if(!Number.isFinite(price)||price<=0)throw new Error('Das Ziel muss über einem Kurs von 0 liegen.');
+  if(unit==='price'&&sign*(price-entry)<=0){
+    throw new Error(direction==='short'?'Der Zielkurs muss unter dem Einstieg liegen.':'Der Zielkurs muss über dem Einstieg liegen.');
+  }
   const quantity=Math.floor(shares*exitPct/100);
   return {price,quantity,remaining:shares-quantity};
+}
+
+export function calculateTakeProfitPlan(position,targets){
+  const rows=targets.map(target=>{
+    if(target.target===''||target.exitPct==='')return {};
+    try{
+      return {result:calculateTakeProfit({...position,unit:target.unit,target:Number(target.target),exitPct:Number(target.exitPct)})};
+    }catch(error){
+      return {error:error.message};
+    }
+  });
+  const allocated=rows.reduce((sum,row,index)=>sum+(row.result?Number(targets[index].exitPct):0),0);
+  const quantity=rows.reduce((sum,row)=>sum+(row.result?.quantity??0),0);
+  const overAllocated=allocated>100+1e-8;
+  return {rows,quantity,remaining:overAllocated?null:position.shares-quantity,overAllocated};
 }

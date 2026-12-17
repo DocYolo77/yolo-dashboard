@@ -19,7 +19,10 @@ const text = (id, value) => { $(id).textContent = value; };
 const colored = (id, value, cls) => { const node=$(id);text(id,value);node.className=cls;const card=node.closest?.('.card');if(card)card.hidden=String(value).includes('—'); };
 const details = (id, rows) => { $(id).innerHTML = rows.filter(([,v])=>v!=null&&!String(v).includes('—')).map(([k,v,c='']) => `<dt>${escapeHTML(k)}</dt><dd class="${c}">${escapeHTML(v)}</dd>`).join(''); };
 const empty = (id, heading, message) => { $(id).innerHTML = `<div class="empty"><strong>${escapeHTML(heading)}</strong><p>${escapeHTML(message)}</p></div>`; };
-const colors = {ema10:'#ffffff',ema20:'#ff9f43',sma50:'#ff5b5b',sma200:'#888888'};
+const colors = {
+  ema10:'var(--qqq-ema10,#ffffff)',ema20:'var(--qqq-ema20,#ff9f43)',
+  sma50:'var(--qqq-sma50,#ff5b5b)',sma200:'var(--qqq-sma200,#888888)',
+};
 
 function chartFrame(width, height, low, high, labels, draw, reference) {
   const left=40, right=width-40, top=12, bottom=height-26;
@@ -39,9 +42,9 @@ function miniChart(id, values, dates, bars=false, percent=false) {
   const width=Math.max(280,Math.round($(id).clientWidth));
   const height=Math.max(117,Math.round($(id).clientHeight));
   $(id).innerHTML=chartFrame(width,height,low,high,dates,({x,y,bottom})=>{
-    if(bars) return series.map((v,i)=>`<rect x="${x(i)-1}" y="${Math.min(y(0),y(v))}" width="${Math.max(1,(width-80)/series.length-1)}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${v>=0?'#3dce81':'#e65b65'}"><title>${escapeHTML(dates[i])}: ${format(v)}</title></rect>`).join('');
+    if(bars) return series.map((v,i)=>`<rect x="${x(i)-1}" y="${Math.min(y(0),y(v))}" width="${Math.max(1,(width-80)/series.length-1)}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${v>=0?'var(--breadth-up,#3dce81)':'var(--breadth-down,#e65b65)'}"><title>${escapeHTML(dates[i])}: ${format(v)}</title></rect>`).join('');
     const path=series.map((v,i)=>`${i?'L':'M'}${x(i)},${y(v)}`).join(' ');
-    return `<path d="${path} L${x(series.length-1)},${bottom} L${x(0)},${bottom}Z" fill="#ffffff05"/><path d="${path}" fill="none" stroke="#cccccc" stroke-width="2"/>`;
+    return `<path d="${path} L${x(series.length-1)},${bottom} L${x(0)},${bottom}Z" fill="var(--breadth-area,#ffffff05)"/><path d="${path}" fill="none" stroke="var(--breadth-sma50-line,#cccccc)" stroke-width="2"/>`;
   },percent?50:0);
   $(id).querySelector('svg').setAttribute('aria-label',`${bars?'McClellan Oscillator':'Nasdaq-100-Breadth über SMA50'}, ${series.length} Sitzungen, letzter Wert ${format(series.at(-1))}${percent?' Prozent':''}`);
 }
@@ -57,7 +60,7 @@ function priceChart(data, range) {
   const height=Math.max(245,Math.round($('priceChart').clientHeight));
   $('priceChart').innerHTML=chartFrame(width,height,low,high,bars.map(b=>b.date.slice(5).split('-').reverse().join('.')),({x,y,bottom})=>{
     let marks=''; const w=Math.max(.7,Math.min(6,(width-80)/bars.length*.65));const maxV=Math.max(1,...bars.map(b=>b.v));
-    bars.forEach((b,i)=>{const c=b.c>=b.o?'#eeeeee':'#777777';marks+=`<g><title>${escapeHTML(b.date)} · O ${format(b.o,2)} · H ${format(b.h,2)} · L ${format(b.l,2)} · C ${format(b.c,2)} · Vol ${format(b.v,0)}</title><line x1="${x(i)}" y1="${y(b.h)}" x2="${x(i)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x(i)-w/2}" y="${Math.min(y(b.o),y(b.c))}" width="${w}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}" fill="${c}"/><rect x="${x(i)-w/2}" y="${bottom-b.v/maxV*30}" width="${w}" height="${b.v/maxV*30}" fill="${c}" opacity=".35"/></g>`;});
+    bars.forEach((b,i)=>{const c=b.c>=b.o?'var(--qqq-candle-up,#eeeeee)':'var(--qqq-candle-down,#777777)';marks+=`<g><title>${escapeHTML(b.date)} · O ${format(b.o,2)} · H ${format(b.h,2)} · L ${format(b.l,2)} · C ${format(b.c,2)} · Vol ${format(b.v,0)}</title><line x1="${x(i)}" y1="${y(b.h)}" x2="${x(i)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x(i)-w/2}" y="${Math.min(y(b.o),y(b.c))}" width="${w}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}" fill="${c}"/><rect x="${x(i)-w/2}" y="${bottom-b.v/maxV*30}" width="${w}" height="${b.v/maxV*30}" fill="${c}" opacity=".35"/></g>`;});
     for(const [key,color] of Object.entries(colors)){let pen=false;const path=bars.map((b,i)=>{if(!finite(b[key])){pen=false;return '';}const command=pen?'L':'M';pen=true;return `${command}${x(i)},${y(b[key])}`;}).join(' ');marks+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.6"/>`;}
     return marks;
   });

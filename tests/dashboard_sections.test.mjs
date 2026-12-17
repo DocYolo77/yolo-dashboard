@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {historyChart} from '../assets/dashboard-charts.mjs';
 import {breadthSpecs} from '../assets/marktbreite.mjs';
-import {calculatePosition,calculateTakeProfit} from '../assets/trade-calculator.mjs';
+import {calculatePosition,calculateTakeProfit,calculateTakeProfitPlan} from '../assets/trade-calculator.mjs';
 test('breadth ranges preserve aligned dates, real zeros and gaps',()=>{
   const dates=Array.from({length:90},(_,i)=>`day-${i}`),values=dates.map((_,i)=>i===88?null:i===89?0:i);
   const chart=historyChart({dates,series:[{name:'test',values}],range:'1M'});
@@ -48,6 +48,22 @@ test('take-profit targets respect direction, initial risk and whole-share exits'
   for(const patch of [{direction:'short',target:100},{target:NaN},{exitPct:0},{exitPct:101}]){
     assert.throws(()=>calculateTakeProfit({...input,...patch}));
   }
+});
+test('take-profit plans mix direct prices, percent and R against the same starting quantity',()=>{
+  const position={entry:150,riskPerShare:7.5,shares:66,direction:'long'};
+  const targets=[
+    {unit:'price',target:'160.125',exitPct:'25'},
+    {unit:'percent',target:'10',exitPct:'20'},
+    {unit:'r',target:'3',exitPct:'35'},
+  ];
+  const plan=calculateTakeProfitPlan(position,targets);
+  assert.deepEqual(plan.rows.map(row=>[row.result.price,row.result.quantity]),[[160.125,16],[165,13],[172.5,23]]);
+  assert.equal(plan.remaining,14);
+  const over=calculateTakeProfitPlan(position,[...targets,{unit:'price',target:'190',exitPct:'25'}]);
+  assert.equal(over.overAllocated,true);
+  assert.equal(over.remaining,null);
+  const wrongSide=calculateTakeProfitPlan({...position,direction:'short'},targets.slice(0,1));
+  assert.match(wrongSide.rows[0].error,/unter dem Einstieg/);
 });
 test('new navigation reaches every section and excludes Opportunities',()=>{
   const details=fs.readFileSync(new URL('../dashboard-details.html',import.meta.url),'utf8');
