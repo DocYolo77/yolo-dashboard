@@ -254,7 +254,7 @@ html[data-theme=light] .leader-preview-ring {
   min-width: 180px;
   text-align: left;
 }
-[data-detail-kind] th button {
+:is([data-detail-kind],.setup-table) th button {
   padding: 3px 0;
   font: inherit;
   color: inherit;
@@ -263,18 +263,18 @@ html[data-theme=light] .leader-preview-ring {
   white-space: nowrap;
   cursor: pointer;
 }
-[data-detail-kind] th button:hover {
+:is([data-detail-kind],.setup-table) th button:hover {
   text-decoration: underline;
 }
-[data-detail-kind] th button::after {
+:is([data-detail-kind],.setup-table) th button::after {
   content: " ↕";
   opacity: .55;
 }
-[data-detail-kind] th[aria-sort="ascending"] button::after {
+:is([data-detail-kind],.setup-table) th[aria-sort="ascending"] button::after {
   content: " ↑";
   opacity: 1;
 }
-[data-detail-kind] th[aria-sort="descending"] button::after {
+:is([data-detail-kind],.setup-table) th[aria-sort="descending"] button::after {
   content: " ↓";
   opacity: 1;
 }

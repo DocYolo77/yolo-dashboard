@@ -8,7 +8,7 @@ import shutil
 from scripts.build_fixed_screeners import read, write_output
 from scripts.eod_checkpoint import ROOT, inside
 from scripts.run_daily_dashboard import validate_exports, EXPORTS
-from scripts.build_relative_setups import build as build_relative_setups
+from scripts.build_relative_setups import build as build_relative_setups, fetch_fund_assets
 
 
 def map_charts(store, data, version, day):
@@ -80,7 +80,8 @@ def prepare(store, output):
         day=audit['as_of_date']
         extra=map_charts(store,output/'data',version,day)
         monitor=read(output/'data'/'etf_monitor.json')
-        write_output(output/'data'/'relative_setups.json',build_relative_setups(store,monitor,version,day))
+        write_output(output/'data'/'relative_setups.json',
+                     build_relative_setups(store,monitor,version,day,fund_assets=fetch_fund_assets()))
         extra+=1
     (output / '.nojekyll').touch()
     write_output(output / 'release.json', {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version']})

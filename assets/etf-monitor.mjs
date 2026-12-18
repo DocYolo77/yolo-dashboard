@@ -1,6 +1,7 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216e';
 import {installLeaders} from './leader-stalk.mjs?v=202612r4';
-import {installRelativeSetups} from './relative-setups.mjs?v=202612r4';
+import {installRelativeSetups} from './relative-setups.mjs?v=202612r5';
+import {sortRows as sortDetailRows} from './table-sort.mjs?v=202612r5';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
@@ -69,17 +70,7 @@ const productColumns=[
   {key:'spy',label:'vs. SPY 1M',value:p=>p.outperformance_spy_pp?.['1m']},
 ];
 
-export function sortDetailRows(rows,column,descending){
-  if(!column)return rows;
-  const {value,text}=column, direction=descending?-1:1;
-  const present=v=>text?typeof v==='string'&&v.trim().length>0:finite(v);
-  return [...rows].sort((a,b)=>{
-    const av=value(a),bv=value(b);
-    if(!present(av))return present(bv)?1:0;
-    if(!present(bv))return -1;
-    return direction*(text?av.localeCompare(bv,'de',{numeric:true}):av-bv);
-  });
-}
+export {sortDetailRows};
 
 function detailHeaders(columns,order){
   return columns.map(({key,label})=>`<th scope="col"${order?.key===key?` aria-sort="${order.descending?'descending':'ascending'}"`:''}><button type="button" data-detail-sort="${key}">${label}</button></th>`).join('');
