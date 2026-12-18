@@ -4,7 +4,7 @@ import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboar
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
 const signed=(value,suffix='')=>finite(value)?signedNumber(value,suffix):'';
-import {installMomentumMap} from './momentum-map.mjs?v=20261217b';
+import {installMomentumMap} from './momentum-map.mjs?v=202612r1';
 
 export const monitorCategories=[
   {id:'all',name:'Alles'},

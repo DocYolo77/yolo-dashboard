@@ -153,6 +153,7 @@ class DailyRunTests(unittest.TestCase):
         release=self.store/'daily-releases'/'previous';release.mkdir(parents=True)
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],
+                              'export_schema_version':daily.EXPORT_SCHEMA_VERSION,
                               'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id'],
                               'diagnostic_methodology_id':read(daily.DIAGNOSTIC_CONFIG)['methodology_id'],
                               'directory':'daily-releases/previous','files':{'data.json':'expected'}})

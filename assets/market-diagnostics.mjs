@@ -7,20 +7,29 @@ const changes=entries=>entries.filter(([,v])=>typeof v==='number'&&Number.isFini
 const scoreValue=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 const regimeStates={'STRONG OFFENSIVE':'strong-offensive',OFFENSIVE:'offensive',SELECTIVE:'selective',DEFENSIVE:'defensive','RISK OFF':'risk-off'};
 const regimeTactics={
-  'STRONG OFFENSIVE':['Strong Offensive','Erhöhtes Risiko, Addons und mehrere neue Positionen in einer Session erlaubt'],
-  OFFENSIVE:['Offensive','Je nach bisheriger Traktion, neues Risiko und weitere Positionen erlaubt'],
-  SELECTIVE:['Selective','Bei positivem Feedback, langsames Erhöhen der Exposition bei normalem bis reduziertem Risiko'],
-  DEFENSIVE:['Defensiv','Reduziertes Risiko, ausgewählte Trades, nur bei positivem Feedback Erhöhung des Risikos'],
-  'RISK OFF':['Risk Off','Cash als bevorzugte Position, wenn Trades, dann nur kleine Starter oder Scouts'],
+  'STRONG OFFENSIVE':['Stark offensiv','Erhöhtes Risiko. Bestehende Positionen können aufgestockt und mehrere neue Positionen am selben Handelstag eröffnet werden.'],
+  OFFENSIVE:['Offensiv','Wenn bisherige Positionen gut laufen, sind neue Positionen und zusätzliches Risiko möglich.'],
+  SELECTIVE:['Selektiv','Bei gutem Verlauf das investierte Kapital schrittweise erhöhen und das Risiko normal bis reduziert halten.'],
+  DEFENSIVE:['Defensiv','Risiko reduzieren und gezielt handeln. Erst bei gutem Verlauf das Risiko wieder erhöhen.'],
+  'RISK OFF':['Risiko meiden','Liquidität bevorzugen. Wenn gehandelt wird, dann nur mit kleinen Einstiegspositionen.'],
 };
 
 export function regimeScore(regime){
-  const components=[['breadth','Breadth'],['momentum','Momentum'],['narrative_environment','Narratives']];
+  const components=[['breadth','Marktbreite'],['momentum','Marktdynamik'],['narrative_environment','Themenstärke']];
   const ready=scoreValue(regime?.score)&&Object.hasOwn(regimeStates,regime?.state)&&components.every(([key])=>scoreValue(regime.components?.[key]?.score));
   if(!ready)return '';
-  const value=ready?fmt(regime.score):'—';
-  const state=ready?`<span class="regime-score-badge is-${regimeStates[regime.state]}">${escape(regime.state)}</span>`:'';
-  const delta=ready&&scoreValue(regime.prev_score)&&Number.isFinite(regime.score_delta)?`<span class="regime-score-delta ${tone(regime.score_delta)}">${signed(regime.score_delta)} vs. Vortag</span>`:'';
+  const value=fmt(regime.score),tactic=regimeTactics[regime.state];
+  const state=`<span class="regime-score-badge is-${regimeStates[regime.state]}">${escape(tactic[0])}</span>`;
+  const comparisons=[
+    ['Zum Vortag',regime.comparisons?.['1']??{score:regime.prev_score,delta:regime.score_delta}],
+    ['Zur Vorwoche (5 Handelstage)',regime.comparisons?.['5']],
+  ];
+  const delta=comparisons.map(([label,prior])=>{
+    if(!scoreValue(prior?.score)||!Number.isFinite(prior?.delta))return '';
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(prior.date??'')?prior.date.split('-').reverse().join('.'):'';
+    const title=date?` title="${date} · ${fmt(prior.score)} Punkte"`:'';
+    return `<span class="regime-score-delta"${title}>${label} <strong class="${tone(prior.delta)}">${signed(prior.delta)} Pkt.</strong></span>`;
+  }).join('');
   const bars=components.map(([key,label])=>{
     const score=regime?.components?.[key]?.score,valid=scoreValue(score);
     return `<div class="regime-score-component"><span>${label}</span><div class="regime-score-track" ${valid?`role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"`:''}>${valid?`<i style="width:${score}%"></i>`:''}</div><b>${fmt(valid?score:null)}</b></div>`;
@@ -30,9 +39,8 @@ export function regimeScore(regime){
   const basis=Number.isInteger(breadthCount)&&breadthCount>0&&Number.isInteger(marketCount)&&marketCount>0?
     `<p class="metric-description">${breadthCount} ETFs · ${marketCount} Markt-ETFs${coverage?`<br>Vergleich mit SPY: ${['1m','3m','6m'].map(h=>{const c=coverage[h];return c&&Number.isInteger(c.ready_themes)&&Number.isInteger(c.total_themes)&&c.ready_themes>=0&&c.ready_themes<=c.total_themes?`${h.toUpperCase()} ${c.ready_themes}/${c.total_themes}`:`${h.toUpperCase()} —`;}).join(' · ')}`:''}</p>`:'';
   const vix=regime?.vix,hasVix=typeof vix?.price==='number'&&Number.isFinite(vix.price)&&vix.price>0;
-  const tactic=ready?regimeTactics[regime.state]:null;
   const tactics=tactic?`<section class="regime-tactics" aria-label="Taktisches Vorgehen"><h3>Empfohlenes Vorgehen</h3><div class="regime-tactic-current"><strong>${escape(tactic[0])}</strong><span>${escape(tactic[1])}</span></div><h3>Taktisches Vorgehen</h3><dl class="regime-tactic-rows">${Object.entries(regimeTactics).map(([key,[label,description]])=>`<div${key===regime.state?' class="is-current" aria-current="true"':''}><dt>${escape(label)}</dt><dd>${escape(description)}</dd></div>`).join('')}</dl></section>`:'';
-  return `<article class="card regime-score-card" aria-label="Regime-Score"><h2>Regime-Score</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${basis}${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}${tactics}</article>`;
+  return `<article class="card regime-score-card" aria-label="Punktestand des Momentum-Regimes"><h2>Punktestand</h2><div class="regime-score-heading"><strong>${value}</strong><span class="regime-score-scale">/ 100</span>${state}${delta}</div><div class="regime-score-components">${bars}</div>${basis}${hasVix?`<div class="regime-score-context"><span>VIX <b>${fmt(vix.price,2)}</b></span>${vix.zone?`<span class="regime-vix-zone">${escape(vix.zone)}</span>`:''}</div>`:''}${tactics}</article>`;
 }
 
 export function momentumRegimePanels(d){
@@ -40,7 +48,7 @@ export function momentumRegimePanels(d){
   const b=d.nasdaq_participation??{},s=d.sectors??{};
   return card('QQQ · 1W',signed(d.qqq?.return_5_pct,' %'),'',d.qqq?.return_5_pct)+
     card('SPY · 1W',signed(d.spy?.return_5_pct,' %'),'',d.spy?.return_5_pct)+
-    card('RSP vs. SPY · 1M',change(d.rsp_vs_spy_1m_pp),'',d.rsp_vs_spy_1m_pp)+
+    card('RSP gegenüber SPY · 1M',change(d.rsp_vs_spy_1m_pp),'',d.rsp_vs_spy_1m_pp)+
     card('Nasdaq 100 · über SMA50',percent(b.sma50_pct),changes([['5T',b.delta_5_pp],['20T',b.delta_20_pp]]))+
     card('Nasdaq 100 · über SMA200',percent(b.sma200_pct),changes([['20T',b.sma200_delta_20_pp]]))+
     card('Alle ETFs · über SMA50',percent(s.above_sma50_pct),changes([['5T',s.delta_5_pp],['20T',s.delta_20_pp]]));

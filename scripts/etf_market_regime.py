@@ -2,8 +2,13 @@
 import json,math
 from datetime import date
 from pathlib import Path
+if __package__:
+    from .build_etf_monitor import PERIODS,period_return
+else:
+    from build_etf_monitor import PERIODS,period_return
 
 CONFIG=Path(__file__).resolve().parents[1]/'config/market_regime_etf.json'
+REGIME_LOOKBACKS=(1,5)
 
 def finite(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
 
@@ -81,3 +86,24 @@ def build_inputs(groups,products,latest,config=None):
     return {'breadth':breadth,'momentum':momentum,'methodology_id':config['methodology_id'],
             'weights':config['final_weights'],'breadth_weights':config['breadth_weights'],
             'calibration':config.get('calibration',{})}
+
+
+def combine_scores(components,weights):
+    values={key:components.get(key,{}).get('score') for key in weights}
+    return round(sum(values[k]*w for k,w in weights.items()),1) if all(finite(v) for v in values.values()) else None
+
+
+def build_comparisons(groups,histories,calendar,bars_by_date,environment_weights,config):
+    """Recalculate the same regime on the exact earlier trading sessions."""
+    result={}
+    for sessions_ago in REGIME_LOOKBACKS:
+        index=len(calendar)-1-sessions_ago
+        if index<0:continue
+        day=calendar[index]
+        products={symbol:{'returns_pct':{period:period_return(prices,calendar,index,length)
+                                        for period,length in PERIODS.items()}}
+                  for symbol,prices in histories.items()}
+        components=build_inputs(groups,products,bars_by_date.get(day,{}),config)
+        components['narrative_environment']=build_environment(groups,products,calendar[:index+1],environment_weights,config)
+        result[str(sessions_ago)]={'date':day,'score':combine_scores(components,config['final_weights'])}
+    return result

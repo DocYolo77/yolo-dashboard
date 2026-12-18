@@ -27,6 +27,7 @@ from scripts.build_martin_screeners import run as run_martin, METHOD as MARTIN_M
 
 
 EXPORTS=('market_overview','market_diagnostics','etf_monitor','etf_narratives','fixed_screeners','nasdaq_breadth','martin_screeners')
+EXPORT_SCHEMA_VERSION=2
 
 
 def validate_context(context, expected):
@@ -140,6 +141,7 @@ def run(store, now=None, force=False):
             current=read(pointer) if pointer.is_file() else None
             manifest=read(store/'latest.json')
             if (not force and current and current['as_of_date']==target and current['eod_version']==manifest['version']
+                    and current.get('export_schema_version')==EXPORT_SCHEMA_VERSION
                     and current.get('regime_methodology_id')==read(REGIME_CONFIG)['methodology_id']
                     and current.get('diagnostic_methodology_id')==read(DIAGNOSTIC_CONFIG)['methodology_id']
                     and current.get('martin_methodology_id')==MARTIN_METHOD):
@@ -159,7 +161,7 @@ def run(store, now=None, force=False):
                 run_martin(store,data/'martin_screeners.json',client=client)
                 write_output(data/'market_overview.json',build_overview(data,store))
                 audit=validate_exports(data,target)
-                receipt={**audit,'diagnostic_methodology_id':read(DIAGNOSTIC_CONFIG)['methodology_id'],'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),
+                receipt={**audit,'export_schema_version':EXPORT_SCHEMA_VERSION,'diagnostic_methodology_id':read(DIAGNOSTIC_CONFIG)['methodology_id'],'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),
                          'status':'validated','deployment_performed':False}
                 write_output(stage/'receipt.json',receipt)
                 destination=release_root/(target+'-'+uuid4().hex)

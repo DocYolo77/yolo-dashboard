@@ -2,7 +2,7 @@ import json
 from datetime import date,timedelta
 from pathlib import Path
 import unittest
-from scripts.etf_market_regime import build_inputs,build_environment
+from scripts.etf_market_regime import build_comparisons,build_inputs,build_environment
 from scripts.build_etf_narratives import apply_regime
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -114,6 +114,21 @@ class CompleteThemeEnvironmentTests(unittest.TestCase):
     def test_missing_benchmark_does_not_redistribute_horizon_weight(self):
         self.products['SPY']['returns_pct']['1m']=None
         self.assertIsNone(self.build()['score'])
+
+    def test_comparisons_use_exact_prior_sessions_and_require_complete_inputs(self):
+        groups=[*self.groups,{'primary':'SPY','category':'market'}]
+        histories={g['primary']:{day:100+i for i,day in enumerate(self.calendar)} for g in groups}
+        bars={day:{symbol:{'c':100,'ema10':90,'ema20':90,'sma50':90} for symbol in histories}
+              for day in (self.calendar[-2],self.calendar[-6])}
+        build=lambda:build_comparisons(groups,histories,self.calendar,bars,self.weights,self.config)
+        expected={'1':{'date':self.calendar[-2],'score':70.0},
+                  '5':{'date':self.calendar[-6],'score':70.0}}
+        self.assertEqual(build(),expected)
+        histories['SPY'][self.calendar[-1]]=1_000_000
+        self.assertEqual(build(),expected)
+        del bars[self.calendar[-2]]['A']
+        self.assertIsNone(build()['1']['score'])
+        self.assertEqual(build()['5'],expected['5'])
 
     def test_configured_basket_matches_every_theme_once(self):
         cfg=json.loads((ROOT/'config/market_regime_etf.json').read_text(encoding='utf-8'))

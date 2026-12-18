@@ -83,6 +83,8 @@ class EtfMonitorTests(unittest.TestCase):
             product=data['products'][symbol]
             self.assertEqual(product['map_history'][-1]['x'],product['outperformance_spy_pp']['1m'])
             self.assertEqual(product['map_history'][-1]['y'],product['outperformance_spy_pp']['3m'])
+            self.assertEqual(product['map_returns'][-1],
+                             {'date':self.day,'x':product['returns_pct']['1m'],'y':product['returns_pct']['3m']})
         self.assertEqual(data['meta']['map_comparison_date'],self.dates[-6])
         self.assertTrue(all(p['x'] is None for p in data['products']['CIBR']['map_history']))
 

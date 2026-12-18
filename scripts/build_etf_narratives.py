@@ -13,10 +13,12 @@ if __package__:
     from .etf_universe import load_universe
     from .build_etf_monitor import build as build_monitor
     from .build_fixed_screeners import read,write_output
+    from .etf_market_regime import build_comparisons,build_inputs,build_environment,combine_scores,REGIME_LOOKBACKS,CONFIG as REGIME_CONFIG
 else:
     from etf_universe import load_universe
     from build_etf_monitor import build as build_monitor
     from build_fixed_screeners import read,write_output
+    from etf_market_regime import build_comparisons,build_inputs,build_environment,combine_scores,REGIME_LOOKBACKS,CONFIG as REGIME_CONFIG
 
 CONFIG=Path(__file__).resolve().parents[1]/'config/etf_narrative_scoring.json'
 HORIZONS={'1w':5,'1m':21,'3m':63,'6m':126,'12m':252}
@@ -103,6 +105,7 @@ def build(store,monitor=None):
     calendar=[b['date'] for b in read(revision/'charts/SPY.json')['bars']]
     if not calendar or calendar[-1]!=day:raise ValueError('Stale RS calendar')
     histories={};latest={}
+    comparison_bars={calendar[-1-n]:{} for n in REGIME_LOOKBACKS if len(calendar)>n}
     for symbol in monitor['products']:
         path=revision/'charts'/f'{symbol}.json'
         if not path.is_file():path=store/'reference-charts'/version/f'{symbol}.json'
@@ -115,6 +118,9 @@ def build(store,monitor=None):
         if not math.isclose(prices[day],monitor['products'][symbol]['close'],rel_tol=1e-9,abs_tol=1e-8):raise ValueError('RS chart/quote mismatch')
         histories[symbol]=prices
         latest[symbol]=bars[-1]
+        for bar in bars:
+            if bar['date'] in comparison_bars:
+                comparison_bars[bar['date']][symbol]=bar
         previous=prices.get(calendar[-2]) if len(calendar)>1 else None
         monitor['products'][symbol]['daily_pct']=round(100*(prices[day]/previous-1),4) if previous else None
     assessments={}
@@ -162,13 +168,10 @@ def build(store,monitor=None):
                                'issuer_url':book.get('src'),'downloaded_at':record['downloaded_at']}
             g['assessment']=assessments.get(g['id'])
         output.append(g)
-    if __package__:
-        from .etf_market_regime import build_inputs,build_environment,CONFIG as REGIME_CONFIG
-    else:
-        from etf_market_regime import build_inputs,build_environment,CONFIG as REGIME_CONFIG
     regime_config=read(REGIME_CONFIG)
     environment=build_environment(groups,monitor['products'],calendar,config['etf_strength_weights'],regime_config)
-    regime_inputs=build_inputs(groups,monitor['products'],latest)
+    regime_inputs=build_inputs(groups,monitor['products'],latest,regime_config)
+    regime_inputs['comparisons']=build_comparisons(groups,histories,calendar,comparison_bars,config['etf_strength_weights'],regime_config)
     scoring_coverage={'total_themes':len(themes),
                       'ready_themes':sum(assessments[g['id']]['rs_score'] is not None for g in themes),
                       'ranking_peers':next((assessments[g['id']]['peer_count'] for g in themes),0),
@@ -188,8 +191,15 @@ def apply_regime(regime,narratives,config):
             'calibration':inputs.get('calibration',{}),
             'vix':regime.get('vix'),'basis':f"{inputs.get('breadth',{}).get('total_etfs',0)}_etfs_and_{inputs.get('momentum',{}).get('total_etfs',0)}_market_etfs",'legacy_stock_selection_used':False}
     weights=inputs.get('weights',config['market_regime_v1']['final_weights'])
-    values={key:result['components'].get(key,{}).get('score') for key in weights}
-    result['score']=round(sum(values[k]*w for k,w in weights.items()),1) if all(finite(v) for v in values.values()) else None
+    result['score']=combine_scores(result['components'],weights)
+    result['comparisons']={}
+    for horizon,comparison in inputs.get('comparisons',{}).items():
+        prior=comparison['score']
+        delta=round(result['score']-prior,1) if finite(result['score']) and finite(prior) else None
+        result['comparisons'][horizon]={**comparison,'delta':delta}
+    yesterday=result['comparisons'].get('1',{})
+    result['prev_score']=yesterday.get('score')
+    result['score_delta']=yesterday.get('delta')
     result['state']='UNAVAILABLE' if result['score'] is None else next((t['state'] for t in config['market_regime_v1']['state_thresholds'] if result['score']>=t['min']),'UNAVAILABLE')
     result['data_status']='ready' if result['score'] is not None else 'incomplete_etf_inputs'
     return result

@@ -43,6 +43,25 @@ test('axes include zero and all observations, with nonzero domain for empty and 
   }
 });
 
+test('QQQ and RSP rebase the current point and each dated trail observation',()=>{
+  const instrument={returns_pct:{'1m':9,'3m':-3}};
+  const products={HACK:{...instrument},QQQ:{returns_pct:{'1m':3,'3m':-4}},RSP:{returns_pct:{'1m':11,'3m':2}}};
+  const dates=Array.from({length:6},(_,i)=>`2026-12-0${i+1}`);
+  for(const p of Object.values(products)){
+    p.map_returns=dates.map((date,i)=>({date,x:p.returns_pct['1m']-(5-i),y:p.returns_pct['3m']+2*(5-i)}));
+  }
+  products.QQQ.map_returns[0].x-=3;
+  const sample={products,meta:{map_lookback_sessions:5,map_comparison_date:dates[0],as_of_date:dates[5]}};
+  const group={id:'cyber',name:'Cybersecurity',primary:'HACK'};
+  const [qqq]=mapPoints(sample,[group],'QQQ'),[rsp]=mapPoints(sample,[group],'RSP');
+  assert.deepEqual([qqq.x,qqq.y,qqq.quadrant,qqq.trail[0].x],[6,1,'leading',9]);
+  assert.deepEqual([rsp.x,rsp.y,rsp.quadrant,rsp.trail[0].y],[-2,-5,'lagging',-5]);
+  const markup=mapMarkup([qqq],[qqq],'all',null,true,[],false,'ticker','QQQ');
+  assert.match(markup,/data-map-benchmark="QQQ" aria-pressed="true"/);
+  for(const label of ['Fallend ·','Outperformer ·','Underperformer ·','Aufsteigend ·','Stärker als QQQ','1M ggü. QQQ'])assert.ok(markup.includes(label),label);
+  assert.doesNotMatch(markup,/gegenüber SPY|als SPY|ggü\. SPY/);
+});
+
 test('direction filters preserve chart axes and show only matching equal-size accessible points',()=>{
   const points=mapPoints(data,groups),all=mapMarkup(points,points),up=mapMarkup(points,points,'rising');
   assert.equal((all.match(/data-map-id=/g)||[]).length,52);

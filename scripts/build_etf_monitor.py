@@ -48,6 +48,15 @@ def map_history(prices,benchmark,sessions):
     return result
 
 
+def map_returns(prices,sessions):
+    """Return coordinates before subtracting a comparison ETF."""
+    return [
+        {'date':sessions[index],'x':period_return(prices,sessions,index,21),
+         'y':period_return(prices,sessions,index,63)}
+        for index in range(max(0,len(sessions)-MAP_LOOKBACK-1),len(sessions))
+    ]
+
+
 def build(store,config_path=DEFAULT_CONFIG):
     config=load_universe(config_path)
     store=store.resolve()
@@ -101,6 +110,7 @@ def build(store,config_path=DEFAULT_CONFIG):
                 if value is not None and benchmark is not None:
                     row['outperformance_spy_pp'][period]=round(value-benchmark,6)
             row['map_history']=map_history(histories.get(row['symbol'],{}),histories.get('SPY',{}),sessions)
+            row['map_returns']=map_returns(histories.get(row['symbol'],{}),sessions)
     return {'meta':{'as_of_date':day,'eod_version':version,'selection_id':config['selection_id'],
                     'selection_hash':hashlib.sha256(Path(config_path).read_bytes()).hexdigest(),
                     'source':'Massive EOD','product_count':len(products),'group_count':len(config['groups']),

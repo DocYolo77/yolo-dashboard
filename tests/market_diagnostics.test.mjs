@@ -6,7 +6,7 @@ const data=JSON.parse(fs.readFileSync(new URL('../data/market_overview.json',imp
 
 test('Momentum Regime shows market and QQQ measurements without trend labels or outcome tracking',()=>{
   const html=momentumRegimePanels(data.diagnostics);
-  for(const label of ['QQQ · 1W','SPY · 1W','RSP vs. SPY · 1M','Nasdaq 100 · über SMA50','Nasdaq 100 · über SMA200','Alle ETFs · über SMA50'])assert.ok(html.includes(label),label);
+  for(const label of ['QQQ · 1W','SPY · 1W','RSP gegenüber SPY · 1M','Nasdaq 100 · über SMA50','Nasdaq 100 · über SMA200','Alle ETFs · über SMA50'])assert.ok(html.includes(label),label);
   assert.doesNotMatch(html,/Momentum-Umfeld|Fortsetzung|Abwärtstrend|Aufwärtstrend|QQQ-Trend|QQQ zu SMA200|Vergleichsstand|Mischscore|Prognose|Export/);
   assert.doesNotMatch(html,/NaN|undefined/);
   assert.match(breadthPanels(data.diagnostics),/Nasdaq 100/);
@@ -16,7 +16,7 @@ test('zero, negative and missing measurements remain distinguishable',()=>{
   const d=structuredClone(data.diagnostics);
   d.qqq.return_5_pct=0;d.spy.return_5_pct=-2;d.rsp_vs_spy_1m_pp=null;
   const html=momentumRegimePanels(d);
-  assert.match(html,/0,0 %/);assert.match(html,/-2,0 %/);assert.match(html,/class="metric-value negative"/);assert.doesNotMatch(html,/RSP vs\. SPY|—/);
+  assert.match(html,/0,0 %/);assert.match(html,/-2,0 %/);assert.match(html,/class="metric-value negative"/);assert.doesNotMatch(html,/RSP gegenüber SPY|—/);
   assert.doesNotMatch(html,/NaN|undefined/);
   assert.equal(momentumRegimePanels(null),'');
 });
@@ -24,9 +24,9 @@ test('zero, negative and missing measurements remain distinguishable',()=>{
 test('restored score uses the current ETF result and its three actual components',()=>{
   const r=data.regime,html=regimeScore(r);
   assert.equal(r.legacy_stock_selection_used,false);
-  assert.match(html,/Regime-Score/);assert.ok(html.includes(`>${r.state}</span>`));
+  assert.match(html,/Punktestand/);assert.doesNotMatch(html,/>DEFENSIVE<|>RISK OFF<|>SELECTIVE</);
   assert.ok(html.includes(r.score.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})));
-  for(const [key,label] of [['breadth','Breadth'],['momentum','Momentum'],['narrative_environment','Narratives']]){
+  for(const [key,label] of [['breadth','Marktbreite'],['momentum','Marktdynamik'],['narrative_environment','Themenstärke']]){
     assert.ok(html.includes(`aria-label="${label}"`));
     assert.ok(html.includes(`aria-valuenow="${r.components[key].score}"`));
   }
@@ -56,7 +56,10 @@ test('regime shows the complete theme basket and real coverage of each horizon',
 
 test('score delta is shown only with a valid previous score and source labels are escaped',()=>{
   const r=structuredClone(data.regime);r.prev_score=40;r.score_delta=5.5;r.vix.zone='<img src=x>';
-  assert.match(regimeScore(r),/\+5,5 vs\. Vortag/);
+  r.state='DEFENSIVE';
+  assert.match(regimeScore(r),/is-defensive">Defensiv<.*Zum Vortag <strong class="positive">\+5,5 Pkt\./);
   assert.doesNotMatch(regimeScore(r),/<img/);assert.match(regimeScore(r),/&lt;img/);
-  r.prev_score=null;assert.doesNotMatch(regimeScore(r),/vs\. Vortag/);
+  r.prev_score=null;assert.doesNotMatch(regimeScore(r),/Zum Vortag/);
+  r.comparisons={'5':{date:'2026-12-09',score:52.5,delta:-7}};
+  assert.match(regimeScore(r),/09\.12\.2026 · 52,5 Punkte">Zur Vorwoche \(5 Handelstage\) <strong class="negative">-7,0 Pkt\./);
 });
