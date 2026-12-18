@@ -1,5 +1,5 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216e';
-import {installLeaders} from './leader-stalk.mjs?v=20261216e';
+import {installLeaders} from './leader-stalk.mjs?v=202612r2';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';

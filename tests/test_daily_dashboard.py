@@ -170,6 +170,31 @@ class DailyRunTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'no cold import'):daily.run(self.store,now=NOW)
             build.assert_not_called()
 
+    def test_same_session_export_upgrade_reuses_validated_non_etf_data(self):
+        release=self.store/'daily-releases'/'previous'
+        (release/'data').mkdir(parents=True)
+        write_output(release/'data'/'snapshot.json',{'source':'saved'})
+        audit={'as_of_date':DAY,'eod_version':self.manifest['eod_version'],'files':{'snapshot.json':'saved'},
+               'martin_methodology_id':daily.MARTIN_METHOD,'regime_methodology_id':read(daily.REGIME_CONFIG)['methodology_id']}
+        write_output(self.store/'daily-latest.json',{**audit,'diagnostic_methodology_id':read(daily.DIAGNOSTIC_CONFIG)['methodology_id'],
+                                                      'directory':'daily-releases/previous'})
+        with (
+            patch.object(daily,'run_screeners') as screeners,
+            patch.object(daily,'run_martin') as martin,
+            patch.object(daily,'build_monitor',return_value={'new':'monitor'}),
+            patch.object(daily,'build_narratives',return_value={'new':'narratives'}),
+            patch.object(daily,'build_overview',return_value={}),
+            patch.object(daily,'validate_exports',return_value=audit),
+        ):
+            rebuilt=daily.run(self.store,now=NOW)
+            self.context.assert_not_called()
+            screeners.assert_not_called()
+            martin.assert_not_called()
+        data=Path(rebuilt['directory'])/'data'
+        self.assertEqual(read(data/'snapshot.json'),{'source':'saved'})
+        self.assertEqual(read(data/'etf_narratives.json'),{'new':'narratives'})
+        self.assertEqual(read(self.store/'daily-latest.json')['export_schema_version'],daily.EXPORT_SCHEMA_VERSION)
+
     def test_model_change_rebuilds_an_existing_eod_release(self):
         pointer=self.store/'daily-latest.json'
         write_output(pointer,{'as_of_date':DAY,'eod_version':self.manifest['eod_version'],

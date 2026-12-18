@@ -53,6 +53,48 @@
 .map-benchmark {
   margin-top: 12px;
 }
+.leader-focus-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(240px,30%);
+  align-items: start;
+  gap: 18px;
+}
+.leader-focus-grid {
+  fill: none;
+  stroke: var(--border,#333);
+}
+.leader-top-performers {
+  border: 1px solid var(--border,#333);
+  border-radius: 6px;
+  padding: 12px;
+  max-height: 490px;
+  overflow: auto;
+}
+.leader-top-performers h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.leader-top-performers table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+.leader-top-performers :is(th,td) {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border,#333);
+  text-align: left;
+}
+.leader-top-performers :is(th,td):last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.leader-top-performers td small {
+  display: block;
+  color: var(--muted,#aaa);
+}
+@media(max-width:800px) {
+  .leader-focus-layout {grid-template-columns: minmax(0,1fr)}
+}
 .map-dot-label.map-label-visible {
   visibility: visible;
   font-size: 11px;

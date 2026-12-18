@@ -20,6 +20,8 @@ from scripts.market_diagnostics import CONFIG as DIAGNOSTIC_CONFIG
 from scripts import build_eod_snapshot as eod
 from scripts.run_nightly_screeners import run as run_screeners
 from scripts.build_fixed_screeners import read, write_output
+from scripts.build_etf_monitor import build as build_monitor
+from scripts.build_etf_narratives import build as build_narratives
 from scripts.build_market_overview import build as build_overview, validate_active_breadth
 from scripts.refresh_market_context import refresh as refresh_context
 from scripts.etf_market_regime import CONFIG as REGIME_CONFIG
@@ -140,8 +142,8 @@ def run(store, now=None, force=False):
             lock.execute('BEGIN IMMEDIATE')
             current=read(pointer) if pointer.is_file() else None
             manifest=read(store/'latest.json')
+            cached_data=None
             if (not force and current and current['as_of_date']==target and current['eod_version']==manifest['version']
-                    and current.get('export_schema_version')==EXPORT_SCHEMA_VERSION
                     and current.get('regime_methodology_id')==read(REGIME_CONFIG)['methodology_id']
                     and current.get('diagnostic_methodology_id')==read(DIAGNOSTIC_CONFIG)['methodology_id']
                     and current.get('martin_methodology_id')==MARTIN_METHOD):
@@ -149,16 +151,26 @@ def run(store, now=None, force=False):
                 if previous.parent!=release_root:raise ValueError('Invalid daily export pointer')
                 audit=validate_exports(previous/'data',target)
                 if audit['files']!=current['files']:raise ValueError('Daily export checksum mismatch')
-                return {'status':'already_current','as_of_date':target,'directory':str(previous)}
+                if current.get('export_schema_version')==EXPORT_SCHEMA_VERSION:
+                    return {'status':'already_current','as_of_date':target,'directory':str(previous)}
+                cached_data=previous/'data'
             stage=staging_root/uuid4().hex;data=stage/'data'
             data.mkdir(parents=True)
             try:
-                context=refresh_context(now.astimezone(timezone.utc).date().isoformat(),us_session=target)
-                validate_context(context,target)
-                write_output(data/'snapshot.json',context)
-                run_screeners(store,data/'fixed_screeners.json',now=now,etf_output=data/'etf_monitor.json',nasdaq_output=data/'nasdaq_breadth.json',refresh_holdings=True)
-                client=eod.Massive(os.environ['MASSIVE_API_KEY'],12.1) if os.environ.get('MASSIVE_API_KEY') else None
-                run_martin(store,data/'martin_screeners.json',client=client)
+                if cached_data is None:
+                    context=refresh_context(now.astimezone(timezone.utc).date().isoformat(),us_session=target)
+                    validate_context(context,target)
+                    write_output(data/'snapshot.json',context)
+                    run_screeners(store,data/'fixed_screeners.json',now=now,etf_output=data/'etf_monitor.json',nasdaq_output=data/'nasdaq_breadth.json',refresh_holdings=True)
+                    client=eod.Massive(os.environ['MASSIVE_API_KEY'],12.1) if os.environ.get('MASSIVE_API_KEY') else None
+                    run_martin(store,data/'martin_screeners.json',client=client)
+                else:
+                    # The ETF export shape changed. All other validated same-session artifacts can be reused.
+                    shutil.copytree(cached_data,data,dirs_exist_ok=True)
+                    monitor=build_monitor(store)
+                    narratives=build_narratives(store,monitor)
+                    write_output(data/'etf_monitor.json',monitor)
+                    write_output(data/'etf_narratives.json',narratives)
                 write_output(data/'market_overview.json',build_overview(data,store))
                 audit=validate_exports(data,target)
                 receipt={**audit,'export_schema_version':EXPORT_SCHEMA_VERSION,'diagnostic_methodology_id':read(DIAGNOSTIC_CONFIG)['methodology_id'],'started_at':now.isoformat(),'completed_at':datetime.now(timezone.utc).isoformat(),
