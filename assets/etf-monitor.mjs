@@ -1,5 +1,6 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216e';
-import {installLeaders} from './leader-stalk.mjs?v=202612r3';
+import {installLeaders} from './leader-stalk.mjs?v=202612r4';
+import {installRelativeSetups} from './relative-setups.mjs?v=202612r4';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
 const fmt=(value,digits=1)=>finite(value)?formatNumber(value,digits):'';
@@ -108,8 +109,24 @@ export function installEtfMonitor(){
   const state={category:'all',query:'',sort:'score',descending:true};
   const openGroups=new Set();
   const memberOrders=new Map(), comparisonOrders=new Map();
+  const panels={bubbles:$('bubbles'),leaders:$('leaders'),'inside-day':$('relative-inside-day'),pullback:$('relative-pullback')};
+  const showSetup=installRelativeSetups(panels);
+  const tabs=[...document.querySelectorAll('[data-rs-view]')];
+  let view='bubbles',drawLeaders;
+  for(const tab of tabs)tab.addEventListener('click',()=>{
+    view=tab.dataset.rsView;
+    for(const [key,panel] of Object.entries(panels))panel.hidden=key!==view;
+    for(const button of tabs){
+      const selected=button===tab;
+      button.classList.toggle('selected',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    }
+    if(view==='leaders')drawLeaders?.();
+    else showSetup(view);
+  });
   fetchMonitor().then(data=>{
-    installLeaders(data);
+    drawLeaders=installLeaders(data);
+    if(view==='leaders')drawLeaders();
     const popover=document.createElement('aside');
     popover.className='ticker-chart-popover bubble-chart';
     popover.hidden=true;

@@ -243,11 +243,5 @@ export function installLeaders(data){
     const button=e.target.closest('[data-leader]');
     if(button){theme.value=button.dataset.leader;drawSelection();panel.scrollIntoView({block:'start'});}
   };
-  const tabs=document.querySelectorAll('[data-rs-view]');
-  tabs.forEach(b=>b.onclick=()=>{
-    panel.hidden=b.dataset.rsView!=='leaders';
-    document.getElementById('bubbles').hidden=!panel.hidden;
-    tabs.forEach(t=>{t.classList.toggle('selected',t===b);t.setAttribute('aria-pressed',String(t===b));});
-    if(!panel.hidden)draw();
-  });
+  return draw;
 }
