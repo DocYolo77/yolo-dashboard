@@ -20,6 +20,8 @@ function markPoint(p,i,px,py){
   return `<g data-point="${i}" data-ticker="${escape(p.symbol)}" fill="${p.value>0?'#62ce93':p.value<0?'#ed7979':'#aaa'}" aria-label="${title}" fill-opacity="${p.etf?1:.64}">${shape}</g>`;
 }
 
+const pointPreview='<circle class="leader-preview-ring" r="10" visibility="hidden" aria-hidden="true"/><text class="leader-hover"/>';
+
 export function bestPerformers(points){
   const sorted=[...points].sort((a,b)=>b.value-a.value||a.symbol.localeCompare(b.symbol,'de'));
   const unique=new Map();
@@ -68,7 +70,7 @@ export function focusedLeadersChart(points,zoom=1){
       <rect x="${left}" y="${top}" width="${right-left}" height="${zero-top}" fill="#56c48c" opacity=".06"/>
       <rect x="${left}" y="${zero}" width="${right-left}" height="${bottom-zero}" fill="#ef7272" opacity=".06"/>
       ${grid}${zero>top&&zero<bottom?`<path d="M${left} ${zero}H${right}" stroke="#888"/>`:''}
-      ${pointsMarkup}${labels.map(label=>label.html).join('')}<text class="leader-hover"/>
+      ${pointsMarkup}${labels.map(label=>label.html).join('')}${pointPreview}
     </g></svg></div>`;
 }
 
@@ -102,7 +104,7 @@ export function leadersChart(points,count,zoom=1){
   ${Array.from({length:9},(_,i)=>`<path d="M57 ${50+i*48}h${span+26}" stroke="#ffffff16"/><text x="50" y="${54+i*48}" text-anchor="end">${(4-i)*step}%</text>`).join('')}
   ${[true,false].flatMap(a=>[true,false].map(b=>quadrant(a,b))).join('')}
   ${Array.from({length:count},(_,i)=>i===0||i===count-1||((i+1)%5===0&&i<count-3)?`<text x="${x(i+1)}" y="493" text-anchor="middle">#${i+1}</text>`:'').join('')}
-  ${dots.join('')}${labels.map(l=>l.html).join('')}<text class='leader-hover'/></g></svg></div>`;
+  ${dots.join('')}${labels.map(l=>l.html).join('')}${pointPreview}</g></svg></div>`;
 }
 
 export function installLeaders(data){
@@ -122,6 +124,63 @@ export function installLeaders(data){
   const [mode,theme]=panel.querySelectorAll('select'),plot=panel.querySelector('#leaderPlot'),info=panel.querySelector('#leaderInfo');
   const performers=panel.querySelector('#leaderTopPerformers'),layout=panel.querySelector('#leaderLayout');
   let zoom=1,frame=0,target=1;
+  let points=[],pointerPoint=null,focusedPoint=null,infoHint='';
+
+  function showPreview(){
+    const index=pointerPoint??focusedPoint;
+    const point=points[index],marker=point?plot.querySelector(`[data-point="${index}"]`):null;
+    const ring=plot.querySelector('.leader-preview-ring'),label=plot.querySelector('.leader-hover');
+    if(!ring||!label)return;
+    if(!marker){
+      ring.setAttribute('visibility','hidden');
+      label.textContent='';
+      info.textContent=infoHint;
+      return;
+    }
+    const shape=marker.firstElementChild,box=shape.getBBox();
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    const left=x>shape.ownerSVGElement.viewBox.baseVal.width-160;
+    ring.setAttribute('cx',x);
+    ring.setAttribute('cy',y);
+    ring.setAttribute('visibility','visible');
+    label.setAttribute('x',x+(left?-13:13));
+    label.setAttribute('y',y+4);
+    label.setAttribute('text-anchor',left?'end':'start');
+    label.textContent=point.symbol+' '+signed(point.value,' %');
+    info.textContent=`${point.symbol} · ${signed(point.value,' %')} · #${point.rank} ${point.group.name} (${point.group.primary})`;
+  }
+
+  function bindPointerPreview(container,attribute){
+    const selector=`[${attribute}]`;
+    const enter=event=>{
+      const item=event.target.closest(selector);
+      if(!item||item.contains(event.relatedTarget))return;
+      pointerPoint=Number(item.getAttribute(attribute));
+      showPreview();
+    };
+    container.addEventListener('pointerover',enter);
+    container.addEventListener('pointerout',event=>{
+      const item=event.target.closest(selector);
+      if(!item||item.contains(event.relatedTarget))return;
+      pointerPoint=null;
+      showPreview();
+    });
+    if(container===plot)container.addEventListener('click',enter);
+  }
+  bindPointerPreview(plot,'data-point');
+  bindPointerPreview(performers,'data-leader-performer');
+  performers.addEventListener('focusin',event=>{
+    const row=event.target.closest('[data-leader-performer]');
+    if(!row)return;
+    focusedPoint=Number(row.dataset.leaderPerformer);
+    showPreview();
+  });
+  performers.addEventListener('focusout',event=>{
+    const row=event.target.closest('[data-leader-performer]');
+    if(!row||row.contains(event.relatedTarget))return;
+    focusedPoint=null;
+    showPreview();
+  });
   function scale(value,anchor){
     const old=plot.querySelector('.map-scroll');
     if(!old)return;
@@ -150,7 +209,8 @@ export function installLeaders(data){
     panel.querySelector('[data-zoom="-1"]').disabled=zoom===1;
     panel.querySelector('[data-zoom="1"]').disabled=zoom===16;
     const group=byId.get(theme.value);
-    const points=leaderPoints(group?[group]:groups,mode.value);
+    points=leaderPoints(group?[group]:groups,mode.value);
+    pointerPoint=focusedPoint=null;
     panel.querySelector('#leaderHeading').textContent=group?`Tagesrenditen · ${group.name} (${group.primary})`:'Tagesrendite nach Themenrang · EOD';
     const counts=`● ${points.filter(p=>!p.etf).length} Aktienpositionen · ■ ${points.filter(p=>p.etf).length} ETFs`;
     panel.querySelector('#leaderCount').textContent=group?`${counts} · Ausschnitt an die Tagesrenditen angepasst`
@@ -161,22 +221,10 @@ export function installLeaders(data){
     if(group){
       const top=bestPerformers(points);
       performers.innerHTML=`<h3>Top 20 nach Tagesrendite</h3>${top.length?`<table><thead><tr><th scope="col">#</th><th scope="col">Wert</th><th scope="col">1T</th></tr></thead><tbody>${top.map((p,i)=>
-        `<tr><td>${i+1}</td><td><strong>${escape(p.symbol)}</strong>${p.etf?'<small>ETF</small>':p.name&&p.name!==p.symbol?`<small>${escape(p.name)}</small>`:''}</td><td class="${tone(p.value)}">${signed(p.value,' %')}</td></tr>`).join('')}</tbody></table>`:'<p class="small">Keine Tagesrenditen für diese Auswahl.</p>'}`;
+        `<tr data-leader-performer="${points.indexOf(p)}" tabindex="0"><td>${i+1}</td><td><strong>${escape(p.symbol)}</strong>${p.etf?'<small>ETF</small>':p.name&&p.name!==p.symbol?`<small>${escape(p.name)}</small>`:''}</td><td class="${tone(p.value)}">${signed(p.value,' %')}</td></tr>`).join('')}</tbody></table>`:'<p class="small">Keine Tagesrenditen für diese Auswahl.</p>'}`;
     }
-    info.textContent=group?'Punkt berühren für Details.':'Punkt berühren für Details. Thema in der Rangliste wählen, um die Grafik zu filtern.';
-    const label=plot.querySelector('.leader-hover');
-    plot.onpointerout=()=>{if(label)label.textContent='';};
-    plot.onpointerover=plot.onclick=e=>{
-      const p=points[e.target.closest('[data-point]')?.dataset.point];
-      if(!p)return;
-      const shape=e.target.closest('[data-point]').firstElementChild;
-      const b=shape.getBBox(),cx=b.x+b.width/2,left=cx>shape.ownerSVGElement.viewBox.baseVal.width-160;
-      label.setAttribute('x',cx+(left?-9:9));
-      label.setAttribute('y',b.y+b.height/2+4);
-      label.setAttribute('text-anchor',left?'end':'start');
-      label.textContent=p.symbol+' '+signed(p.value,' %');
-      info.textContent=`${p.symbol} · ${signed(p.value,' %')} · #${p.rank} ${p.group.name} (${p.group.primary})`;
-    };
+    infoHint=group?'Punkt oder Wert in der Top-20-Liste berühren.':'Punkt berühren für Details. Thema in der Rangliste wählen, um die Grafik zu filtern.';
+    info.textContent=infoHint;
   }
   function drawSelection(){
     cancelAnimationFrame(frame);

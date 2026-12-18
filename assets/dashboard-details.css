@@ -92,6 +92,19 @@
   display: block;
   color: var(--muted,#aaa);
 }
+.leader-top-performers tr[data-leader-performer]:is(:hover,:focus-visible) {
+  background: #80808020;
+}
+.leader-preview-ring {
+  fill: none;
+  stroke: #ebd45a;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+html[data-theme=light] .leader-preview-ring {
+  stroke: #805c0a;
+}
 @media(max-width:800px) {
   .leader-focus-layout {grid-template-columns: minmax(0,1fr)}
 }
