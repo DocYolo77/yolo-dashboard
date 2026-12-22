@@ -8,7 +8,6 @@ import shutil
 from scripts.build_fixed_screeners import read, write_output
 from scripts.eod_checkpoint import ROOT, inside
 from scripts.run_daily_dashboard import validate_exports, EXPORTS
-from scripts.build_relative_setups import build as build_relative_setups, fetch_fund_assets
 
 
 def map_charts(store, data, version, day):
@@ -75,14 +74,7 @@ def prepare(store, output):
             raise ValueError('Unsafe public export path')
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-    extra=0
-    if (store/'latest.json').is_file():
-        day=audit['as_of_date']
-        extra=map_charts(store,output/'data',version,day)
-        monitor=read(output/'data'/'etf_monitor.json')
-        write_output(output/'data'/'relative_setups.json',
-                     build_relative_setups(store,monitor,version,day,fund_assets=fetch_fund_assets()))
-        extra+=1
+    extra=map_charts(store,output/'data',version,audit['as_of_date']) if (store/'latest.json').is_file() else 0
     (output / '.nojekyll').touch()
     write_output(output / 'release.json', {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version']})
     return {'as_of_date': audit['as_of_date'], 'eod_version': audit['eod_version'], 'data_files': len(audit['files'])+extra}

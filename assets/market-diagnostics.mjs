@@ -1,6 +1,10 @@
 import {fmt,signed,tone,escape} from './dashboard-charts.mjs?v=20261129b';
 
-const card=(title,value,detail='',numeric=null)=>!value||value.includes('—')||value==='Nicht verfügbar'?'':`<article class="card"><h2>${escape(title)}</h2><div class="metric-value ${tone(numeric)}">${escape(value)}</div>${detail?`<p class="metric-description">${escape(detail)}</p>`:''}</article>`;
+const card=(title,value,detail='',numeric=null,help='')=>{
+  if(!value||value.includes('—')||value==='Nicht verfügbar')return '';
+  const heading=`<h2>${escape(title)}</h2>`;
+  return `<article class="card">${help?`<div class="breadth-title">${heading}${help}</div>`:heading}<div class="metric-value ${tone(numeric)}">${escape(value)}</div>${detail?`<p class="metric-description">${escape(detail)}</p>`:''}</article>`;
+};
 const percent=v=>v==null?'—':fmt(v)+' %';
 const change=v=>signed(v,' PP');
 const changes=entries=>entries.filter(([,v])=>typeof v==='number'&&Number.isFinite(v)).map(([label,v])=>`${label} ${change(v)}`).join(' · ');
@@ -54,10 +58,10 @@ export function momentumRegimePanels(d){
     card('Alle ETFs · über SMA50',percent(s.above_sma50_pct),changes([['5T',s.delta_5_pp],['20T',s.delta_20_pp]]));
 }
 
-export function breadthPanels(d){
+export function breadthPanels(d,help=()=>''){
   if(!d)return card('Marktbreite','Nicht verfügbar');
   const b=d.nasdaq_participation??{};
-  return card('Nasdaq 100 · über SMA50',percent(b.sma50_pct),changes([['5T',b.delta_5_pp],['20T',b.delta_20_pp]]))+
-    card('Nasdaq 100 · über SMA200',percent(b.sma200_pct),changes([['20T',b.sma200_delta_20_pp]]))+
-    card('Alle ETFs · über SMA50',percent(d.sectors?.above_sma50_pct));
+  return card('Nasdaq 100 · über SMA50',percent(b.sma50_pct),changes([['5T',b.delta_5_pp],['20T',b.delta_20_pp]]),null,help('sma50','summary-ndx-sma50'))+
+    card('Nasdaq 100 · über SMA200',percent(b.sma200_pct),changes([['20T',b.sma200_delta_20_pp]]),null,help('sma200','summary-ndx-sma200'))+
+    card('Alle ETFs · über SMA50',percent(d.sectors?.above_sma50_pct),'',null,help('sma50','summary-etf-sma50'));
 }

@@ -1,6 +1,5 @@
 import {installTickerHover} from './ticker-hover-chart.mjs?v=20261216e';
 import {installLeaders} from './leader-stalk.mjs?v=202612r4';
-import {installRelativeSetups} from './relative-setups.mjs?v=202612r5';
 import {sortRows as sortDetailRows} from './table-sort.mjs?v=202612r5';
 import {fmt as formatNumber,signed as signedNumber,tone,escape} from './dashboard-charts.mjs?v=20261208d';
 import {finite,optionalNumber} from './market-context.mjs?v=20261208d';
@@ -100,8 +99,7 @@ export function installEtfMonitor(){
   const state={category:'all',query:'',sort:'score',descending:true};
   const openGroups=new Set();
   const memberOrders=new Map(), comparisonOrders=new Map();
-  const panels={bubbles:$('bubbles'),leaders:$('leaders'),'inside-day':$('relative-inside-day'),pullback:$('relative-pullback')};
-  const showSetup=installRelativeSetups(panels);
+  const panels={bubbles:$('bubbles'),leaders:$('leaders')};
   const tabs=[...document.querySelectorAll('[data-rs-view]')];
   let view='bubbles',drawLeaders;
   for(const tab of tabs)tab.addEventListener('click',()=>{
@@ -113,7 +111,6 @@ export function installEtfMonitor(){
       button.setAttribute('aria-pressed',String(selected));
     }
     if(view==='leaders')drawLeaders?.();
-    else showSetup(view);
   });
   fetchMonitor().then(data=>{
     drawLeaders=installLeaders(data);

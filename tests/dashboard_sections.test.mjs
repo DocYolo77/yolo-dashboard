@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {historyChart} from '../assets/dashboard-charts.mjs';
 import {breadthSpecs} from '../assets/marktbreite.mjs';
+import {breadthExplanations,helpButton} from '../assets/breadth-help.mjs';
 import {calculatePosition,calculateTakeProfit,calculateTakeProfitPlan} from '../assets/trade-calculator.mjs';
 test('breadth ranges preserve aligned dates, real zeros and gaps',()=>{
   const dates=Array.from({length:90},(_,i)=>`day-${i}`),values=dates.map((_,i)=>i===88?null:i===89?0:i);
@@ -24,6 +25,16 @@ test('Nasdaq and sector breadth panels contain aligned actual histories on the s
     assert.match(historyChart({...spec,dates,series}),/<svg/);
   }
   assert.ok(data.narrative_details.length>40);assert.ok(data.market_tables.futures.length>0);assert.equal(data.opportunities,undefined);
+});
+test('breadth help covers each chart and average and explains the displayed McClellan calculations',()=>{
+  const info=breadthExplanations({high_low_sessions:21,minimum_coverage:.9});
+  for(const spec of breadthSpecs)assert.ok(info[spec.id],spec.id);
+  for(const key of ['sma5','ema10','ema21','sma50','sma200','summation_zscore_sma10'])assert.ok(info[key],key);
+  assert.match(info.mco.join(' '),/19-Tage-EMA.*39-Tage-EMA|39-Tage-EMA.*19-Tage-EMA/);
+  assert.match(info.mcsi.join(' '),/summiert.*200 Handelstage/);
+  assert.match(info.averages.join(' '),/90 %/);
+  assert.match(info.highlow.join(' '),/21-Tage-Hoch/);
+  assert.match(helpButton(info.mco,'mco-help'),/popovertarget="mco-help"[\s\S]*id="mco-help" popover="auto"/);
 });
 test('position sizing honours currency conversion, rounding and stop allocations',()=>{
   const r=calculatePosition({equity:100000,riskPct:.5,entry:150,stop:142.5,fx:1.1});
@@ -77,6 +88,7 @@ test('new navigation reaches every section and excludes Opportunities',()=>{
     for(const [,id] of nav.matchAll(/dashboard-details.html#([a-z-]+)/g))assert.ok(details.includes(`id="${id}"`),id);
   }
   assert.ok(details.includes('id="momentum-regime"'));
+  assert.deepEqual([...details.matchAll(/data-rs-view="([^"]+)"/g)].map(match=>match[1]),['bubbles','leaders']);
   assert.doesNotMatch(details,/id="qqq-health"|id="market-regime"/);
   for(const label of ['Track Record Stocks','Track Record Cryptos','Track Record TradFi','Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
 });
