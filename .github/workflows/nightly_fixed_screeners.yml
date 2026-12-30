@@ -32,8 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
-      current: ${{ steps.live.outputs.current }}
+      current: ${{ steps.live.outputs.current == 'true' && steps.netlify.outputs.current == 'true' }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check public release before a recovery run
         id: live
         if: ${{ github.event_name == 'schedule' && github.event.schedule != '43 1 * * 2-6' }}
@@ -57,6 +60,12 @@ jobs:
               with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
                   print('current=true', file=out)
           PY
+      - name: Check the Netlify release before a recovery run
+        id: netlify
+        if: ${{ github.event_name == 'schedule' && github.event.schedule != '43 1 * * 2-6' }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: python3 -m scripts.publish_netlify check
       - run: echo "Checked daily schedule"
 
   update:
@@ -71,6 +80,7 @@ jobs:
       site_ready: ${{ steps.site.outputs.ready }}
       as_of_date: ${{ steps.site.outputs.as_of_date }}
       eod_version: ${{ steps.site.outputs.eod_version }}
+      site_artifact: ${{ steps.package.outputs.name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,11 +114,14 @@ jobs:
         id: site
         if: ${{ success() && steps.build.outcome == 'success' }}
         run: python -m scripts.prepare_dashboard_site --store "$EOD_STORE" --output "$RUNNER_TEMP/dashboard-site" --github-output "$GITHUB_OUTPUT"
+      - name: Name the website package
+        id: package
+        run: echo "name=dashboard-site-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Store public review package
         if: ${{ success() && steps.site.outputs.ready == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: dashboard-site-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ steps.package.outputs.name }}
           path: ${{ runner.temp }}/dashboard-site
           include-hidden-files: true
           retention-days: 7
@@ -157,3 +170,27 @@ jobs:
           EXPECTED_SESSION: ${{ needs.update.outputs.as_of_date }}
           EXPECTED_VERSION: ${{ needs.update.outputs.eod_version }}
         run: python -m scripts.verify_published_dashboard --url "$PAGES_URL" --expected-session "$EXPECTED_SESSION" --expected-version "$EXPECTED_VERSION"
+
+  # Independent of the Pages job, so a failure of one host never blocks the other.
+  publish-netlify:
+    needs: update
+    if: ${{ needs.update.outputs.site_ready == 'true' && vars.YOLO_V2_PUBLISH_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.update.outputs.site_artifact }}
+          path: ${{ runner.temp }}/dashboard-site
+      - name: Publish and verify on Netlify without printing the address
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: python -m scripts.publish_netlify publish --site "$RUNNER_TEMP/dashboard-site"
