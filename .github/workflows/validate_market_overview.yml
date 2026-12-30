@@ -42,4 +42,4 @@ jobs:
           node-version: '22'
       - run: pip install -r requirements-eod.txt pytest
       - run: python -m pytest tests/test_market_diagnostics.py tests/test_momentum_followthrough.py tests/test_eod_snapshot.py tests/test_market_overview.py tests/test_market_overview_export.py tests/test_dashboard_states.py tests/test_dashboard_states_v1_1.py -q
-      - run: node --test tests/market_diagnostics.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs
+      - run: node --test tests/market_diagnostics.test.mjs tests/dashboard_filters.test.mjs tests/market_overview.test.mjs tests/login.test.mjs
