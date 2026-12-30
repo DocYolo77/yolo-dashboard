@@ -36,13 +36,9 @@ def fetch_json(url):
     return json.loads(payload, parse_constant=reject_constant)
 
 
-def verify(url, expected_session, expected_version, repository, **options):
-    return verify_release(pages_base(url, repository), expected_session, expected_version, **options)
-
-
-def verify_release(base, expected_session, expected_version, *, fetch=fetch_json,
-                   attempts=18, delay=5, sleep=time.sleep):
-    """Check any trusted base address; the caller is responsible for the target."""
+def verify(url, expected_session, expected_version, repository, *, fetch=fetch_json,
+           attempts=18, delay=5, sleep=time.sleep):
+    base = pages_base(url, repository)
     if date.fromisoformat(expected_session).isoformat() != expected_session or not re.fullmatch(
             re.escape(expected_session) + r'-[a-f0-9]{32}', expected_version):
         raise ValueError('Invalid expected EOD session or revision')
@@ -54,7 +50,7 @@ def verify_release(base, expected_session, expected_version, *, fetch=fetch_json
             suffix = '?revision=' + quote(expected_version) + '&check=' + str(attempt)
             release = fetch(base + 'release.json' + suffix)
             if release.get('as_of_date') != expected_session or release.get('eod_version') != expected_version:
-                raise ValueError('Published site still serves a different EOD release')
+                raise ValueError('GitHub Pages still serves a different EOD release')
             overview = fetch(base + 'data/market_overview.json' + suffix)
             meta, health, benchmark = overview['meta'], overview['health'], overview['benchmarks']['QQQ']
             last = overview['qqq_chart']['bars'][-1]
@@ -71,7 +67,7 @@ def verify_release(base, expected_session, expected_version, *, fetch=fetch_json
             last_error = error
             if attempt + 1 < attempts:
                 sleep(delay)
-    raise ValueError('Published site readback failed after bounded retries: ' + str(last_error))
+    raise ValueError('GitHub Pages readback failed after bounded retries: ' + str(last_error))
 
 
 def main():
