@@ -121,8 +121,8 @@ Die Änderungen und Kursdateien bleiben lokal; kein Push, Merge oder Deployment.
 ## Dashboard-Bereiche und ruhige Gestaltung
 
 Die gemeinsame Navigation umfasst Überblick, Market Regime, QQQ Health,
-Marktbreite, Narratives, Screener, Traderechner, Reviews & Training,
-Track Records und Wichtige Posts. Opportunities ist aus den neuen Ansichten
+Marktbreite, Narratives, Screener, Traderechner, Reviews & Training
+und Wichtige Posts. Opportunities ist aus den neuen Ansichten
 und dem Market-Overview-Export entfernt. Die historische index.html bleibt
 als unveränderte Altversion erhalten und wird in der neuen Navigation nicht
 verlinkt.
@@ -145,8 +145,8 @@ Quellenwert erklärt. Nasdaq-100-Breadth und Dashboard-Universum bleiben getrenn
 Die Detailseite enthält Regime-Komponenten, ETF-Abstände zu Durchschnitten,
 VIX, globale Markttabellen, Sentiment, alle QQQ-Health-Komponenten,
 54 bestehende Narratives mit Suche und Sortierung sowie die vier bisherigen
-Review-/Training-Angebote. Track Records und wichtige Posts verwenden die
-sechs Original-Links aus der Altversion. Ihre Inhalte werden nicht kopiert
+Review-/Training-Angebote. Wichtige Posts verwenden die
+drei Original-Links aus der Altversion. Ihre Inhalte werden nicht kopiert
 oder als neu verifiziert ausgegeben. Der ETF-basierte Narrative-Umbau bleibt offen.
 
 Der Traderechner unterstützt Long/Short, EUR/USD, Single/2-Stop und R-Ziele.

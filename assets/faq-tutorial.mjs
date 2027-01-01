@@ -6,12 +6,12 @@ export const sections = [
     "items": [
       [
         "Ablauf in sechs Schritten",
-        "1. Überblick: Renditen und Beteiligung lesen. 2. Momentum Regime und Marktbreite: Kursabstände und Veränderungen vergleichen. 3. Relative Stärke: führende und aufholende ETFs suchen. 4. Screener: Aktien und EMA-Nähe prüfen. 5. Chart und Traderechner: Einstieg, Stop und Größe planen. 6. Reviews und Track Records: Entscheidungen dokumentieren.",
+        "1. Überblick: Renditen und Beteiligung lesen. 2. Momentum Regime und Marktbreite: Kursabstände und Veränderungen vergleichen. 3. Relative Stärke: führende und aufholende ETFs suchen. 4. Screener: Aktien und EMA-Nähe prüfen. 5. Chart und Traderechner: Einstieg, Stop und Größe planen. 6. Reviews: Entscheidungen dokumentieren.",
         "Diese Reihenfolge verbindet das Marktumfeld mit der Auswahl und Größe einer einzelnen Position."
       ],
       [
         "Was zeigt jeder Tab?",
-        "Überblick fasst die Kennzahlen zusammen. Momentum Regime zeigt Markt- und QQQ-Kennzahlen gemeinsam. Marktbreite enthält die Beteiligungsindikatoren. Relative Stärke vergleicht ETFs und öffnet deren Bestände. Screener liefert vier Vorauswahlen und ihre Kombination. Traderechner berechnet Positionen. Reviews & Training, Track Records und Wichtige Posts öffnen die zugehörigen Unterlagen.",
+        "Überblick fasst die Kennzahlen zusammen. Momentum Regime zeigt Markt- und QQQ-Kennzahlen gemeinsam. Marktbreite enthält die Beteiligungsindikatoren. Relative Stärke vergleicht ETFs und öffnet deren Bestände. Screener liefert vier Vorauswahlen und ihre Kombination. Traderechner berechnet Positionen. Reviews & Training und Wichtige Posts öffnen die zugehörigen Unterlagen.",
         "FAQ / Tutorial erklärt die Kennzahlen und Bedienelemente. Jeder Tab zeigt sein eigenes Modul."
       ],
       [
@@ -315,7 +315,7 @@ export const sections = [
   },
   {
     "id": "calculator",
-    "title": "8 · Traderechner, Reviews und Track Records",
+    "title": "8 · Traderechner und Reviews",
     "intro": "Der Rechner übersetzt deinen Plan in Stückzahlen. Er kennt weder deine Kontodeckung noch zukünftige Ausführungskurse.",
     "items": [
       [
@@ -344,8 +344,8 @@ export const sections = [
         "1R ist beim Zwei-Stop-System nicht automatisch gleich dem dort angezeigten gesamten Stop-System-Risiko. Ein Short-Ziel unter oder bei null ist nicht erreichbar. Es wird kein Trailing-Stop simuliert."
       ],
       [
-        "Reviews & Training, Track Records und Wichtige Posts",
-        "Reviews & Training führt zu Lern- und Auswertungshilfen. Track Records öffnet die getrennten Aufzeichnungen für Stocks, Cryptos und TradFi. Wichtige Posts verlinkt deine Tradingregeln und Indikatorbeiträge.",
+        "Reviews & Training und Wichtige Posts",
+        "Reviews & Training führt zu Lern- und Auswertungshilfen. Wichtige Posts verlinkt deine Tradingregeln und Indikatorbeiträge.",
         "Diese externen Dokumente sind eigenständige Quellen. Die Verlinkung berechnet keine Rendite und macht aus einem Screening keinen dokumentierten Echtgeld-Trade."
       ]
     ]
