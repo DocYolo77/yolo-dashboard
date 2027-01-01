@@ -81,7 +81,8 @@ test('new navigation reaches every section and excludes Opportunities',()=>{
   for(const file of ['market-overview.html','stock-screener.html','marktbreite.html','dashboard-details.html','faq-tutorial.html']){
     const html=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
     assert.doesNotMatch(html,/opportunities/i);
-    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,10);
+    assert.doesNotMatch(html,/track.?record|docs\.google\.com\/spreadsheets/i);
+    const nav=html.match(/<nav[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/<a /g)||[]).length,9);
     assert.match(nav,/#momentum-regime/);
     assert.doesNotMatch(nav,/#market-regime|#qqq-health|QQQ Health|Market Regime/);
     assert.doesNotMatch(html,/Momentum-Umfeld|Fortsetzung nach|Vergleichsstand|Lokale Vorschau|kein Deployment|Betriebsabnahme/);
@@ -90,5 +91,5 @@ test('new navigation reaches every section and excludes Opportunities',()=>{
   assert.ok(details.includes('id="momentum-regime"'));
   assert.deepEqual([...details.matchAll(/data-rs-view="([^"]+)"/g)].map(match=>match[1]),['bubbles','leaders']);
   assert.doesNotMatch(details,/id="qqq-health"|id="market-regime"/);
-  for(const label of ['Track Record Stocks','Track Record Cryptos','Track Record TradFi','Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
+  for(const label of ['Tradingsystem: Aktien','Aktuelle Indikatoren für Aktien'])assert.ok(details.includes(label));
 });
